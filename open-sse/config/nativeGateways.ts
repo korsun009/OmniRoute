@@ -45,6 +45,17 @@ function strings(value: unknown): string[] {
 }
 
 const supplierPattern = /^[a-zA-Z0-9][a-zA-Z0-9._:+ /-]{0,95}$/;
+// Admit the base ID against the live catalog while retaining the selector
+// on the execution ID. Never reinterpret versioned names or arbitrary options.
+export function supplierModel(id: string, model: string) {
+  if (!gateway(id) || id === "proxyapi") return model;
+  const marker = model.indexOf("@");
+  if (marker < 1 || !/^@provider=[^@&#?]+$/.test(model.slice(marker))) return model;
+  const alias = new URLSearchParams(model.slice(marker + 1)).get("provider");
+  return alias && alias === alias.trim() && supplierPattern.test(alias)
+    ? model.slice(0, marker)
+    : model;
+}
 export function supplierList(input: unknown) {
   const values = strings(input);
   if (

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   gateway,
   gatewayModels,
+  supplierModel,
   routeSuppliers,
   supplierList,
   operation,
@@ -34,6 +35,21 @@ test("automatic requests are preserved; ordered requests stay inside the operato
       allow_fallbacks: false,
     });
   }
+});
+test("only supplier aliases for supported gateways use the base live catalog entry", () => {
+  const name = "openai/gpt-4o-mini";
+  const alias = name + "@provider=azure";
+  for (const id of ["routerai", "aitunnel", "polza"]) {
+    assert.equal(supplierModel(id, alias), name);
+    assert.equal(supplierModel(id, name), name);
+    assert.equal(supplierModel(id, name + "@version"), name + "@version");
+    assert.equal(
+      supplierModel(id, name + "@provider=azure&other=1"),
+      name + "@provider=azure&other=1"
+    );
+  }
+  for (const id of ["proxyapi", "openai", "__proto__"])
+    assert.equal(supplierModel(id, alias), alias);
 });
 test("alias selection cannot override an operator pin", () => {
   const b = { model: "openai/test@provider=a" };

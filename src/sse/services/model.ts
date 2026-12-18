@@ -1,4 +1,5 @@
 // Re-export from open-sse with localDb integration
+import { supplierModel } from "@omniroute/open-sse/config/nativeGateways.ts";
 import { isReservedComboName } from "@/lib/combos/autoNames";
 import { getStoredAutoComboByName, resolveStoredAutoCombo } from "@/lib/combos/storedAutoCombo";
 import { isBuiltInAutoRoute } from "@omniroute/open-sse/services/autoCombo/builtinCatalog";
@@ -649,7 +650,9 @@ export async function getModelInfo(modelStr) {
     if (!info?.provider || !info?.model) return info;
 
     const providerId = String(info.provider);
-    const requestedModelId = String(info.model);
+    const rawModelId = String(info.model);
+    const requestedModelId = supplierModel(providerId, rawModelId);
+    const selector = rawModelId.slice(requestedModelId.length);
     const { modelId, metadata, available } = await lookupModelMeta(
       providerId,
       requestedModelId,
@@ -666,7 +669,8 @@ export async function getModelInfo(modelStr) {
       };
     }
 
-    const resolvedInfo = modelId !== info.model ? { ...info, model: modelId } : info;
+    const executionId = modelId + selector;
+    const resolvedInfo = executionId !== info.model ? { ...info, model: executionId } : info;
 
     return Object.keys(metadata).length > 0 ? { ...resolvedInfo, ...metadata } : resolvedInfo;
   };
