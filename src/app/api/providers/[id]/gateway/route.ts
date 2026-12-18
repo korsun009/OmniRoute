@@ -1,6 +1,11 @@
 import { requireManagementAuth } from "@/lib/api/requireManagementAuth";
 import { getProviderConnectionById } from "@/lib/db/providers";
-import { gateway, record, supplierChoices } from "@omniroute/open-sse/config/nativeGateways.ts";
+import {
+  gateway,
+  gatewayBalance,
+  record,
+  supplierChoices,
+} from "@omniroute/open-sse/config/nativeGateways.ts";
 
 const json = (payload: unknown, status = 200) =>
   Response.json(payload, { status, headers: { "Cache-Control": "no-store" } });
@@ -43,17 +48,9 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     if (!upstream.ok) return json({ error: "Provider HTTP " + upstream.status }, 502);
     const payload = record(await upstream.json());
     if (!balance) return json({ suppliers: supplierChoices(provider, payload) });
-    const data = { ...payload, ...record(payload.data) };
-    const value =
-      data.available ??
-      data.balance ??
-      data.amount ??
-      (data.total_credits != null && data.total_usage != null
-        ? Number(data.total_credits) - Number(data.total_usage)
-        : undefined);
-    if (value == null || !Number.isFinite(Number(value)))
-      return json({ error: "Balance unavailable" }, 502);
-    return json({ balance: Number(value) });
+    const balanceValue = gatewayBalance(payload);
+    if (balanceValue === undefined) return json({ error: "Balance unavailable" }, 502);
+    return json({ balance: balanceValue });
   } catch {
     return json({ error: "Gateway unavailable" }, 502);
   }

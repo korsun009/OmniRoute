@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   gateway,
   gatewayModels,
+  gatewayBalance,
   supplierModel,
   routeSuppliers,
   supplierList,
@@ -10,6 +11,14 @@ import {
   supplierChoices,
 } from "../../open-sse/config/nativeGateways.ts";
 
+test("gateway balances include RouterAI credits and zero, never invent a missing balance", () => {
+  assert.equal(gatewayBalance({ data: { credits: 1.125 } }), 1.125);
+  assert.equal(gatewayBalance({ data: { credits: 0 } }), 0);
+  assert.equal(gatewayBalance({ balance: "22.50" }), 22.5);
+  assert.equal(gatewayBalance({ data: { total_credits: 4, total_usage: 3 } }), 1);
+  for (const bad of [false, null, "", " ", [], {}, Infinity])
+    assert.equal(gatewayBalance({ credits: bad }), undefined);
+});
 test("four distinct native gateways, never accept an arbitrary origin", () => {
   for (const id of ["routerai", "polza", "proxyapi", "aitunnel"]) {
     assert.match(gateway(id)!.base, /^https:\/\/[^/]+\/(api\/)?v1$/);

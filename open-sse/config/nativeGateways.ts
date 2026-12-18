@@ -68,6 +68,20 @@ export function supplierList(input: unknown) {
     throw new Error("Invalid or duplicate supplier");
   return values;
 }
+export function gatewayBalance(payload: unknown): number | undefined {
+  const root = record(payload);
+  const data = { ...root, ...record(root.data) };
+  function amount(value: unknown) {
+    if (typeof value !== "number" && (typeof value !== "string" || !value.trim())) return undefined;
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : undefined;
+  }
+  const value = amount(data.available ?? data.balance ?? data.credits ?? data.amount);
+  if (value !== undefined) return value;
+  const total = amount(data.total_credits),
+    usage = amount(data.total_usage);
+  return total !== undefined && usage !== undefined ? amount(total - usage) : undefined;
+}
 export function supplierChoices(id: string, payload: unknown) {
   const root = record(payload);
   const data = record(root.data);
