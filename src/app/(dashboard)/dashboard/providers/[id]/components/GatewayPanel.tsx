@@ -1,4 +1,5 @@
 "use client";
+import GatewayResources from "./GatewayResources";
 import { useState, useEffect } from "react";
 import { useLocale } from "next-intl";
 import { gateway, record, supplierList } from "@omniroute/open-sse/config/nativeGateways.ts";
@@ -183,6 +184,9 @@ function SupplierForm({
         </button>
         <output>{balance}</output>
       </div>
+      {(id === "routerai" || id === "polza") && (
+        <GatewayResources provider={id} url={url} ru={ru} />
+      )}
       {id === "proxyapi" ? (
         <p>
           {t(

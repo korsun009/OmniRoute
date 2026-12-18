@@ -32,6 +32,7 @@ import {
 import { mergeModelsWithCustomPrecedence } from "@/lib/providers/modelMetadataPrecedence";
 import { addModelsSuffix } from "@/lib/providers/validation/urlHelpers";
 import { getCachedProviderConnectionById } from "@/lib/db/readCache";
+import { resolveGatewayProxy } from "@/lib/providers/gatewayTransport";
 import { resolveProxyForProvider } from "@/lib/db/proxies";
 import { resolveProxyForConnection } from "@/lib/db/settings";
 import {
@@ -306,7 +307,9 @@ export async function GET(
     if (provider === "chatgpt") return buildChatGptModelsResponse(connection, excludeHidden);
 
     // Resolve proxy for this provider (provider-level → global → direct)
-    const proxy = await resolveProxyForProvider(provider);
+    const proxy = gateway(provider)
+      ? await resolveGatewayProxy(id, provider)
+      : await resolveProxyForProvider(provider);
 
     // #6247 — user-added custom models live in key_value namespace
     // `customModels`. Merge them with explicit custom metadata taking precedence

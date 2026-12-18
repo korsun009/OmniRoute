@@ -1,9 +1,10 @@
+import { gatewayFetch } from "@/lib/providers/gatewayTransport";
+import { readBoundedJson } from "@omniroute/open-sse/config/gatewayContracts.ts";
 import { requireManagementAuth } from "@/lib/api/requireManagementAuth";
 import { getProviderConnectionById } from "@/lib/db/providers";
 import {
   gateway,
   gatewayBalance,
-  record,
   supplierChoices,
 } from "@omniroute/open-sse/config/nativeGateways.ts";
 
@@ -39,14 +40,14 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     else return json({ suppliers: [] });
   }
   try {
-    const upstream = await fetch(url, {
+    const upstream = await gatewayFetch(provider, id, url, {
       headers: balance ? { Authorization: "Bearer " + key } : {},
       cache: "no-store",
       redirect: "error",
       signal: AbortSignal.timeout(10000),
     });
     if (!upstream.ok) return json({ error: "Provider HTTP " + upstream.status }, 502);
-    const payload = record(await upstream.json());
+    const payload = await readBoundedJson(upstream);
     if (!balance) return json({ suppliers: supplierChoices(provider, payload) });
     const balanceValue = gatewayBalance(payload);
     if (balanceValue === undefined) return json({ error: "Balance unavailable" }, 502);

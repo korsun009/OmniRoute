@@ -245,6 +245,7 @@ const common = ["embeddings", "images/generations", "audio/speech", "audio/trans
 const endpoints: Record<GatewayId, Record<string, string>> = {
   routerai: {
     "images/generations": "images",
+    "images/edits": "images",
     "videos/generations": "videos",
     "3d/generations": "3d",
     music: "chat/completions",

@@ -1344,7 +1344,7 @@ async function enforceResolvedApiKeyPolicy(
     options?.existingGatewayOperation &&
     request.method === "GET" &&
     !selfLoopScope.key &&
-    /^\/v1\/gateway-jobs\/[a-zA-Z0-9_-]+(?:\/content)?$/.test(
+    /^\/v1\/(?:gateway-jobs|videos)\/[a-zA-Z0-9_-]+(?:\/(?:content|operations))?$/.test(
       resolveCanonicalEndpointPath(new URL(request.url).pathname)
     )
   ) {

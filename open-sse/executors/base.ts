@@ -1,3 +1,4 @@
+import { normalizeGatewayResult } from "../config/gatewayContracts.ts";
 import { gateway, record, routeSuppliers } from "../config/nativeGateways.ts";
 import type { ModelAvailabilityDispatch } from "../utils/modelAvailabilityTypes.ts";
 import {
@@ -1641,11 +1642,34 @@ export class BaseExecutor {
         }
 
         if (gateway(this.provider)) {
-          transformedBody = routeSuppliers(
-            this.provider,
-            record(transformedBody),
-            requestCredentials?.providerSpecificData?.gatewaySuppliers
-          ) as typeof transformedBody;
+          try {
+            transformedBody = routeSuppliers(
+              this.provider,
+              record(transformedBody),
+              requestCredentials?.providerSpecificData?.gatewaySuppliers
+            ) as typeof transformedBody;
+          } catch {
+            // A rejected selector is a client error, never a provider failure or cooldown.
+            const response = Response.json(
+              {
+                error: {
+                  type: "invalid_request_error",
+                  code: "invalid_supplier",
+                  param: "model",
+                  message: "Invalid supplier or conflict with the saved model policy.",
+                },
+              },
+              { status: 400 }
+            );
+            return {
+              response,
+              upstreamHttpSelection: selectHttpResponse(response),
+              url,
+              headers: finalHeaders,
+              transformedBody,
+              model,
+            };
+          }
         }
         const shouldFingerprint =
           isCliCompatEnabled(fingerprintProvider) ||
@@ -2058,6 +2082,8 @@ export class BaseExecutor {
             });
           }
         }
+        if (gateway(this.provider))
+          response = await normalizeGatewayResult(this.provider, response);
         recordDroppedRequestFields(response, strippedFields);
         return {
           response,

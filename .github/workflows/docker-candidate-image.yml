@@ -29,7 +29,7 @@ permissions:
 jobs:
   candidate:
     name: Build and smoke-test the candidate image
-    if: github.repository == 'cheaper-inference/OmniRoute'
+    if: github.repository == 'cheaper-inference/OmniRoute' || (github.repository == 'korsun009/OmniRoute' && github.actor == 'korsun009' && github.ref == 'refs/heads/feat/native-ai-gateways')
     runs-on: ubuntu-24.04
     timeout-minutes: 240
     concurrency:
@@ -64,6 +64,14 @@ jobs:
           sha=$(git rev-parse HEAD)
           printf 'sha=%s\n' "$sha" >> "$GITHUB_OUTPUT"
 
+      - name: Use the fork's Debian runtime and validate provider contracts
+        if: github.repository == 'korsun009/OmniRoute'
+        run: |
+          set -eu
+          sh scripts/build/fork-container.sh > Fork.Dockerfile
+          docker run --rm --network none -v "$PWD:/app:ro" -w /app node:26.15.0-trixie-slim \
+            node --test tests/unit/native-gateways.test.ts tests/unit/gateway-jobs.test.ts tests/unit/native-gateway-contracts.test.ts tests/unit/native-gateway-routing.test.mjs
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
 
@@ -72,11 +80,13 @@ jobs:
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
         with:
           context: .
+          file: ${{ github.repository == 'korsun009/OmniRoute' && 'Fork.Dockerfile' || 'Dockerfile' }}
           target: runner-base
           platforms: linux/amd64
           build-args: |
             OMNIROUTE_USE_TURBOPACK=${{ inputs.bundler == 'turbopack' && '1' || '0' }}
-            OMNIROUTE_BUILD_MEMORY_MB=12288
+            OMNIROUTE_BUILD_MEMORY_MB=${{ github.repository == 'korsun009/OmniRoute' && '6400' || '12288' }}
+            OMNIROUTE_BUILD_WORKERS=2
           push: false
           load: true
           tags: omniroute-candidate:${{ steps.commit.outputs.sha }}
@@ -108,7 +118,13 @@ jobs:
         run: |
           set -o pipefail
           archive="$RUNNER_TEMP/omniroute-candidate-$CANDIDATE_SHA.tar.gz"
-          docker save "omniroute-candidate:$CANDIDATE_SHA" | gzip -1 > "$archive"
+          image="omniroute-candidate:$CANDIDATE_SHA"
+          if [ "$GITHUB_REPOSITORY" = "korsun009/OmniRoute" ]; then
+            version=$(docker run --rm --entrypoint node "$image" -p "require('./package.json').version")
+            docker tag "$image" "korsyn/omniroute:$version"
+            image="korsyn/omniroute:$version"
+          fi
+          docker save "$image" | gzip -1 > "$archive"
           printf 'archive=%s\n' "$archive" >> "$GITHUB_OUTPUT"
 
       - name: Upload the candidate image

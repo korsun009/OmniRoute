@@ -370,6 +370,10 @@ async function transcribeWithAlias(
  */
 import { tryGateway } from "@/app/api/v1/_shared/nativeGateway";
 export async function POST(request) {
+  if (request.headers.get("content-type")?.includes("application/json")) {
+    const result = await tryGateway(request, "audio/transcriptions");
+    if (result) return result;
+  }
   let formData;
   try {
     formData = await request.formData();

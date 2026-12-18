@@ -1,4 +1,14 @@
 import {
+  routerEdit,
+  gatewayUsage,
+  localizeJob,
+  operationBody,
+  readBoundedJson,
+  downloadSuffix,
+} from "@omniroute/open-sse/config/gatewayContracts.ts";
+import { gatewayFetch } from "@/lib/providers/gatewayTransport";
+import { claimGatewayReceipt } from "@/lib/db/gatewayReceipts";
+import {
   gateway,
   operation,
   record,
@@ -14,12 +24,12 @@ import {
   resolveKeyConnectionScope,
   isKeyScopeBlockedCredentials,
 } from "@/sse/services/keyConnectionScope";
-import { isAllRateLimitedCredentials } from "./rateLimit";
+import { isAllRateLimitedCredentials, rateLimitedProviderResponse } from "./rateLimit";
 import {
   recordSpecialtyCallLog,
   recordSpecialtyRequestUsage,
 } from "@/lib/usage/specialtyRequestAccounting";
-import { recordUnpricedBudgetUsage } from "@/domain/costRules";
+import { recordCost, recordUnpricedBudgetUsage } from "@/domain/costRules";
 
 function fail(message: string, status = 400) {
   return Response.json(
@@ -38,9 +48,16 @@ async function getAccount(
 ) {
   const rejection = await enforceClientApiRouteAuth(request);
   if (rejection) return rejection;
-  const policy = await enforceApiKeyPolicy(request, model, {
+  const paidChild = connection && request.method === "POST";
+  const policyRequest = paidChild
+    ? new Request(new URL("/v1/" + operationName, request.url), {
+        method: "POST",
+        headers: request.headers,
+      })
+    : request;
+  const policy = await enforceApiKeyPolicy(policyRequest, model, {
     directModelDispatch: true,
-    existingGatewayOperation: connection ? operationName : undefined,
+    existingGatewayOperation: connection && !paidChild ? operationName : undefined,
   });
   if (policy.rejection) return policy.rejection;
   const scope = await resolveKeyConnectionScope(policy.apiKeyInfo);
@@ -61,7 +78,8 @@ async function getAccount(
   );
   if (!credentials || isKeyScopeBlockedCredentials(credentials))
     return fail("No eligible connection", 403);
-  if (isAllRateLimitedCredentials(credentials)) return fail("Gateway unavailable", 429);
+  if (isAllRateLimitedCredentials(credentials))
+    return rateLimitedProviderResponse(target.id, credentials);
   const account = record(credentials);
   if (
     !account.apiKey ||
@@ -96,39 +114,88 @@ function output(response: Response, download = false) {
   return new Response(response.body, { status: response.status, headers });
 }
 
+function upstreamError(response: Response) {
+  void response.body?.cancel().catch(() => undefined);
+  const failure = fail(
+    "Gateway returned HTTP " + response.status,
+    response.status >= 400 ? response.status : 502
+  );
+  const retry = response.headers.get("retry-after");
+  if (retry && /^\d{1,8}$/.test(retry)) failure.headers.set("Retry-After", retry);
+  return failure;
+}
+
 async function nativeResponse(
   response: Response,
   identity: Omit<Job, "id">,
   path: string,
-  ticket?: string
+  startTime: number,
+  existing?: { token: string; id: string }
 ) {
-  if (!response.ok) {
-    await response.body?.cancel();
-    return fail(
-      "Gateway returned HTTP " + response.status,
-      response.status >= 400 ? response.status : 502
-    );
-  }
-  if (!jobPaths.has(path)) return output(response);
-  const payload = record(await response.json());
-  const id = payload.id ?? payload.task_id;
-  if (!ticket && !safeJobId(id)) return fail("No valid job ID in gateway response", 502);
-  const token = ticket ?? issueJob({ ...identity, id: String(id) }, secret());
-  const local = "/v1/gateway-jobs/" + token;
-  // Never expose the vendor's polling endpoint as an authenticated client URL.
-  delete payload.polling_url;
-  delete payload.task_id;
+  if (!response.ok) return upstreamError(response);
   const source = splitGateway(identity.model)!;
-  const prefix =
-    source.config.base + "/" + path + "/" + encodeURIComponent(String(id)) + "/content";
-  const result = JSON.stringify({ ...payload, id: token, polling_url: local }, (_key, value) => {
-    if (typeof value === "string" && (value === prefix || value.startsWith(prefix + "?asset=")))
-      return local + "/content" + value.slice(prefix.length);
-    return value;
-  });
-  return new Response(result, {
+  const expectedJob = jobPaths.has(path);
+  const json = expectedJob || response.headers.get("content-type")?.includes("application/json");
+  const payload = json
+    ? await readBoundedJson(response, expectedJob ? 8 * 1024 * 1024 : 64 * 1024 * 1024)
+    : {};
+  const id = payload.taskId ?? payload.task_id ?? payload.id ?? existing?.id;
+  const asyncJob =
+    expectedJob ||
+    !!existing ||
+    (source.id === "polza" &&
+      ((path === "images/generations" && !!(payload.taskId || payload.task_id)) ||
+        (path === "audio/transcriptions" && !!id && !!payload.status)));
+  if (asyncJob && (!identity.key || !secret())) return fail("Job credentials required", 403);
+  if (asyncJob && (!safeJobId(id) || (existing && id !== existing.id)))
+    return fail("Unexpected gateway job ID", 502);
+  const usage = gatewayUsage(source.id, payload.usage);
+  if (payload.usage) payload.usage = usage;
+  if (identity.key) {
+    const info = {
+      apiKeyId: identity.key,
+      connectionId: identity.connection,
+      provider: source.id,
+      model: source.name,
+      endpoint: "/v1/" + identity.operation,
+      startTime,
+    };
+    const usd =
+      typeof usage.cost_usd === "number" && Number.isFinite(usage.cost_usd) && usage.cost_usd >= 0
+        ? usage.cost_usd
+        : null;
+    try {
+      const priced =
+        usd !== null &&
+        (!asyncJob ||
+          !payload.status ||
+          ["completed", "succeeded", "success", "done"].includes(
+            String(payload.status).toLowerCase()
+          ));
+      if (priced && (!asyncJob || claimGatewayReceipt({ ...identity, id: String(id) }))) {
+        recordCost(identity.key, usd, { ...info, tokens: usage, success: true });
+        await recordSpecialtyRequestUsage({ ...info, tokens: usage, calculatedCostUsd: usd });
+      } else if (!existing && !priced) {
+        recordUnpricedBudgetUsage(identity.key, info);
+        await recordSpecialtyRequestUsage({ ...info, tokens: usage });
+      }
+    } catch {
+      console.warn("Gateway budget accounting unavailable");
+    }
+    if (!existing) await recordSpecialtyCallLog(info).catch(() => undefined);
+  }
+  if (!json) return output(response);
+  const result = asyncJob
+    ? localizeJob(
+        payload,
+        source.config.base + "/" + path,
+        String(id),
+        existing?.token ?? issueJob({ ...identity, id: String(id) }, secret())
+      )
+    : payload;
+  return Response.json(result, {
     status: response.status,
-    headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+    headers: { "Cache-Control": "no-store" },
   });
 }
 
@@ -168,47 +235,60 @@ export async function tryGateway(
       "Async jobs require an authenticated client key and configured job encryption",
       403
     );
+  if (
+    jobPaths.has(path) &&
+    ["callback_url", "webhook_url", "webhook", "callbackUrl", "webhookUrl"].some(
+      (k) => form?.has(k) || k in body
+    )
+  )
+    return fail("Use the job polling URL instead of external callbacks");
+  if (target.id === "routerai" && operationName === "images/edits") {
+    try {
+      body = await routerEdit(form ?? body, model);
+      form = undefined;
+    } catch {
+      return fail("Expected an image or input_references for RouterAI");
+    }
+  }
   if (form) form.set("model", target.name);
   try {
-    const response = await fetch(target.config.base + "/" + path, {
-      method: "POST",
-      redirect: "error",
-      cache: "no-store",
-      signal: AbortSignal.any([request.signal, AbortSignal.timeout(600000)]),
-      headers: {
-        Authorization: authorization,
-        ...(form ? {} : { "Content-Type": "application/json" }),
+    const response = await gatewayFetch(
+      target.id,
+      connection,
+      (target.id === "polza" && path === "images/generations"
+        ? target.config.base.replace(/v1$/, "v2")
+        : target.config.base) +
+        "/" +
+        path,
+      {
+        method: "POST",
+        redirect: "error",
+        cache: "no-store",
+        signal: AbortSignal.any([request.signal, AbortSignal.timeout(600000)]),
+        headers: {
+          Authorization: authorization,
+          ...(form ? {} : { "Content-Type": "application/json" }),
+        },
+        body: form ?? JSON.stringify(upstreamBody(target.id, path, body)),
       },
-      body: form ?? JSON.stringify(upstreamBody(target.id, path, body)),
-    });
-    if (response.ok && key) {
-      const info = {
-        apiKeyId: key,
-        connectionId: connection,
-        provider: target.id,
-        model: target.name,
-        endpoint: "/v1/" + operationName,
-        startTime,
-      };
-      // Never treat upstream RUB amounts as USD. Keep unpriced requests in budget accounting.
-      try {
-        recordUnpricedBudgetUsage(key, info);
-      } catch {
-        console.warn("Gateway budget accounting unavailable");
-      }
-      await Promise.allSettled([recordSpecialtyRequestUsage(info), recordSpecialtyCallLog(info)]);
-    }
+      key
+    );
     return await nativeResponse(
       response,
       { key, model, operation: operationName, connection, expires: Date.now() + 7 * 86400000 },
-      path
+      path,
+      startTime
     );
   } catch {
     return fail("Gateway request failed. Check the upstream job before retrying.", 502);
   }
 }
 
-export async function followGatewayJob(request: Request, token: string, download = false) {
+export async function followGatewayJob(
+  request: Request,
+  token: string,
+  download: boolean | "operations" = false
+) {
   const auth = await getApiKeyRequestScope(request);
   if (auth.rejection) return auth.rejection;
   let job: Job;
@@ -219,25 +299,69 @@ export async function followGatewayJob(request: Request, token: string, download
   }
   const account = await getAccount(request, job.model, job.operation, job.connection);
   if (account instanceof Response) return account;
-  const { target, path, authorization } = account;
-  if (!gateway(target.id) || !jobPaths.has(path) || account.key !== job.key)
+  const { target, authorization } = account;
+  if (new URL(request.url).pathname.includes("/videos/") && job.operation !== "videos/generations")
     return fail("Job unavailable", 404);
+  const path =
+    target.id === "polza" && account.path === "images/generations" ? "media" : account.path;
+  const transcription = target.id === "polza" && path === "audio/transcriptions";
+  if (!gateway(target.id) || (!jobPaths.has(path) && !transcription) || account.key !== job.key)
+    return fail("Job unavailable", 404);
+  const operations = download === "operations";
+  if (operations && (path !== "media" || target.id !== "polza"))
+    return fail("No follow-up operations for this gateway", 422);
   let suffix = "/" + encodeURIComponent(job.id);
-  if (download) {
-    if (path === "media") return fail("Use the result URLs from the completed media job");
-    const asset = new URL(request.url).searchParams.get("asset");
-    if (asset && !safeJobId(asset)) return fail("Invalid asset");
-    suffix += "/content" + (asset ? "?asset=" + encodeURIComponent(asset) : "");
+  let body: string | undefined;
+  if (operations) {
+    suffix += "/operations";
+    if (request.method === "POST") {
+      const raw = await readRouteJsonBody(request, (large) =>
+        fail(large ? "Request too large" : "Invalid JSON", large ? 413 : 400)
+      );
+      if (raw instanceof Response) return raw;
+      try {
+        body = JSON.stringify(operationBody(raw));
+      } catch {
+        return fail("Invalid operation parameters");
+      }
+    }
+  } else if (download) {
+    try {
+      suffix += downloadSuffix(path, new URL(request.url).searchParams);
+    } catch {
+      return fail("Invalid content selector");
+    }
   }
+  const startTime = Date.now();
   try {
-    const response = await fetch(target.config.base + "/" + path + suffix, {
-      redirect: "error",
-      cache: "no-store",
-      headers: { Authorization: authorization },
-      signal: AbortSignal.any([request.signal, AbortSignal.timeout(120000)]),
-    });
-    if (download && response.ok) return output(response, true);
-    return await nativeResponse(response, job, path, token);
+    const response = await gatewayFetch(
+      target.id,
+      job.connection,
+      target.config.base + "/" + path + suffix,
+      {
+        method: body ? "POST" : "GET",
+        body,
+        headers: {
+          Authorization: authorization,
+          ...(body ? { "Content-Type": "application/json" } : {}),
+        },
+        signal: AbortSignal.any([request.signal, AbortSignal.timeout(body ? 600000 : 120000)]),
+      },
+      job.key
+    );
+    if (!response.ok) return upstreamError(response);
+    if (download === true) return output(response, true);
+    if (operations && !body)
+      return Response.json(await readBoundedJson(response), {
+        headers: { "Cache-Control": "no-store" },
+      });
+    return await nativeResponse(
+      response,
+      body ? { ...job, expires: Date.now() + 7 * 86400000 } : job,
+      path,
+      startTime,
+      body ? undefined : { token, id: job.id }
+    );
   } catch {
     return fail("Gateway result unavailable", 502);
   }
