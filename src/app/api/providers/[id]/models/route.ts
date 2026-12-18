@@ -53,7 +53,6 @@ import {
   toDiscoveryFailure,
   type DiscoveryFailure,
 } from "@/shared/discovery/degradedCause";
-import { getStaticQoderModels } from "@omniroute/open-sse/services/qoderCli.ts";
 import { getCodexDiscoveryMode } from "@/shared/services/codexDiscoveryPolicy";
 import { deriveConfigFromRegistryModelsUrl } from "./discoveryConfig";
 import {
@@ -77,8 +76,6 @@ import {
   buildGlmCodingHeaders,
   buildGlmModelsUrl,
 } from "@omniroute/open-sse/config/glmProvider.ts";
-import { getImageProvider } from "@omniroute/open-sse/config/imageRegistry.ts";
-import { getVideoProvider } from "@omniroute/open-sse/config/videoRegistry.ts";
 import {
   discoverBedrockNativeModels,
   isBedrockNativeApiError,
@@ -114,12 +111,6 @@ import {
   WATSONX_DEFAULT_BASE_URL,
   buildWatsonxModelsUrl,
 } from "@omniroute/open-sse/config/watsonx.ts";
-import { getEmbeddingProvider } from "@omniroute/open-sse/config/embeddingRegistry.ts";
-import { getRerankProvider } from "@omniroute/open-sse/config/rerankRegistry.ts";
-import {
-  getSpeechProvider,
-  getTranscriptionProvider,
-} from "@omniroute/open-sse/config/audioRegistry.ts";
 import {
   getCachedDiscoveredModels,
   isAutoFetchModelsEnabled,
@@ -142,7 +133,6 @@ import { resolveCursorBearerToken } from "@omniroute/open-sse/services/cursorApi
 import { resolveCopilotDiscoveryToken } from "@/lib/providerModels/copilotDiscoveryToken";
 import { toDiscoveryCatalogModel } from "./discovery/catalogModels";
 import {
-  type JsonRecord,
   asRecord,
   toNonEmptyString,
   getProviderBaseUrl,
@@ -168,7 +158,6 @@ import { isNamedOpenAIStyleProvider } from "./discovery/providerSets";
 import { INFOMANIAK_HTTPS_REQUIRED_MESSAGE, isHttpsBaseUrl } from "@/shared/constants/infomaniak";
 import { buildStaleEncryptionKeyResponse } from "./staleEncryptionGuard";
 import {
-  type ProviderModelsConfigEntry,
   assembleProviderModelsHeaders,
   getXaiOauthLiveModelsConfig,
   PROVIDER_MODELS_CONFIG,

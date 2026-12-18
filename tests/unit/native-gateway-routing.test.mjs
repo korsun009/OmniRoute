@@ -24,6 +24,7 @@ const stub = {
   getApiKeyRequestScope: async () => ({ apiKeyId: owner }),
   enforceClientApiRouteAuth: async () => null,
   enforceApiKeyPolicy: async (req, model, opts) => {
+    assert.ok(model.includes("/"));
     policies.push([req.method, new URL(req.url).pathname, opts.existingGatewayOperation]);
     return {
       apiKeyInfo: { id: owner },
@@ -166,6 +167,33 @@ test("native jobs, connection policy and physical route", async (t) => {
   );
   assert.deepEqual(policies.at(-1), ["POST", "/v1/images/generations", undefined]);
   assert.notEqual((await child.json()).id, image.id);
+  reply = { id: "transcript", status: "processing" };
+  const audio = await (
+    await tryGateway(
+      request("audio/transcriptions", { model: "polza/vendor/speech", file: "fixture" }),
+      "audio/transcriptions"
+    )
+  ).json();
+  const analysisPath = "gateway-jobs/" + audio.id + "/analysis";
+  const data = { model: "polza/vendor/chat", messages: [{ role: "user", content: "summarize" }] };
+  const invalid = await followGatewayJob(
+    request(analysisPath, { ...data, model: "routerai/other" }),
+    audio.id,
+    "analysis"
+  );
+  assert.equal(invalid.status, 400);
+  reply = { content: "short", usage: { cost_rub: 3 } };
+  const summary = await followGatewayJob(request(analysisPath, data), audio.id, "analysis");
+  assert.equal((await summary.json()).content, "short");
+  assert.deepEqual(policies.slice(-2), [
+    ["POST", "/v1/audio/transcriptions", undefined],
+    ["POST", "/v1/chat/completions", undefined],
+  ]);
+  assert.equal(
+    calls.at(-1).url,
+    "https://polza.ai/api/v1/audio/transcriptions/transcript/analysis"
+  );
+  assert.equal(JSON.parse(calls.at(-1).init.body).model, "vendor/chat");
   reply = new Response("private error text", { status: 429, headers: { "retry-after": "12" } });
   const err = await followGatewayJob(request(path), image.id, "operations");
   assert.equal(err.status, 429);

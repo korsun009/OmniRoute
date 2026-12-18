@@ -92,6 +92,7 @@ async function getAccount(
     path,
     connection: String(account.connectionId),
     key: String(policy.apiKeyInfo?.id || ""),
+    supplierRules: record(record(account.providerSpecificData).gatewaySuppliers),
     authorization: "Bearer " + String(account.apiKey),
   };
 }
@@ -287,7 +288,7 @@ export async function tryGateway(
 export async function followGatewayJob(
   request: Request,
   token: string,
-  download: boolean | "operations" = false
+  download: boolean | "operations" | "analysis" = false
 ) {
   const auth = await getApiKeyRequestScope(request);
   if (auth.rejection) return auth.rejection;
@@ -312,7 +313,52 @@ export async function followGatewayJob(
     return fail("No follow-up operations for this gateway", 422);
   let suffix = "/" + encodeURIComponent(job.id);
   let body: string | undefined;
-  if (operations) {
+  let analysisModel = "";
+  if (download === "analysis") {
+    if (!transcription || request.method !== "POST")
+      return fail("Analysis requires a Polza transcription", 422);
+    const raw = await readRouteJsonBody(request, (large) =>
+      fail(large ? "Request too large" : "Invalid JSON", large ? 413 : 400)
+    );
+    if (raw instanceof Response) return raw;
+    const data = record(raw);
+    const analysis = splitGateway(data.model);
+    if (
+      !analysis ||
+      analysis.id !== "polza" ||
+      !analysis.name ||
+      analysis.name.includes("@") ||
+      !Array.isArray(data.messages) ||
+      !data.messages.length
+    )
+      return fail("Specify a polza/model and messages");
+    if (Object.hasOwn(account.supplierRules, analysis.name))
+      return fail("This analysis method cannot enforce a supplier pin", 422);
+    // Both the transcription and the new chat model must be allowed on the same connection.
+    analysisModel = String(data.model);
+    const chatRequest = new Request(new URL("/v1/chat/completions", request.url), {
+      method: "POST",
+      headers: request.headers,
+    });
+    const chat = await enforceApiKeyPolicy(chatRequest, analysisModel, {
+      directModelDispatch: true,
+    });
+    if (chat.rejection) return chat.rejection;
+    const scope = await resolveKeyConnectionScope(chat.apiKeyInfo);
+    if (scope.rejection) return scope.rejection;
+    if (
+      chat.apiKeyInfo?.id !== job.key ||
+      (scope.allowedConnections && !scope.allowedConnections.includes(job.connection))
+    )
+      return fail("Job unavailable", 404);
+    body = JSON.stringify({
+      model: analysis.name,
+      messages: data.messages,
+      temperature: data.temperature,
+      max_tokens: data.max_tokens,
+    });
+    suffix += "/analysis";
+  } else if (operations) {
     suffix += "/operations";
     if (request.method === "POST") {
       const raw = await readRouteJsonBody(request, (large) =>
@@ -350,6 +396,13 @@ export async function followGatewayJob(
       job.key
     );
     if (!response.ok) return upstreamError(response);
+    if (analysisModel)
+      return await nativeResponse(
+        response,
+        { ...job, model: analysisModel, operation: "chat/completions" },
+        "audio/transcriptions/analysis",
+        startTime
+      );
     if (download === true) return output(response, true);
     if (operations && !body)
       return Response.json(await readBoundedJson(response), {
