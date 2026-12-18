@@ -114,11 +114,11 @@ activedefrag yes                     # auto‑defragment when fragmentation >10%
 
 ### 3. Docker Ṣajọ Eto
 
-Awọn prod compose (`docker-compose.prod.yml`) nlo `redis:8.6.2-alpine`. Fi kun:
+Awọn prod compose (`docker-compose.prod.yml`) nlo `redis:8.8.5-alpine`. Fi kun:
 
 ```yaml
 redis:
-  image: redis:8.6.2-alpine
+  image: redis:8.8.5-alpine
   command:
     [
       "redis-server",
@@ -197,7 +197,7 @@ flowchart LR
 | `src/lib/db/apiKeys.ts`            | Auth cache — Redis→SQLite fallback                              |
 | `src/lib/quota/redisQuotaStore.ts` | Onibara Redis lọtọ fun ile itaja ipin ipin aṣayan               |
 | `src/lib/quota/storeFactory.ts`    | Yipada laarin `sqlite` ati `redis` awakọ ipin                   |
-| `docker-compose.prod.yml`          | Prod Redis eiyan (aworan `redis:8.6.2-alpine`)                  |
+| `docker-compose.prod.yml`          | Prod Redis eiyan (aworan `redis:8.8.5-alpine`)                  |
 | `.env.example`                     | Redis env vars iwe aṣẹ                                          |
-| `src/app/api/local/redis/`         | awọn ọna API fun orchestration eiyan dev                        |
+| `src/app/api/local/redis/`         | API ipa-fun dev eiyan orchestration                             |
 | `bin/cli/commands/redis.mjs`       | CLI pipaṣẹ fun dev eiyan orchestration                          |

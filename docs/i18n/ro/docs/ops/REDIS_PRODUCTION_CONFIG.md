@@ -86,7 +86,7 @@ const redis = new Redis(REDIS_URL, {
 
 - `maxRetriesPerRequest: null` + `retryStrategy` — este preferat pentru producție, astfel încât repornirile tranzitorii Redis nu eșuează imediat fiecare solicitare. Funcția de rezervă în memorie în `checkRateLimit()` absoarbe calea de defecțiune.
 - `lazyConnect: true` — evită o dependență de pornire de Redis înainte ca serverul să înceapă să accepte conexiuni.
-- `enableAutoPipelining: true` — reduce călătoriile dus-întors pentru verificările concomitente ale limitei ratei; benefic la > 50 RPS pe o singură conexiune.
+- `enableAutoPipelining: true` — reduce călătoriile dus-întors pentru verificări concomitente ale limitei ratei; benefic la > 50 RPS pe o singură conexiune.
 
 ### 2. Redis Server Configuration (`redis.conf`)
 
@@ -114,11 +114,11 @@ activedefrag yes                     # auto‑defragment when fragmentation >10%
 
 ### 3. Docker Compose Settings
 
-Prod compose (`docker-compose.prod.yml`) folosește `redis:8.6.2-alpine`. Adăuga:
+Prod compose (`docker-compose.prod.yml`) folosește `redis:8.8.5-alpine`. Adăuga:
 
 ```yaml
 redis:
-  image: redis:8.6.2-alpine
+  image: redis:8.8.5-alpine
   command:
     [
       "redis-server",
@@ -161,7 +161,7 @@ Expuneți prin punctul final de verificare a stării de sănătate:
 Valori cheie de urmărit:
 
 - **Chei evacuate / sec** — dacă este constant diferit de zero, crește `maxmemory`
-- **Clienți blocați** — non-zero sugerează scripturi Lua lente sau dispute ridicate
+- **Clienți blocați** — non-zero sugerează scripturi Lua lente sau disputa ridicată
 - **Conexiuni respinse** atingere limită de conexiune — ; rar la 20 de conexiuni
 
 ### 6. Servere compatibile cu Redis
@@ -195,9 +195,9 @@ flowchart LR
 | ---------------------------------- | -------------------------------------------------------------------------- |
 | `src/shared/utils/rateLimiter.ts`  | Client Redis principal, script de limitare a ratei Lua, rezervă în memorie |
 | `src/lib/db/apiKeys.ts`            | Cache de autentificare — Redis→SQLite fallback                             |
-| `src/lib/quota/redisQuotaStore.ts` | Client Redis separat pentru stocarea de cote opțională                     |
+| `src/lib/quota/redisQuotaStore.ts` | Client Redis separat pentru stocul de cote opțional                        |
 | `src/lib/quota/storeFactory.ts`    | Comută între driverele de cotă `sqlite` și `redis`                         |
-| `docker-compose.prod.yml`          | Container Prod Redis (imagine `redis:8.6.2-alpine`)                        |
+| `docker-compose.prod.yml`          | Container Prod Redis (imagine `redis:8.8.5-alpine`)                        |
 | `.env.example`                     | Redis env vars documentație                                                |
 | `src/app/api/local/redis/`         | rute API pentru orchestrarea containerelor de dezvoltare                   |
 | `bin/cli/commands/redis.mjs`       | Comenzi CLI pentru orchestrarea containerelor de dezvoltare                |

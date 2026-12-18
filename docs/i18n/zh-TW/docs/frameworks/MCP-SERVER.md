@@ -4,7 +4,7 @@
 
 ---
 
-> 模型上下文協定伺服器具有 110 個工具，涵蓋路由、快取、壓縮、記憶體、技能、代理、池、雷達和上下文來源操作。
+> 模型上下文協定伺服器具有 129 個工具，涵蓋路由、快取、壓縮、記憶體、技能、代理、池、雷達和上下文來源操作。
 >
 > 事實來源： `open-sse/mcp-server/server.ts`計算**110 個獨特的工具**CCR `countUniqueMcpTools()` `omniroute_radar_catalog` `omniroute_x_search` GitHub Notion Obsidian
 
@@ -51,6 +51,8 @@ MCP伺服器公開三種傳輸，全部由同一個`createMcpServer()`工廠支�
 
 ### 遠端存取（管理範圍旁路）
 
+[Rosebud 資產和遊戲工具](../providers/ROSEBUD.md)需要管理憑證和本地或LAN呼叫者。 API鍵連線限制也適用。
+
 `/api/mcp/*`位於LOCAL_ONLY層 (`src/server/authz/routeGuard.ts`)。路由防護可辨識環回和受信任的專用 LAN 對等體。當啟用配置的`/api/mcp/`旁路並提供帶有`mcp:connect`、 `manage`或`admin` `Authorization: Bearer <api-key>`時，其他用戶端可以到達傳輸。經過身份驗證的儀表板會話也可以滿足此繞過要求。
 
 對於僅使用 MCP 的遠端客戶端，授予`mcp:connect`及其所需工具的範圍；例如， `mcp:connect`和`read:health`允許連接和呼叫`omniroute_get_health`。連線範圍本身並不授權工具操作。對於沒有`manage`或`admin` HTTP/SSE鍵，工具範圍檢查是強制性的，無論`OMNIROUTE_MCP_ENFORCE_SCOPES`如何。
@@ -76,7 +78,7 @@ curl -i \
 驗證後，對`/api/mcp/*` —的每個請求，傳輸和管理路由（例如`status`、 `tools`、 `audit`和`restart` —都會驗證其`Origin`標頭，無論呼叫者是什麼（API金鑰、 CLI令牌、儀表板會話或禁用登入的匿名環回）。這是MCP Streamable HTTP規格要求的 DNS 重新綁定保護。
 
 - **沒有`Origin`標頭**→允許。 OmniRoute CLI、 SDK和IDE客戶端不發送。
-- **允許`Origin`**任何連接埠上的→ `localhost`、 `127.0.0.1`或`[::1]` ，或OmniRoute自己的公共來源： `OMNIROUTE_PUBLIC_BASE_URL` / `NEXT_PUBLIC_BASE_URL` / `NEXT_PUBLIC_APP_URL`，受信任的反向代理的轉送來源（`OMNIROUTE_TRUST_PROXY`，僅當未設定基本URL時），或直接loopback/LAN IP主機。僅靠`Host`標頭永遠不會使來源變得可信。
+- **允許`Origin`**任何連接埠上的→ `localhost`、 `127.0.0.1`或`[::1]` ，或OmniRoute自己的公共來源： `OMNIROUTE_PUBLIC_BASE_URL` / `NEXT_PUBLIC_BASE_URL` / `NEXT_PUBLIC_APP_URL`，受信任的反向代理的轉送來源（`OMNIROUTE_TRUST_PROXY`，僅當未設定基本URL時），或直接loopback/LAN IP主機。僅`Host`標頭永遠不會使來源可信。
 - **任何其他`Origin`，包括`null`** → `403`帶有 JSON-RPC 錯誤主體： `id: null`、 `error.code: -32000`、 `error.data.code: "INVALID_ORIGIN"`。與其他儀表板寫入一樣，仍接受提供有效CSRF令牌的儀表板會話。
 
 在反向代理後面提供服務的瀏覽器MCP客戶端需要`OMNIROUTE_PUBLIC_BASE_URL`；沒有其他來源的允許名單。 CORS預檢 (`OPTIONS`) 未進行來源檢查；接下來的請求是。
@@ -424,7 +426,7 @@ MCP工具、提示和資源註冊表可以在registration/list時壓縮描述，
 
 描述壓縮縮小了每個工具的元資料；**工具基數約簡**更進一步，減少了發布的工具數量。在`tools/list`清單中宣傳較少的工具可以減少客戶端模型為工具目錄支付的每個請求令牌成本（「第 5 層」壓縮）。此實作是`open-sse/mcp-server/toolCardinality.ts` (`reduceToolManifest`) 中的純無狀態過濾器，連接到`createMcpServer()` (`open-sse/mcp-server/server.ts`) 中的註冊循環。
 
-**選擇加入，預設為關閉。**只有在設定了兩個環境變數中的至少一個時，過濾器才會運作；兩者皆未設置，所有 110 個工具都宣布不變。
+**選擇加入，預設為關閉。**只有在設定了兩個環境變數中的至少一個時，過濾器才會運作；如果沒有設置，所有 129 種工具都宣布不變。
 
 | 多變的           | 模式                                                                  |
 | :--------------- | :-------------------------------------------------------------------- |
@@ -441,7 +443,7 @@ MCP_TOOL_DENY="omniroute_get_health,omniroute_list_combos" omniroute --mcp
 MCP_TOOL_ALLOW="omniroute_route_request,omniroute_check_quota" omniroute --mcp
 ```
 
-**如何刪除過濾工具：**註冊總是成功；設定檔拒絕的工具是MCP SDK句柄上的`.disable()` d ，因此它永遠不會出現在`tools/list`中，但接線保持不變（乾淨的enable/disable，無需重新註冊）。設定檔解析器是`readMcpToolProfileFromEnv(process.env)`，當兩個變數都為空時，它會傳回`null` （無過濾）。
+**如何刪除過濾工具：**註冊總是成功；設定檔拒絕的工具是MCP SDK句柄上的`.disable()` d，因此它永遠不會出現在`tools/list`中，但接線保持完整（乾淨的enable/disable，無需重新註冊）。設定檔解析器是`readMcpToolProfileFromEnv(process.env)`，當兩個變數都為空時，它會傳回`null` （無過濾）。
 
 `reduceToolManifest`後面更豐富的`ToolProfile`形狀也支援範圍交叉過濾（`allowScopes`，與`read:*` -style通配符匹配）和確定性`maxTools`上限，但這兩個旋鈕在註冊時需要完整的清單，並且是**不是**今天透過環境變數暴露（ `tools/list` -level鉤子是追蹤的後續）。 `estimateManifestTokens()`可用於比較減少前後的清單代幣成本。
 

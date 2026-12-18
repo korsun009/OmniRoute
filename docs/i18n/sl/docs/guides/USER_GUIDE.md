@@ -652,7 +652,7 @@ Za celotno referenco spremenljivk okolja glejte [README](../README.md).
 
 **xAI (`xai/`)** — Grok izvirno: `xai/grok-4.3`, `xai/grok-4.20-multi-agent-0309`, `xai/grok-4.20-0309-reasoning`, `xai/grok-4.20-0309-non-reasoning`
 
-**Mistral (`mistral/`)** — gostuje v EU: `mistral/mistral-large-latest`, `mistral/mistral-medium-3-5`, `mistral/mistral-small-latest`, `mistral/codestral-latest` (Mistral umakne Codestral 31. 12. 2026; OmniRoute ga zavrne s 410 od tega datuma)
+**Mistral (`mistral/`)** — gostuje v EU: `mistral/mistral-large-latest`, `mistral/mistral-medium-3-5` (upokoji se 30. 4. 2027; uporabite `mistral/mistral-large-4`), `mistral/mistral-small-latest`, `mistral/codestral-latest` (Mistral upokoji Codestral 31. 12. 2026; OmniRoute ga zavrne s 410 od tega datuma)
 
 **Zmedenost (`pplx/`)** — Iskalno razširjeno: `pplx/sonar-deep-research`, `pplx/sonar-reasoning-pro`, `pplx/sonar-pro`, `pplx/sonar`
 
@@ -717,8 +717,14 @@ Ali pa uporabite nadzorno ploščo:** Ponudniki → [ponudnik] → modeli po mer
 
 Opombe:
 
-- ponudnika OpenRouter in OpenAI/Anthropic-compatible se upravlja iz** Razpoložljivi modeli** samo. Ročno dodajanje, uvoz in samodejno sinhroniziranje vsega na istem seznamu razpoložljivih modelov, zato za te ponudnike ni ločenega razdelka za modele po meri.
+- ponudnika OpenRouter in OpenAI/Anthropic-compatible se upravlja iz** Razpoložljivi modeli** samo. Ročno dodajanje, uvoz in samodejno sinhroniziranje vsega na istem seznamu razpoložljivih modelov, tako da za te ponudnike ni ločenega razdelka za modele po meri.
 - The** Modeli po meri** je namenjen ponudnikom, ki ne izpostavljajo upravljanih uvozov razpoložljivega modela.
+
+### Vgrajena Anthropic s končno točko sporočil po meri
+
+Za pošiljanje vgrajenega**Anthropic** Povezava s ključem API prek prehoda, uredite povezavo, izberite** Napredno: preglasi osnovni URL** in vnesite celotno končno točko prehoda za sporočila, na primer `https://gateway.example/v1/messages?deployment=blue`. OmniRoute uporablja ta URL za zahteve in za preverjanje povezave. `beta=true` doda le, če poizvedba nima parametra `beta`, preostanek poizvedbe pa pusti kot napisan, tako da podpisani URL še naprej deluje. URL, ki ne razčlenjuje ali ni `http` ali `https`, ne uspe izvesti zahteve, namesto da bi se vrnil na `api.anthropic.com`.
+
+Končna točka velja samo za ključe API. Žeton OAuth Claude (`sk-ant-oat…`) na tej povezavi ohranja lastno končno točko Anthropic. Nastavitveni žetoni pripadajo ponudniku kode Claude, glejte [Koda Claude z žetonom `claude setup-token`](../providers/CLAUDE_CODE_SETUP_TOKEN.md).
 
 ### Ponudniki po meri, združljivi z OpenAI
 
@@ -735,7 +741,7 @@ Vozlišče dobi notranji ID v obliki `openai-compatible-<apiType>-<uuid>`; nikol
 
 #### Rezervirane predpone
 
-Predpona ne more biti ID ali vzdevek vgrajenega ponudnika (na primer `openai`, `cf`), niti ID upokojenega ponudnika. Reševalec modela preveri vgrajene ID-je in vzdevke pred vozlišči po meri, tako da vozlišče, ki uporablja eno od teh predpon, ne bi nikoli prejelo prometa: `<prefix>/model` bi namesto tega šel k vgrajenemu ponudniku ali pa se ne bi zaprl, če bi bil ta ponudnik umaknjen. Ustvarjanje ali urejanje vozlišča s takšno predpono je zavrnjeno z:
+Predpona ne more biti ID ali vzdevek vgrajenega ponudnika (na primer `openai`, `cf`), niti ID upokojenega ponudnika. Razreševalec modela preveri vgrajene ID-je in vzdevke pred vozlišči po meri, tako da vozlišče, ki uporablja eno od teh predpon, ne bi nikoli prejelo prometa: namesto tega bi `<prefix>/model` šel k vgrajenemu ponudniku ali pa se ne bi zaprl, če bi bil ta ponudnik umaknjen. Ustvarjanje ali urejanje vozlišča s takšno predpono je zavrnjeno z:
 
 ```text
 prefix: "<prefix>" is a reserved provider prefix — choose a different prefix (reserved ids/aliases cannot be used for custom nodes because requests like <prefix>/model route to a built-in provider or fail closed when retired)
@@ -908,7 +914,7 @@ X-Session-Id: your-session-key
 
 OmniRoute sprejme tudi `x_session_id` in vrne efektivni ključ seje v `X-OmniRoute-Session-Id`.
 
-Če uporabljate Nginx in pošiljate glave obrazca s podčrtajem, omogočite:
+Če uporabljate Nginx in pošiljate podčrtane glave obrazcev, omogočite:
 
 ```nginx
 underscores_in_headers on;
@@ -1154,7 +1160,7 @@ curl -X POST http://localhost:20128/v1/audio/transcriptions \
 - `coqui/`, `tortoise/`
 - `qwen/`
 
-Podprti zvočni formati za transkripcijo: `mp3`, `wav`, `m4a`, `flac`, `ogg`, `webm`. izhodni formati TTS so odvisni od ponudnika (mp3, wav, opus, pcm, mulaw).
+Podprti zvočni formati za transkripcijo: `mp3`, `wav`, `m4a`, `flac`, `ogg`, `webm`. Izhodni formati TTS so odvisni od ponudnika (mp3, wav, opus, pcm, mulaw).
 
 ---
 
@@ -1171,7 +1177,7 @@ Konfigurirajte uravnoteženje po kombinacijah** Nadzorna plošča → Combos →
 | **Najmanj uporabljena**     | Usmeri do modela z najmanj nedavnimi zahtevami (uporablja kombinirane meritve) |
 | **Stroškovno optimizirano** | Poti do najcenejšega razpoložljivega modela (uporablja tabelo cen)             |
 
-Nastavite lahko globalne privzete kombinacije** Nadzorna plošča Nastavitve → → Usmerjanje → Combo Privzete nastavitve** . Kombinirane ciljne časovne omejitve privzeto podedujejo trenutno časovno omejitev zahteve. Uporaba** Ciljna časovna omejitev (sekunde)** pri privzetih kombinacijah ali posamezni kombinaciji le, če bi morala krajša omejitev na cilj sprožiti hitrejši nadomestni učinek.
+Nastavite lahko globalne privzete kombinacije** Nadzorna plošča → nastavitve → usmerjanje → privzete kombinacije** . Kombinirane ciljne časovne omejitve privzeto podedujejo trenutno časovno omejitev zahteve. Uporaba** Ciljna časovna omejitev (sekunde)** pri privzetih kombinacijah ali posamezni kombinaciji le, če bi morala krajša omejitev na cilj sprožiti hitrejši nadomestni učinek.
 
 Kombinirane optimizacije brez zakasnitve so opt-in. Pusti** Optimizacije brez zakasnitve** onemogočeno, da se prepreči, da bi te funkcije zakasnitve tekmovale z nadomestnimi cilji, preskakovale cilje na podlagi zgodovine TTFT ali stiskale nadomestne zahteve; omogočanje omogoča konfigurirano varovanje pred tveganjem, napovedne preskoke TTFT in proaktivno nadomestno stiskanje za zamenjavo zvestobe routing/request za nižjo zakasnitev repa.
 
@@ -1196,21 +1202,21 @@ Dostop prek** Nadzorna plošča → Health** . Pregled zdravja sistema v realnem
 
 ---
 
-## 🤖 Samodejno usmerjanje (brez konfiguracije)
+## 🤖 samodejno usmerjanje (Zero-config)
 
-OmniRoute vključuje **samodejni usmerjevalnik na podlagi ocen**, ki za vsako zahtevo izbere najboljši model med vsemi povezanimi ponudniki — brez vzdrževanja kombinacij. Zahtevo preprosto pošljite z eno od predpon `auto/*` in OmniRoute bo sproti sestavil navidezno kombinacijo ter kandidate ocenil glede na zakasnitev, stroške, stopnjo uspešnosti, ustreznost konteksta, primernost modela za nalogo, nedavne napake, kvoto in stanje odklopnika.
+OmniRoute pošilja z a** samodejni usmerjevalnik na podlagi rezultatov** ki izbere najboljši model za vsako zahtevo pri vsakem povezanem ponudniku — brez kombinacije za vzdrževanje. Preprosto pošljite zahtevo z eno od predpon `auto/*` in OmniRoute bo sproti sestavil virtualno kombinacijo, ki bo kandidate ocenila glede na zakasnitev, stroške, stopnjo uspešnosti, prileganje kontekstu, primernost modela za nalogo, nedavne napake, kvoto in stanje odklopnika.
 
-| Predpona       | Optimizira za                                                                                   |
-| -------------- | ----------------------------------------------------------------------------------------------- |
-| `auto`         | Uravnotežena privzeta nastavitev (zakasnitev × stroški × stopnja uspešnosti)                    |
-| `auto/coding`  | Programerske naloge: daje prednost modelom Claude, GPT-5, GLM, Kimi, Qwen Coder in DeepSeek     |
-| `auto/cheap`   | Najnižja cena na žeton, dopušča večjo zakasnitev                                                |
-| `auto/fast`    | Najnižja zakasnitev, ne upošteva stroškov                                                       |
-| `auto/offline` | Samo lokalni ponudniki (Ollama, vLLM, llama.cpp) — uporabno za fizično ločena okolja            |
-| `auto/smart`   | Prednost ima kakovost sklepanja (Opus, GPT-5 xhigh, R1, sklepanje GLM 5.1)                      |
-| `auto/lkgp`    | »Zadnji znani delujoči ponudnik« — uporablja zadnjega uspešnega ponudnika, nato uporabi pravila |
+| Predpona       | Optimizira za                                                                                                                            |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `auto`         | Uravnotežena privzeta vrednost (zakasnitev × strošek × stopnja uspešnosti)                                                               |
+| `auto/coding`  | Naloge kodiranja: raje Claude, GPT-5, GLM, Kimi, Qwen Coder, DeepSeek kodirniki                                                          |
+| `auto/cheap`   | Najnižji $/žeton, sprejme večjo zakasnitev                                                                                               |
+| `auto/fast`    | Najnižja zakasnitev, ne upošteva stroškov                                                                                                |
+| `auto/offline` | Daje prednost kvoti in omejitvi hitrosti (paket `offline-friendly` ). Ne samo lokalno: zahteve še vedno gredo vašim povezanim ponudnikom |
+| `auto/smart`   | Najprej kakovost sklepanja (sklepanje Opus, GPT-5 xhigh, R1, GLM 5.1)                                                                    |
+| `auto/lkgp`    | »Zadnji znani dober ponudnik« — pripne na zadnjega uspešnega ponudnika, nato pa se vrne k pravilom                                       |
 
-Primer:
+primer:
 
 ```bash
 curl -X POST http://localhost:20128/v1/chat/completions \
@@ -1218,12 +1224,12 @@ curl -X POST http://localhost:20128/v1/chat/completions \
   -H "Content-Type: application/json" \
   -d '{
     "model": "auto/coding",
-    "messages": [{ "role": "user", "content": "Preoblikuj to funkcijo Python" }],
+    "messages": [{ "role": "user", "content": "Refactor this Python function" }],
     "stream": true
   }'
 ```
 
-Samodejni usmerjevalnik je v celoti opisan v dokumentu [AUTO-COMBO.md](../routing/AUTO-COMBO.md) — vključno z navodili za prilagajanje uteži ocenjevanja, uvrščanje ponudnikov na črni seznam in pregled odločitev o usmerjanju v razdelku **Nadzorna plošča → Samodejna kombinacija**.
+Samodejni usmerjevalnik je v celoti opisan v [AUTO-COMBO.md](../routing/AUTO-COMBO.md) — vključno s tem, kako prilagoditi uteži točkovanja, ponudnike črnega seznama in pregledati odločitve o usmerjanju v** Armaturna plošča → Auto Combo** .
 
 ---
 

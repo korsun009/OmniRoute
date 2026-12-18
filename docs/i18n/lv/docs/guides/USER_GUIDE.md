@@ -666,7 +666,7 @@ Lai iegūtu pilnu atsauci uz vides mainīgo, skatiet [README](../README.md).
 
 **xAI (`xai/`)** — Grok dzimtā: `xai/grok-4.3`, `xai/grok-4.20-multi-agent-0309`, `xai/grok-4.20-0309-reasoning`, `xai/grok-4.20-0309-non-reasoning`
 
-**Mistral (`mistral/`)** — ES mitināts: `mistral/mistral-large-latest`, `mistral/mistral-medium-3-5`, `mistral/mistral-small-latest`, `mistral/codestral-latest` (Mistral pārtrauc Codestral darbību 2026.12.31.; OmniRoute to noraida ar 410 no šī datuma)
+**Mistral (`mistral/`)** — ES mitināts: `mistral/mistral-large-latest`, `mistral/mistral-medium-3-5` (atkāpjas 2027.04.30.; izmantot `mistral/mistral-large-4`), `mistral/mistral-small-latest`, `mistral/codestral-latest` (Mistral pārtrauc Codestral 2026.12.31.; OmniRoute to noraida ar 410 no šī datuma)
 
 **apjukums (`pplx/`)** — paplašinātā meklēšana: `pplx/sonar-deep-research`, `pplx/sonar-reasoning-pro`, `pplx/sonar-pro`, `pplx/sonar`
 
@@ -684,7 +684,7 @@ Lai iegūtu pilnu atsauci uz vides mainīgo, skatiet [README](../README.md).
 
 **Ollama Cloud (`ollama-cloud/`)** : `ollama-cloud/deepseek-v4-pro`, `ollama-cloud/deepseek-v4-flash`, `ollama-cloud/kimi-k2.6`, `ollama-cloud/glm-5.1`, `ollama-cloud/minimax-m2.7`, `ollama-cloud/gemma4:31b`, `ollama-cloud/qwen3.5:397b`
 
-**Gemini (Google Cloud `gemini/`)** : sinhronizēts tiešraidē ar API taustiņu no Google — bez statiskā saraksta. Pievienojiet atslēgu** Informācijas paneļa → nodrošinātāji** tad izmantojiet** Pieejamie modeļi** lai importētu pašreizējo katalogu (piemēram, `gemini/gemini-3-pro`, `gemini/gemini-3-flash`).
+**Gemini (Google Cloud `gemini/`)** : sinhronizēts tiešraidē ar API taustiņu no Google — bez statiska saraksta. Pievienojiet atslēgu** Informācijas paneļa → nodrošinātāji** tad izmantojiet** Pieejamie modeļi** lai importētu pašreizējo katalogu (piemēram, `gemini/gemini-3-pro`, `gemini/gemini-3-flash`).
 
 #### Vertex AI ar lietojumprogrammas noklusējuma akreditācijas datiem
 
@@ -733,6 +733,12 @@ Piezīmes:
 
 - OpenRouter un OpenAI/Anthropic-compatible pakalpojumu sniedzēji tiek pārvaldīti no** Pieejamie modeļi** tikai. Manuāla pievienošana, importēšana un automātiska sinhronizēšana visu zemi vienā pieejamo modeļu sarakstā, tāpēc šiem pakalpojumu sniedzējiem nav atsevišķas pielāgoto modeļu sadaļas.
 - The** Pielāgoti modeļi** sadaļa ir paredzēta pakalpojumu sniedzējiem, kuri neatklāj pārvaldīto pieejamo modeļu importēšanu.
+
+### Iebūvēts Anthropic ar pielāgotu ziņojumu galapunktu
+
+Lai nosūtītu iebūvēto**Anthropic** API atslēgas savienojums, izmantojot vārteju, rediģējiet savienojumu, izvēlieties** Papildu: ignorēt bāzes URL** un ievadiet vārtejas pilno ziņojumu galapunktu, piemēram `https://gateway.example/v1/messages?deployment=blue`. OmniRoute izmanto šo URL pieprasījumiem un savienojuma pārbaudei. Tas pievieno `beta=true` tikai tad, ja vaicājumam nav `beta` parametra, un pārējā vaicājuma daļa tiek atstāta uzrakstīta, tāpēc parakstīts URL turpina darboties. URL, kas netiek parsēts vai kas nav `http` vai `https`, neizpilda pieprasījumu, nevis atgriežas uz `api.anthropic.com`.
+
+Galapunkts attiecas tikai uz API taustiņiem. Claude OAuth marķieris (`sk-ant-oat…`) šajā savienojumā saglabā paša Anthropic galapunktu. Iestatīšanas pilnvaras pieder Claude koda nodrošinātājam, skatiet [sadaļu Claude kods ar `claude setup-token` pilnvaru](../providers/CLAUDE_CODE_SETUP_TOKEN.md).
 
 ### Pielāgoti ar OpenAI saderīgi pakalpojumu sniedzēji
 
@@ -1024,7 +1030,7 @@ OmniRoute ievieš nodrošinātāja līmeņa noturību ar pieciem komponentiem:
 
 2. **Savienojuma dzesēšana** — Per-auth tipa konfigurācija vienam savienojumam pēc atkārtotām kļūmēm:
    - **Bāzes dzesēšana** — Noklusējuma atdzišanas logs atkārtoti izmēģināmām augšupējām kļūmēm
-   - **Izmantojiet ieteikumus Augšupējā mēģinājuma atkārtot** — ievēro autoritatīvus `Retry-After` vai atiestatīšanas ieteikumus, ja tie tiek nodrošināti
+   - **Izmantojiet Upstream Retry Hints** — ievēro autoritatīvus `Retry-After` vai atiestatīšanas ieteikumus, ja tie tiek nodrošināti
    - **Maksimālie atkāpšanās soļi** — Maksimālais eksponenciālais atkāpšanās līmenis atkārtotām kļūmēm
 
 3. **Pakalpojumu sniedzēja ķēdes pārtraucējs** — izseko pakalpojumu sniedzēja kļūmes no gala līdz galam, atzīmē pakalpojumu sniedzēju, kas ir degradēts pie konfigurētā brīdinājuma sliekšņa, un atver slēdzi, kad tiek sasniegts konfigurētais kļūmju slieksnis:
@@ -1210,19 +1216,19 @@ Piekļuve, izmantojot** Informācijas panelis → Health** . Reāllaika sistēma
 
 ---
 
-## 🤖 Automātiskā maršrutēšana (bez konfigurācijas)
+## 🤖 automātiskā maršrutēšana (Zero-config)
 
-OmniRoute piegādā **rezultātu virzītu automātisko maršrutētāju**, kas katram pieprasījumam visos savienotajos pakalpojumos izvēlas labāko modeli — nav jāuztur kombinācija. Vienkārši nosūtiet pieprasījumu ar kādu no `auto/*` prefiksiem, un OmniRoute dinamiski izveidos virtuālu kombināciju, novērtējot kandidātus pēc aiztures, izmaksām, panākumu līmeņa, konteksta piemērotības, modeļa atbilstības uzdevumam, neseno kļūmju, kvotas un ķēdes pārtrauktāja stāvokļa.
+OmniRoute kuģi ar a** uz rezultātiem orientēts automātiskais maršrutētājs** kas izvēlas labāko modeli katram pieprasījumam no katra savienotā pakalpojumu sniedzēja — nav jāuztur kombinācija. Vienkārši nosūtiet pieprasījumu ar vienu no `auto/*` prefiksiem, un OmniRoute lidojuma laikā izveidos virtuālu kombināciju, novērtējot kandidātus pēc latentuma, izmaksām, panākumu līmeņa, konteksta atbilstības, modeļa piemērotības uzdevumam, nesenajām kļūmēm, kvotām un ķēdes pārtraucēja stāvokļa.
 
-| Prefikss       | Optimizē šādām vajadzībām                                                                                   |
-| -------------- | ----------------------------------------------------------------------------------------------------------- |
-| `auto`         | Līdzsvarots noklusējums (aizture × izmaksas × panākumu līmenis)                                             |
-| `auto/coding`  | Programmēšanas uzdevumi: dod priekšroku Claude, GPT-5, GLM, Kimi, Qwen Coder, DeepSeek programmētājiem      |
-| `auto/cheap`   | Zemākās $/token, pieņem augstāku aizturi                                                                    |
-| `auto/fast`    | Zemākā aizture, ignorē izmaksas                                                                             |
-| `auto/offline` | Tikai lokālie pakalpojumu sniedzēji (Ollama, vLLM, llama.cpp) — noderīgi aizsargātām vidēm                  |
-| `auto/smart`   | Prāta spēja vispirms (Opus, GPT-5 xhigh, R1, GLM 5.1 reasoning)                                             |
-| `auto/lkgp`    | "Pēdējais zināmais labs pakalpojums" — piestiprina pie pēdējā veiksmīgā pakalpojuma, tad izmanto noteikumus |
+| Prefikss       | Optimizē priekš                                                                                                                                                           |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `auto`         | Līdzsvarots noklusējuma līmenis (latency × izmaksas × panākumu līmenis)                                                                                                   |
+| `auto/coding`  | Kodēšanas uzdevumi: dod priekšroku Claude, GPT-5, GLM, Kimi, Qwen Coder, DeepSeek kodētājiem                                                                              |
+| `auto/cheap`   | Zemākā $/token, pieņem lielāku latentumu                                                                                                                                  |
+| `auto/fast`    | Mazākais latentums, ignorē izmaksas                                                                                                                                       |
+| `auto/offline` | Atbalsta kvotu un tarifu ierobežojuma augstumu (`offline-friendly` pack). Ne tikai lokāli: pieprasījumi joprojām tiek nosūtīti jūsu savienotajiem pakalpojumu sniedzējiem |
+| `auto/smart`   | Sprieduma kvalitāte vispirms (Opus, GPT-5 xhigh, R1, GLM 5.1 argumentācija)                                                                                               |
+| `auto/lkgp`    | "Pēdējais zināmais labs pakalpojumu sniedzējs" — piesprauž pēdējam veiksmīgajam pakalpojumu sniedzējam, pēc tam atgriežas pie noteikumiem                                 |
 
 Piemērs:
 
@@ -1237,7 +1243,7 @@ curl -X POST http://localhost:20128/v1/chat/completions \
   }'
 ```
 
-Automātiskais maršrutētājs ir pilnībā aprakstīts [AUTO-COMBO.md](../routing/AUTO-COMBO.md) — ieskaitot to, kā pielāgot vērtēšanas svarus, bloķēt pakalpojumu sniedzējus un pārbaudīt maršrutēšanas lēmumus sadaļā **Dashboard → Auto Combo**.
+Automātiskais maršrutētājs ir pilnībā aprakstīts [AUTO-COMBO.md](../routing/AUTO-COMBO.md) — ieskaitot to, kā pielāgot punktu skaitu, melnā saraksta nodrošinātājus un pārbaudīt maršrutēšanas lēmumus** Informācijas panelis → Auto Combo** .
 
 ---
 

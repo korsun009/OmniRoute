@@ -664,7 +664,7 @@ Para obtener la referencia completa de las variables de entorno, consulte [READM
 
 **xAI (`xai/`)** — Grok nativo: `xai/grok-4.3`, `xai/grok-4.20-multi-agent-0309`, `xai/grok-4.20-0309-reasoning`, `xai/grok-4.20-0309-non-reasoning`
 
-**Mistral (`mistral/`)** — alojado en la UE: `mistral/mistral-large-latest`, `mistral/mistral-medium-3-5`, `mistral/mistral-small-latest`, `mistral/codestral-latest` (Mistral retira Codestral el 31 de diciembre de 2026; OmniRoute lo rechaza con 410 a partir de esa fecha)
+**Mistral (`mistral/`)** — alojado en la UE: `mistral/mistral-large-latest`, `mistral/mistral-medium-3-5` (se retira el 30 de abril de 2027; use `mistral/mistral-large-4`), `mistral/mistral-small-latest`, `mistral/codestral-latest` (Mistral retira Codestral el 31 de diciembre de 2026; OmniRoute lo rechaza con 410 a partir de esa fecha)
 
 **Perplejidad (`pplx/`)** — Búsqueda aumentada: `pplx/sonar-deep-research`, `pplx/sonar-reasoning-pro`, `pplx/sonar-pro`, `pplx/sonar`
 
@@ -686,7 +686,7 @@ Para obtener la referencia completa de las variables de entorno, consulte [READM
 
 #### Vertex AI con credenciales predeterminadas de la aplicación
 
-ADC está desactivado de forma predeterminada. Primero configure `OMNIROUTE_VERTEX_ADC=true` en el servidor: permite que una conexión Vertex sin llave use la propia identidad Google Cloud del host OmniRoute.
+ADC está desactivado de forma predeterminada. Configure `OMNIROUTE_VERTEX_ADC=true` en el servidor primero: permite que una conexión Vertex sin llave use la propia identidad Google Cloud del host OmniRoute.
 
 Para un servidor OmniRoute local, ejecute estos comandos como el usuario que ejecuta el servidor:
 
@@ -731,6 +731,12 @@ Notas:
 
 - Los proveedores OpenRouter y OpenAI/Anthropic-compatible se gestionan desde** Modelos disponibles** solo. La adición manual, la importación y la sincronización automática se encuentran en la misma lista de modelos disponibles, por lo que no hay una sección de Modelos personalizados separada para esos proveedores.
 - El** Modelos personalizados** La sección está destinada a proveedores que no exponen importaciones administradas de modelos disponibles.
+
+### Anthropic integrado con un punto final de mensajes personalizado
+
+Para enviar un incorporado**Anthropic** Conexión de clave API a través de una puerta de enlace, edite la conexión, elija** Avanzado: anular base URL** e ingrese el punto final de Mensajes completo de la puerta de enlace, por ejemplo `https://gateway.example/v1/messages?deployment=blue`. OmniRoute usa ese URL para solicitudes y para verificar la conexión. Agrega `beta=true` solo cuando la consulta no tiene ningún parámetro `beta` y deja el resto de la consulta tal como está escrita, por lo que un URL firmado sigue funcionando. Un URL que no analiza, o que no es `http` o `https`, falla la solicitud en lugar de recurrir a `api.anthropic.com`.
+
+El punto final se aplica únicamente a las claves API. Un token OAuth Claude (`sk-ant-oat…`) en esta conexión mantiene el propio punto final de Anthropic. Los tokens de configuración pertenecen al proveedor de código Claude ; consulte [Código Claude con un token `claude setup-token`](../providers/CLAUDE_CODE_SETUP_TOKEN.md).
 
 ### Proveedores personalizados compatibles con OpenAI
 
@@ -895,7 +901,7 @@ Configurar mediante** Panel de control → Configuración → Enrutamiento** . E
 | **P2C (Poder de dos opciones)** | Elige 2 cuentas aleatorias y rutas hacia la más saludable. Los saldos — se cargan con conciencia de la salud.      |
 | **Aleatorio**                   | Selecciona aleatoriamente una cuenta para cada solicitud mediante la reproducción aleatoria de Fisher-Yates        |
 | **Menos usado**                 | Rutas a la cuenta con la marca de tiempo `lastUsedAt` más antigua, distribuyendo el tráfico de manera uniforme     |
-| **Costo optimizado**            | Rutas a la cuenta con el valor de prioridad más bajo, optimizando para proveedores de menor costo.                 |
+| **Costo optimizado**            | Rutas a la cuenta con el valor de prioridad más bajo, optimizando para proveedores de menor costo                  |
 
 **Combo avanzado y estrategias automáticas.** (configurable por combo o mediante prefijos `auto/*` — ver [AUTO-COMBO.md](../routing/AUTO-COMBO.md) ):
 
@@ -1208,19 +1214,19 @@ Acceso vía** Panel de control → Salud** . Descripción general del estado del
 
 ---
 
-## 🤖 Enrutamiento automático (sin configuración)
+## Enrutamiento automático 🤖 (configuración cero)
 
-OmniRoute incluye un **enrutador automático basado en puntuaciones** que selecciona el mejor modelo para cada solicitud entre todos los proveedores conectados, sin necesidad de mantener ninguna combinación. Solo tienes que enviar la solicitud con uno de los prefijos `auto/*` y OmniRoute creará una combinación virtual al instante, puntuando a los candidatos según la latencia, el coste, la tasa de éxito, la adecuación al contexto, la idoneidad del modelo para la tarea, los fallos recientes, la cuota y el estado del disyuntor.
+OmniRoute se envía con un** enrutador automático basado en puntuaciones** que elige el mejor modelo para cada solicitud en cada proveedor conectado — sin combo que mantener. Simplemente envíe la solicitud con uno de los prefijos `auto/*` y OmniRoute ensamblará un combo virtual sobre la marcha, calificando a los candidatos según la latencia, el costo, la tasa de éxito, el ajuste del contexto, la idoneidad del modelo para la tarea, las fallas recientes, la cuota y el estado del disyuntor.
 
-| Prefijo        | Optimiza para                                                                                     |
-| -------------- | ------------------------------------------------------------------------------------------------- |
-| `auto`         | Opción predeterminada equilibrada (latencia × coste × tasa de éxito)                              |
-| `auto/coding`  | Tareas de programación: prioriza Claude, GPT-5, GLM, Kimi, Qwen Coder y programadores DeepSeek    |
-| `auto/cheap`   | Menor coste por token; acepta una latencia más alta                                               |
-| `auto/fast`    | Menor latencia; ignora el coste                                                                   |
-| `auto/offline` | Solo proveedores locales (Ollama, vLLM, llama.cpp), útil para entornos aislados                   |
-| `auto/smart`   | Prioriza la calidad del razonamiento (Opus, GPT-5 xhigh, R1, razonamiento de GLM 5.1)             |
-| `auto/lkgp`    | «Último proveedor válido conocido»: fija el último proveedor exitoso y luego recurre a las reglas |
+| Prefijo        | Optimiza para                                                                                                                                          |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `auto`         | Valor predeterminado equilibrado (latencia × costo × tasa de éxito)                                                                                    |
+| `auto/coding`  | Tareas de codificación: prefiere Claude, GPT-5, GLM, Kimi, Qwen Coder, DeepSeek coders                                                                 |
+| `auto/cheap`   | $/token más bajo, acepta latencia más alta                                                                                                             |
+| `auto/fast`    | Latencia más baja, ignora el costo                                                                                                                     |
+| `auto/offline` | Favorece el margen de cuota y límite de tipos (paquete `offline-friendly` ). No solo local: las solicitudes aún se envían a sus proveedores conectados |
+| `auto/smart`   | Calidad de razonamiento primero (Opus, GPT-5 xhigh, R1, razonamiento GLM 5.1)                                                                          |
+| `auto/lkgp`    | "Último buen proveedor conocido" — fija al último proveedor exitoso y luego vuelve a las reglas                                                        |
 
 Ejemplo:
 
@@ -1235,7 +1241,7 @@ curl -X POST http://localhost:20128/v1/chat/completions \
   }'
 ```
 
-El enrutador automático se describe por completo en [AUTO-COMBO.md](../routing/AUTO-COMBO.md), incluida la forma de ajustar los pesos de puntuación, añadir proveedores a la lista negra e inspeccionar las decisiones de enrutamiento en **Panel de control → Combinación automática**.
+El enrutador automático se describe completamente en [AUTO-COMBO.md](../routing/AUTO-COMBO.md) — incluido cómo ajustar los pesos de puntuación, incluir proveedores en listas negras e inspeccionar las decisiones de enrutamiento en** Tablero → Auto Combo** .
 
 ---
 
@@ -1359,7 +1365,7 @@ Consulta [API_REFERENCE.md](../reference/API_REFERENCE.md) para ver el catálogo
 
 ## 💻 Interno CLI
 
-OmniRoute envía un CLI interno (`omniroute …`) para configuración, diagnóstico y control de tiempo de ejecución. Esto es** Separado de la página "Herramientas CLI " en el tablero.** , que configura CLIs de terceros (Claude Code, Cursor, Codex, Cline,…) para que puedan hablar con OmniRoute.
+OmniRoute incluye un CLI interno (`omniroute …`) para configuración, diagnóstico y control del tiempo de ejecución. Esto es** Separado de la página "Herramientas CLI " en el tablero.** , que configura CLIs de terceros (Claude Code, Cursor, Codex, Cline,…) para que puedan hablar con OmniRoute.
 
 ```bash
 omniroute setup                    # Interactive wizard (password, providers, combos)

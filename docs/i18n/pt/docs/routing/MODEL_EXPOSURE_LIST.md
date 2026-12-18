@@ -51,13 +51,21 @@ Tal como as listas acima, apenas altera a publicidade:
 
 ## Catálogo lean (`leanCatalog`)
 
-Um terceiro booleano opcional, `false` por defeito, para clientes que se engasgam com uma longa lista `/v1/models` cheia de variantes sintéticas (#9418, #13562). Uma opção aplica-se apenas à listagem pública:
+Um booleano opcional, `false` por defeito, para clientes que se engasgam com uma longa lista `/v1/models` cheia de variantes sintéticas (#9418, #13562). Uma opção aplica-se apenas à listagem pública:
 
 - `hideAutoCombos` — os combos `auto/*` integrados não são anunciados;
 - `hideNoThinkVariants` — os espelhos `no-think/*` não são anunciados;
 - sem variantes de sufixo de esforço (`-low` / `-medium` / `-high`), o mesmo efeito que `OMNIROUTE_DISABLE_THINKING_LEVEL_VARIANTS`;
 - prefixos canónicos apenas — cada modelo é listado uma vez sob o seu ID de fornecedor real em vez de duas vezes (também conhecido como + canonical). Uma consulta `?prefix=alias|canonical|dual` explícita ainda ganha.
 
-Os seus próprios combos permanecem na lista. Ative** Configurações Encaminhamento → Modelos → listagem API** , ou com `PATCH /api/settings {"leanCatalog": true}`.
+Os seus próprios combos permanecem na lista. Ative-o** Configurações Encaminhamento → Modelos → listagem API** , ou com `PATCH /api/settings {"leanCatalog": true}`.
 
 Tal como as outras listas nesta página, apenas altera o anúncio: todo o ID oculto ainda é encaminhado quando é enviado explicitamente e o catálogo do painel (`GET /api/models/catalog`) não é restrito.
+
+## Fornecedor em nomes de modelos (`catalogProviderInName`)
+
+Um booleano opcional, `false` por defeito, para clientes que apenas mostram o `name` de um modelo e, portanto, não conseguem dizer para que fornecedor uma linha é encaminhada (#20369, #4516). Quando é `true`, `name` de cada linha do fornecedor na listagem pública termina com ` · <Provider>`, por exemplo `Claude Haiku 5.5 · OpenRouter`. Este rótulo necessita que o sinalizador `MODEL_CATALOG_INCLUDE_NAMES` esteja ativado, que é o padrão. Quando este sinalizador está desativado, a listagem remove `name` de todas as linhas, pelo que o sufixo não aparece mesmo quando `catalogProviderInName` é verdadeiro.
+
+Ative-o** Configurações Encaminhamento → Modelos → listagem API** , ou com `PATCH /api/settings {"catalogProviderInName": true}`.
+
+A configuração altera os nomes de visualização, preservando o modelo IDs, os filtros de encaminhamento e de catálogo. Pode ser activado independentemente de `leanCatalog`.

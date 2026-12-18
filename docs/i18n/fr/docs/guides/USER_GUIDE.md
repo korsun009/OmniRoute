@@ -664,7 +664,7 @@ Pour la référence complète des variables d'environnement, consultez le [READM
 
 **xAI (`xai/`)** — Grok natif : `xai/grok-4.3`, `xai/grok-4.20-multi-agent-0309`, `xai/grok-4.20-0309-reasoning`, `xai/grok-4.20-0309-non-reasoning`
 
-**Mistral (`mistral/`)** — hébergé dans l'UE : `mistral/mistral-large-latest`, `mistral/mistral-medium-3-5`, `mistral/mistral-small-latest`, `mistral/codestral-latest` (Mistral retire Codestral le 31/12/2026 ; OmniRoute le rejette avec 410 à partir de cette date)
+**Mistral (`mistral/`)** — hébergé dans l'UE : `mistral/mistral-large-latest`, `mistral/mistral-medium-3-5` (retraite le 30/04/2027 ; utilisez `mistral/mistral-large-4`), `mistral/mistral-small-latest`, `mistral/codestral-latest` (Mistral retire Codestral le 31/12/2026 ; OmniRoute le rejette avec 410 à partir de cette date)
 
 **Perplexité (`pplx/`)** — Recherche augmentée : `pplx/sonar-deep-research`, `pplx/sonar-reasoning-pro`, `pplx/sonar-pro`, `pplx/sonar`
 
@@ -731,6 +731,12 @@ Remarques :
 
 - Les fournisseurs OpenRouter et OpenAI/Anthropic-compatible sont gérés depuis** Modèles disponibles** seulement. L'ajout manuel, l'importation et la synchronisation automatique se retrouvent tous dans la même liste de modèles disponibles, il n'y a donc pas de section Modèles personnalisés distincte pour ces fournisseurs.
 - Le** Modèles personnalisés** La section est destinée aux fournisseurs qui n’exposent pas les importations de modèles disponibles gérés.
+
+### Anthropic intégré avec un point de terminaison de messages personnalisé
+
+Pour envoyer un message intégré**Anthropic** Connexion clé API via une passerelle, modifiez la connexion, choisissez** Avancé : remplacer la base URL** , puis entrez le point de terminaison Messages complet de la passerelle, par exemple `https://gateway.example/v1/messages?deployment=blue`. OmniRoute utilise ce URL pour les requêtes et pour la vérification de la connexion. Il ajoute `beta=true` uniquement lorsque la requête n'a pas de paramètre `beta` et laisse le reste de la requête tel qu'écrit, donc un URL signé continue de fonctionner. Un URL qui n'analyse pas, ou qui n'est pas `http` ou `https`, échoue la requête au lieu de revenir à `api.anthropic.com`.
+
+Le point de terminaison s'applique uniquement aux clés API. Un jeton OAuth Claude (`sk-ant-oat…`) sur cette connexion conserve le propre point de terminaison de Anthropic. Les jetons de configuration appartiennent au fournisseur de code Claude, voir [Claude Code avec un jeton `claude setup-token`](../providers/CLAUDE_CODE_SETUP_TOKEN.md).
 
 ### Fournisseurs personnalisés compatibles OpenAI
 
@@ -863,16 +869,16 @@ Renvoie des modèles regroupés par fournisseur avec des types (`chat`, `embeddi
 
 ---
 
-### Aire de jeu des traducteurs
+### Terrain de jeu des traducteurs
 
 Accès via** Tableau de bord → Traducteur** . Déboguez et visualisez comment OmniRoute traduit les requêtes API entre les fournisseurs.
 
-| Mode                   | But                                                                                                           |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------- |
-| **Aire de jeux**       | Sélectionnez les formats source/target, collez une demande et voyez instantanément le résultat traduit        |
-| **Testeur de chat**    | Envoyez des messages de chat en direct via le proxy et inspectez le cycle complet request/response            |
-| **Banc d'essai**       | Exécutez des tests par lots sur plusieurs combinaisons de formats pour vérifier l'exactitude de la traduction |
-| **Moniteur en direct** | Regardez les traductions en temps réel à mesure que les demandes transitent par le proxy                      |
+| Mode                      | But                                                                                                           |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| **Aire de jeux**          | Sélectionnez les formats source/target, collez une demande et voyez instantanément le résultat traduit        |
+| **Testeur de discussion** | Envoyez des messages de chat en direct via le proxy et inspectez le cycle complet request/response            |
+| **Banc d'essai**          | Exécutez des tests par lots sur plusieurs combinaisons de formats pour vérifier l'exactitude de la traduction |
+| **Moniteur en direct**    | Regardez les traductions en temps réel à mesure que les demandes transitent par le proxy                      |
 
 **Cas d'utilisation :**
 
@@ -1185,7 +1191,7 @@ Configurer l'équilibrage par combo dans** Tableau de bord → Combos → Create
 
 Les valeurs par défaut des combos globaux peuvent être définies dans** Tableau de bord Paramètres → Routage → Paramètres par défaut du combo →** . Les délais d'expiration des cibles combinées héritent par défaut du délai d'expiration de la demande actuelle. Utiliser** Délai d'expiration cible (secondes)** sur les valeurs par défaut des combos ou sur un combo individuel uniquement lorsqu'une limite plus courte par cible devrait déclencher un repli plus rapide.
 
-Les optimisations combo sans latence sont facultatives. Partir** Optimisations sans latence** désactivé pour empêcher ces fonctionnalités de latence de courser aux cibles de secours, d'ignorer les cibles en fonction de l'historique TTFT ou de compresser les demandes de secours ; son activation permet une couverture configurée, des sauts TTFT prédictifs et une compression de repli proactive pour échanger la fidélité routing/request contre une latence de queue plus faible.
+Les optimisations combo sans latence sont facultatives. Partir** Optimisations sans latence** désactivé pour empêcher ces fonctionnalités de latence de courir vers des cibles de secours, d'ignorer des cibles en fonction de l'historique TTFT ou de compresser les demandes de secours ; son activation permet une couverture configurée, des sauts TTFT prédictifs et une compression de repli proactive pour échanger la fidélité routing/request contre une latence de queue plus faible.
 
 Désactiver** Tampon de jeton de raisonnement** lorsque les fournisseurs en amont exigent des limites `max_tokens` / `maxOutputTokens` strictes. Lorsqu'il est activé, le routage combiné ajoute uniquement une marge de modèle de raisonnement pour les modèles avec un plafond de sortie connu et laisse la limite de jetons client inchangée lorsque la valeur tampon sécurisée dépasse ce plafond. Si la limite du client est déjà supérieure à un plafond connu, OmniRoute la limite à ce plafond avant d'envoyer la requête en amont.
 
@@ -1208,21 +1214,21 @@ Accès via** Tableau de bord → Santé** . Aperçu de l'état du système en te
 
 ---
 
-## 🤖 Routage automatique (sans configuration)
+## 🤖 Auto-Routage (Zéro-config)
 
-OmniRoute intègre un **routeur automatique basé sur un score** qui sélectionne le meilleur modèle pour chaque requête parmi tous les fournisseurs connectés — aucune combinaison à maintenir. Envoyez simplement la requête avec l’un des préfixes `auto/*` et OmniRoute assemblera à la volée une combinaison virtuelle, en évaluant les candidats selon la latence, le coût, le taux de réussite, l’adéquation au contexte, l’aptitude du modèle pour la tâche, les échecs récents, le quota et l’état du disjoncteur.
+OmniRoute est livré avec un** routeur automatique basé sur les scores** qui sélectionne le meilleur modèle pour chaque demande auprès de chaque fournisseur connecté — aucun combo à maintenir. Envoyez simplement la demande avec l'un des préfixes `auto/*` et OmniRoute assemblera un combo virtuel à la volée, notant les candidats en fonction de la latence, du coût, du taux de réussite, de l'adéquation au contexte, de l'adéquation du modèle à la tâche, des échecs récents, du quota et de l'état du disjoncteur.
 
-| Préfixe        | Optimise pour                                                                                                                |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `auto`         | Équilibre par défaut (latence × coût × taux de réussite)                                                                     |
-| `auto/coding`  | Tâches de programmation : privilégie Claude, GPT-5, GLM, Kimi, Qwen Coder et les modèles de code DeepSeek                    |
-| `auto/cheap`   | Coût par jeton le plus faible, avec une latence plus élevée acceptée                                                         |
-| `auto/fast`    | Latence la plus faible, sans tenir compte du coût                                                                            |
-| `auto/offline` | Fournisseurs locaux uniquement (Ollama, vLLM, llama.cpp) — utile pour les environnements isolés                              |
-| `auto/smart`   | Priorité à la qualité du raisonnement (Opus, GPT-5 xhigh, R1, raisonnement GLM 5.1)                                          |
-| `auto/lkgp`    | « Dernier fournisseur fonctionnel connu » — reste sur le dernier fournisseur ayant réussi, puis applique les règles de repli |
+| Préfixe        | Optimise pour                                                                                                                                                        |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `auto`         | Valeur par défaut équilibrée (latence × cost × taux de réussite)                                                                                                     |
+| `auto/coding`  | Tâches de codage : préfère les codeurs Claude, GPT-5, GLM, Kimi, Qwen Coder, DeepSeek                                                                                |
+| `auto/cheap`   | $/jeton le plus bas, accepte une latence plus élevée                                                                                                                 |
+| `auto/fast`    | Latence la plus faible, ignore le coût                                                                                                                               |
+| `auto/offline` | Favorise la marge de quota et de limite de débit (`offline-friendly` pack). Pas uniquement local : les demandes sont toujours adressées à vos fournisseurs connectés |
+| `auto/smart`   | La qualité du raisonnement d'abord (Opus, GPT-5 xhigh, R1, GLM 5.1 raisonnement)                                                                                     |
+| `auto/lkgp`    | "Dernier bon fournisseur connu" — épingle le dernier fournisseur retenu, puis revient aux règles                                                                     |
 
-Exemple :
+Exemple:
 
 ```bash
 curl -X POST http://localhost:20128/v1/chat/completions \
@@ -1235,7 +1241,7 @@ curl -X POST http://localhost:20128/v1/chat/completions \
   }'
 ```
 
-Le routeur automatique est décrit en détail dans [AUTO-COMBO.md](../routing/AUTO-COMBO.md) — notamment comment ajuster les pondérations de score, mettre des fournisseurs sur liste noire et examiner les décisions de routage dans **Tableau de bord → Combinaison automatique**.
+Le routeur automatique est entièrement décrit dans [AUTO-COMBO.md](../routing/AUTO-COMBO.md) — y compris comment régler les poids de notation, mettre les fournisseurs sur liste noire et inspecter les décisions de routage dans** Tableau de bord → Auto Combo** .
 
 ---
 

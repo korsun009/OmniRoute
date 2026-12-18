@@ -4,7 +4,7 @@
 
 ---
 
-> 模型上下文协议服务器具有 110 个工具，涵盖路由、缓存、压缩、内存、技能、代理、池、雷达和上下文源操作。
+> 模型上下文协议服务器具有 129 个工具，涵盖路由、缓存、压缩、内存、技能、代理、池、雷达和上下文源操作。
 >
 > 事实来源： `open-sse/mcp-server/server.ts`计算**110 个独特的工具**使用`countUniqueMcpTools()`：45 个规范定义（包括 6 个CCR生命周期工具、代理技能三重奏、 `omniroute_radar_catalog`和`omniroute_x_search`），加上内存 (3)、技能 (4)、 GitHub技能 (3)、池 (6)、游戏化 (8)、插件 (8)、 Notion (6)、 Obsidian (22)、本地语料库 (3) 和两个仅 RTK 的压缩工具。
 
@@ -51,6 +51,8 @@ MCP服务器公开三种传输，全部由同一个`createMcpServer()`工厂支�
 
 ### 远程访问（管理范围旁路）
 
+[Rosebud 资产和游戏工具](../providers/ROSEBUD.md)需要管理凭证和本地或LAN调用者。 API键连接限制也适用。
+
 `/api/mcp/*`位于LOCAL_ONLY层 (`src/server/authz/routeGuard.ts`)。路由防护可识别环回和受信任的专用 LAN 对等体。当启用配置的`/api/mcp/`旁路并提供带有`mcp:connect`、 `manage`或`admin` `Authorization: Bearer <api-key>`时，其他客户端可以到达传输。经过身份验证的仪表板会话也可以满足此绕过要求。
 
 对于仅使用 MCP 的远程客户端，授予`mcp:connect`及其所需工具的范围；例如， `mcp:connect`和`read:health`允许连接和调用`omniroute_get_health`。连接范围本身并不授权工具操作。对于没有`manage`或`admin` HTTP/SSE键，工具范围检查是强制性的，无论`OMNIROUTE_MCP_ENFORCE_SCOPES`如何。
@@ -76,7 +78,7 @@ curl -i \
 身份验证后，对`/api/mcp/*` —的每个请求，传输和管理路由（例如`status`、 `tools`、 `audit`和`restart` —都会验证其`Origin`标头，无论调用者是什么（API密钥、 CLI令牌、仪表板会话或禁用登录的匿名环回）。这是MCP Streamable HTTP规范要求的 DNS 重新绑定保护。
 
 - **没有`Origin`标头**→允许。 OmniRoute CLI、 SDK和IDE客户端不发送。
-- **允许`Origin`**任何端口上的→ `localhost`、 `127.0.0.1`或`[::1]` ，或OmniRoute自己的公共来源： `OMNIROUTE_PUBLIC_BASE_URL` / `NEXT_PUBLIC_BASE_URL` / `NEXT_PUBLIC_APP_URL`，受信任的反向代理的转发来源（`OMNIROUTE_TRUST_PROXY`，仅当未设置基本URL时），或直接loopback/LAN IP主机。仅靠`Host`标头永远不会使来源变得可信。
+- **允许`Origin`**任何端口上的→ `localhost`、 `127.0.0.1`或`[::1]` ，或OmniRoute自己的公共来源： `OMNIROUTE_PUBLIC_BASE_URL` / `NEXT_PUBLIC_BASE_URL` / `NEXT_PUBLIC_APP_URL`，受信任的反向代理的转发来源（`OMNIROUTE_TRUST_PROXY`，仅当未设置基本URL时），或直接loopback/LAN IP主机。仅`Host`标头永远不会使来源可信。
 - **任何其他`Origin`，包括`null`** → `403`带有 JSON-RPC 错误主体： `id: null`、 `error.code: -32000`、 `error.data.code: "INVALID_ORIGIN"`。与其他仪表板写入一样，仍接受提供有效CSRF令牌的仪表板会话。
 
 在反向代理后面提供服务的浏览器MCP客户端需要`OMNIROUTE_PUBLIC_BASE_URL`；没有其他来源的允许名单。 CORS预检 (`OPTIONS`) 未进行来源检查；接下来的请求是。
@@ -424,7 +426,7 @@ MCP工具、提示和资源注册表可以在registration/list时压缩描述，
 
 描述压缩缩小了每个工具的元数据；**工具基数约简**更进一步，减少了发布的工具数量。在`tools/list`清单中宣传较少的工具可以减少客户端模型为工具目录支付的每个请求令牌成本（“第 5 层”压缩）。该实现是`open-sse/mcp-server/toolCardinality.ts` (`reduceToolManifest`) 中的纯无状态过滤器，连接到`createMcpServer()` (`open-sse/mcp-server/server.ts`) 中的注册循环。
 
-**选择加入，默认关闭。**仅当设置了两个环境变量中的至少一个时，过滤器才会运行；两者均未设置，所有 110 个工具均宣布不变。
+**选择加入，默认关闭。**仅当设置了两个环境变量中的至少一个时，过滤器才会运行；如果没有设置，所有 129 种工具均宣布不变。
 
 | 多变的           | 模式                                                                  |
 | :--------------- | :-------------------------------------------------------------------- |
@@ -441,7 +443,7 @@ MCP_TOOL_DENY="omniroute_get_health,omniroute_list_combos" omniroute --mcp
 MCP_TOOL_ALLOW="omniroute_route_request,omniroute_check_quota" omniroute --mcp
 ```
 
-**如何删除过滤工具：**注册总是成功；配置文件拒绝的工具是MCP SDK句柄上的`.disable()` d ，因此它永远不会出现在`tools/list`中，但接线保持不变（干净的enable/disable，无需重新注册）。配置文件解析器是`readMcpToolProfileFromEnv(process.env)`，当两个变量都为空时，它返回`null` （无过滤）。
+**如何删除过滤工具：**注册总是成功；配置文件拒绝的工具是MCP SDK句柄上的`.disable()` d，因此它永远不会出现在`tools/list`中，但接线保持完整（干净的enable/disable，无需重新注册）。配置文件解析器是`readMcpToolProfileFromEnv(process.env)`，当两个变量都为空时，它返回`null` （无过滤）。
 
 `reduceToolManifest`后面更丰富的`ToolProfile`形状还支持范围交叉过滤（`allowScopes`，与`read:*` -style通配符匹配）和确定性`maxTools`上限，但这两个旋钮在注册时需要完整的清单，并且是**不是**今天通过环境变量暴露（ `tools/list` -level钩子是跟踪的后续）。 `estimateManifestTokens()`可用于比较减少前后的清单代币成本。
 

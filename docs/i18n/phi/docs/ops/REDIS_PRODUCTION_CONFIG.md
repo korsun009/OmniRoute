@@ -102,15 +102,15 @@ hz 10                                # default; 100 for latency‑sensitive
 activedefrag yes                     # auto‑defragment when fragmentation >10%
 ```
 
-**Trade-off para sa `maxmemory-policy allkeys-lru`:** Ang mga entry ng auth cache ay maaaring maalis sa ilalim ng presyon ng memorya. Ito ay ligtas — `setCachedApiKey` ay palaging muling napupuno sa miss, at ang SQLite fallback ay may awtoridad. Ang script ng rate-limiter na Lua ay lumilikha ng maliliit na key na panandalian sa disenyo.
+**Trade-off para sa `maxmemory-policy allkeys-lru`:** Ang mga entry ng auth cache ay maaaring maalis sa ilalim ng presyon ng memorya. Ito ay ligtas — `setCachedApiKey` ay palaging muling napupuno sa miss, at ang SQLite fallback ay may awtoridad. Lumilikha ang script ng Lua-limiter ng rate ng maliliit na key na panandalian sa disenyo.
 
 ### 3. Docker Gumawa ng Mga Setting
 
-Ang prod compose (`docker-compose.prod.yml`) ay gumagamit ng `redis:8.6.2-alpine`. Idagdag:
+Ang prod compose (`docker-compose.prod.yml`) ay gumagamit ng `redis:8.8.5-alpine`. Idagdag:
 
 ```yaml
 redis:
-  image: redis:8.6.2-alpine
+  image: redis:8.8.5-alpine
   command:
     [
       "redis-server",
@@ -135,7 +135,7 @@ redis:
 
 **Single Redis para sa lahat ng replika** — ang rate-limiter na Lua script ay nakasalalay sa iisang authoritative key space. Maraming Redis instance sa likod ng mga replika ang mawawalan ng atomicity at doble ang budget. Gumamit ng iisang Redis (o Redis Sentinel cluster na may failover) para sa lahat ng mga replika ng application.
 
-**Bilang ng koneksyon:** Ang bawat replika ng application ay bubukas** 2 TCP na koneksyon** hanggang Redis (kliyente ng limiter ng rate + quota store client). Sa 10 replicas → 20 na koneksyon, na nasa loob ng 10k na kisame ng koneksyon ng default Redis instance.
+**Bilang ng koneksyon:** Ang bawat replika ng application ay bubukas** 2 TCP na koneksyon** sa Redis (kliyente ng limiter ng rate + quota store client). Sa 10 replicas → 20 na koneksyon, na nasa loob ng 10k na kisame ng koneksyon ng default Redis instance.
 
 ### 5. Pagsubaybay
 
@@ -189,7 +189,7 @@ flowchart LR
 | `src/lib/db/apiKeys.ts`            | Awth cache — Redis→SQLite fallback                                  |
 | `src/lib/quota/redisQuotaStore.ts` | Paghiwalayin Redis client para sa opsyonal na quota store           |
 | `src/lib/quota/storeFactory.ts`    | Lumilipat sa pagitan ng `sqlite` at `redis` quota driver            |
-| `docker-compose.prod.yml`          | Prod Redis container (larawan `redis:8.6.2-alpine`)                 |
+| `docker-compose.prod.yml`          | Prod Redis container (larawan `redis:8.8.5-alpine`)                 |
 | `.env.example`                     | Redis env vars na dokumentasyon                                     |
 | `src/app/api/local/redis/`         | API ruta para sa dev container orkestrasyon                         |
 | `bin/cli/commands/redis.mjs`       | CLI command para sa dev container orchestration                     |

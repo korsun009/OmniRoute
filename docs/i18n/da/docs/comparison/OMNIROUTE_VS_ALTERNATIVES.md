@@ -6,12 +6,12 @@
 
 Objektiv funktionssammenligning vs populære open source AI routere.
 
-> **Metodik** : Offentlige reposer revideret 2026-Q2. Versioner som anført. Indsend rettelser via PR — vi ønsker, at dette er nøjagtigt.
+> **Metode** : Offentlige reposer revideret 2026-Q2. Versioner som anført. Indsend rettelser via PR — vi ønsker, at dette er nøjagtigt.
 
 | Feature                                                |               OmniRoute 3.8                |     LiteLLM 1.x      | OpenRouter (SaaS) |  Portnøgle  |
 | ------------------------------------------------------ | :----------------------------------------: | :------------------: | :---------------: | :---------: |
 | **Udbydere**                                           |                  **329**                   |         ~100         |        ~50        |     ~30     |
-| **Udbydere med gratis adgang**                         |           **50 med fri adgang**            |         n/a          |     gennemløb     |     n/a     |
+| **Udbydere med gratis adgang**                         |           **79 med fri adgang**            |         n/a          |     gennemløb     |     n/a     |
 | **Selvværtbar**                                        |                     ✅                     |          ✅          |        ❌         |  ⚠ betalt   |
 | **OAuth katalogindgange**                              |                   **23**                   |        delvis        |        ❌         |     ❌      |
 | **Auto-fallback-kombinationer**                        |             **22 strategier**              | prioriteringsbaseret |   tier-baseret    |   vægtet    |
@@ -38,7 +38,7 @@ Objektiv funktionssammenligning vs populære open source AI routere.
 
 ## Hvornår skal man vælge OmniRoute
 
-- Du er selvvært og ønsker** maksimal udbyderdækning** (540 udbydere, 50 med gratis adgang)
+- Du er selvvært og ønsker** maksimal udbyderdækning** (540 udbydere, 79 med gratis adgang)
 - Du har brug for en** indbygget MCP server** (LLM værktøjer, hukommelse, færdigheder eksponeret som værktøjer)
 - Du har brug for**A2A protokol** til agent-til-agent arbejdsgange
 - Du vil have** fingeraftryk stealth** (JA3/JA4) for at undgå detektion af opstrøms CAPTCHAs

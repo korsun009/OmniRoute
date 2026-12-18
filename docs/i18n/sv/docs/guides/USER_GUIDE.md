@@ -648,7 +648,7 @@ För den fullständiga referensen till miljövariabeln, se [README](../README.md
 
 **xAI (`xai/`)** — Grok infödd: `xai/grok-4.3`, `xai/grok-4.20-multi-agent-0309`, `xai/grok-4.20-0309-reasoning`, `xai/grok-4.20-0309-non-reasoning`
 
-**Mistral (`mistral/`)** — EU-värd: `mistral/mistral-large-latest`, `mistral/mistral-medium-3-5`, `mistral/mistral-small-latest`, `mistral/codestral-latest` (Mistral går i pension från Codestral 2026-12-31; OmniRoute avvisar det med 410 från det datumet)
+**Mistral (`mistral/`)** — EU-värd: `mistral/mistral-large-latest`, `mistral/mistral-medium-3-5` (går i pension 2027-04-30; använd `mistral/mistral-large-4`), `mistral/mistral-small-latest`, `mistral/codestral-latest` (Mistral går i pension från Codestral 2026-12-31; OmniRoute avvisar det med 410 från det datumet)
 
 **Förvirring (`pplx/`)** — Search-augmented: `pplx/sonar-deep-research`, `pplx/sonar-reasoning-pro`, `pplx/sonar-pro`, `pplx/sonar`
 
@@ -715,6 +715,12 @@ Anmärkningar:
 
 - OpenRouter och OpenAI/Anthropic-compatible -leverantörer hanteras från** Tillgängliga modeller** endast. Manuell tillägg, import och automatisk synkronisering hamnar i samma lista med tillgängliga modeller, så det finns ingen separat avsnitt för anpassade modeller för dessa leverantörer.
 - De** Anpassade modeller** sektionen är avsedd för leverantörer som inte exponerar hanterad import av tillgängliga modeller.
+
+### Inbyggd Anthropic med en anpassad Messages-slutpunkt
+
+För att skicka en inbyggd**Anthropic** API-nyckelanslutning genom en gateway, redigera anslutningen, välj** Avancerat: åsidosätt bas URL** , och ange gatewayens fullständiga meddelandeslutpunkt, till exempel `https://gateway.example/v1/messages?deployment=blue`. OmniRoute använder den URL för förfrågningar och för anslutningskontrollen. Den lägger bara till `beta=true` när frågan inte har någon `beta` parameter och lämnar resten av frågan som skriven, så en signerad URL fortsätter att fungera. En URL som inte analyserar, eller som inte är `http` eller `https`, misslyckas med begäran istället för att falla tillbaka till `api.anthropic.com`.
+
+Slutpunkten gäller endast API nycklar. En Claude OAuth token (`sk-ant-oat…`) på denna anslutning behåller Anthropic egen slutpunkt. Setup-tokens hör till Claude -kodleverantören, se [Claude -kod med en `claude setup-token` token](../providers/CLAUDE_CODE_SETUP_TOKEN.md).
 
 ### Anpassade OpenAI-kompatibla leverantörer
 
@@ -824,7 +830,7 @@ Returnerar modeller grupperade efter leverantör med typer (`chat`, `embedding`,
 ### Molnsynkronisering
 
 - Synkronisera leverantörer, kombinationer och inställningar mellan enheter
-- Automatisk bakgrundssynkronisering med timeout + misslyckas snabbt
+- Automatisk bakgrundssynkronisering med timeout + fail-fast
 - Föredrar server-side `NEXT_PUBLIC_BASE_URL`/`NEXT_PUBLIC_CLOUD_URL` i produktion
 
 ### Cloudflare Quick Tunnel
@@ -881,7 +887,7 @@ Konfigurera via** Dashboard → Inställningar → Routing** . Instrumentpanelen
 | **Minst använda**              | Rutter till kontot med den äldsta `lastUsedAt` tidsstämpeln och fördelar trafiken jämnt                          |
 | **Kostnadsoptimerad**          | Rutter till kontot med lägst prioritetsvärde, optimerar för lägsta kostnadsleverantörer                          |
 
-**Avancerade kombo- och autostrategier** (konfigurerbar per combo eller via `auto/*` -prefix — se [AUTO-COMBO.md](../routing/AUTO-COMBO.md) ):
+**Avancerade kombinations- och autostrategier** (konfigurerbar per combo eller via `auto/*` -prefix — se [AUTO-COMBO.md](../routing/AUTO-COMBO.md) ):
 
 - `priority` — strikt ordning, aldrig round-robins
 - `weighted` — proportionell trafik uppdelad efter vikter per modell
@@ -1038,7 +1044,7 @@ Hantera säkerhetskopiering av databas i** Dashboard → Inställningar → Syst
 | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Exportera databas**        | Laddar ner den aktuella SQLite databasen som en `.sqlite` -fil                                                                                                        |
 | **Exportera alla (.tar.gz)** | Laddar ner ett fullständigt säkerhetskopieringsarkiv inklusive: databas, inställningar, kombinationer, leverantörsanslutningar (inga referenser), API -nyckelmetadata |
-| **Importera databas**        | Ladda upp en `.sqlite` fil för att ersätta den nuvarande databasen. En förimport-säkerhetskopia skapas automatiskt om inte `DISABLE_SQLITE_AUTO_BACKUP=true`          |
+| **Importera databas**        | Ladda upp en `.sqlite` fil för att ersätta den aktuella databasen. En förimport-säkerhetskopia skapas automatiskt om inte `DISABLE_SQLITE_AUTO_BACKUP=true`           |
 
 ```bash
 # API: Export database
@@ -1073,7 +1079,7 @@ Inställningssidan är organiserad i** 7 flikar** för enkel navigering:
 | **Allmän**      | Systemlagringsverktyg, standardbeteende, synlighet för slutpunktstunnel                                                                                           |
 | **Utseende**    | Temakontroller (light/dark/system), sidofältssynlighet, panelväxlar för Cloudflare/Tailscale/ngrok -tunnelkort                                                    |
 | **AI**          | Tänkande budget (passthrough / auto-strip / anpassad / adaptiv — se [THINKING_BUDGET.md](./THINKING_BUDGET.md) ), global systemprompt, prompt cachestatistik      |
-| **Säkerhet**    | Login/Password inställningar, IP åtkomstkontroll, API auth för `/models`, leverantörsblockering, prompt-injektionsskydd                                           |
+| **Säkerhet**    | Login/Password inställningar, IP åtkomstkontroll, API auth för `/models`, Provider Blocking, prompt-injection guard                                               |
 | **Routing**     | Global routingstrategi (Fill First / Round Robin / P2C / Random / Minst använd / Kostnadsoptimerad), jokerteckenmodellalias, reservkedjor, kombinationsstandarder |
 | **Elasticitet** | Begärkö, nedkylning av anslutning, konfiguration av leverantörsbrytare och beteende för att vänta på nedkylning                                                   |
 | **Avancerad**   | Global proxykonfiguration (HTTP/SOCKS5), åsidosättande av proxy per leverantör                                                                                    |
@@ -1171,7 +1177,7 @@ Globala kombinationsstandarder kan ställas in** Dashboard → Inställningar �
 
 Kombinationsoptimeringar med noll latens är opt-in. Lämna** Noll latensoptimeringar** inaktiverad för att förhindra dessa latensfunktioner från att tävla mot reservmål, hoppa över mål baserat på TTFT historik eller komprimera reservförfrågningar; genom att möjliggöra konfigurerad säkring, prediktiva TTFT hopp och proaktiv reservkomprimering för att byta ut routing/request trohet mot lägre svansfördröjning.
 
-Inaktivera** Resonera token buffert** när uppströmsleverantörer kräver strikta `max_tokens` / `maxOutputTokens` -gränser. När kombinerad routing är aktiverad lägger den bara till resonemangsmodellens utrymme för modeller med ett känt utdatatak och lämnar klienttokengränsen oförändrad när det säkra buffrade värdet skulle överskrida det taket. Om klientgränsen redan är över ett känt tak, klämmer OmniRoute ner det till det locket innan uppströmsbegäran skickas.
+Inaktivera** Resonera token buffert** när uppströmsleverantörer kräver strikta `max_tokens` / `maxOutputTokens` -gränser. När kombinerad routing är aktiverad lägger den bara till resonemangsmodellens utrymme för modeller med ett känt utdatatak och lämnar klienttokengränsen oförändrad när det säkra buffrade värdet skulle överskrida det taket. Om klientgränsen redan är över ett känt tak, klämmer OmniRoute ner det till det locket innan uppströmsförfrågan skickas.
 
 ---
 
@@ -1192,19 +1198,19 @@ Tillgång via** Dashboard → Health** . Systemhälsoöversikt i realtid med 6 k
 
 ---
 
-## 🤖 Automatisk dirigering (nollkonfiguration)
+## 🤖 Auto-routing (Zero-config)
 
-OmniRoute levereras med en **poängstyrd automatisk router** som väljer den bästa modellen för varje begäran bland alla anslutna leverantörer — ingen kombination behöver underhållas. Skicka bara begäran med ett av prefixen `auto/*`, så skapar OmniRoute en virtuell kombination dynamiskt och poängsätter kandidater utifrån latens, kostnad, lyckandefrekvens, kontextpassning, modellens lämplighet för uppgiften, senaste fel, kvot och kretsbrytarens tillstånd.
+OmniRoute skickas med en** poängdriven autorouter** som väljer den bästa modellen för varje förfrågan från varje ansluten leverantör — ingen kombination att underhålla. Skicka bara förfrågan med ett av `auto/*` prefixen så sätter OmniRoute ihop en virtuell kombo i farten, poängsätter kandidater på latens, kostnad, framgångsfrekvens, kontextpassning, modellpassning för uppgiften, senaste misslyckanden, kvot och strömbrytartillstånd.
 
-| Prefix         | Optimerar för                                                                                                             |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `auto`         | Balanserad standardinställning (latens × kostnad × lyckandefrekvens)                                                      |
-| `auto/coding`  | Kodningsuppgifter: föredrar Claude, GPT-5, GLM, Kimi, Qwen Coder och DeepSeek-kodmodeller                                 |
-| `auto/cheap`   | Lägsta $/token, accepterar högre latens                                                                                   |
-| `auto/fast`    | Lägsta latens, ignorerar kostnaden                                                                                        |
-| `auto/offline` | Endast lokala leverantörer (Ollama, vLLM, llama.cpp) — användbart för isolerade miljöer                                   |
-| `auto/smart`   | Resoneringskvalitet först (Opus, GPT-5 xhigh, R1, GLM 5.1 reasoning)                                                      |
-| `auto/lkgp`    | ”Senast kända fungerande leverantör” — låser till den senast fungerande leverantören och använder sedan regler som reserv |
+| Prefix         | Optimerar för                                                                                                                                              |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `auto`         | Balanserad standard (latens × kostnad × framgångsfrekvens)                                                                                                 |
+| `auto/coding`  | Kodningsuppgifter: föredrar Claude, GPT-5, GLM, Kimi, Qwen Coder, DeepSeek -kodare                                                                         |
+| `auto/cheap`   | Lägsta $/token, accepterar högre latens                                                                                                                    |
+| `auto/fast`    | Lägsta latens, ignorerar kostnad                                                                                                                           |
+| `auto/offline` | Föredrar utrymme för kvoter och räntegränser (`offline-friendly` paket). Inte endast lokalt: förfrågningar går fortfarande till dina anslutna leverantörer |
+| `auto/smart`   | Resonemangskvalitet först (Opus, GPT-5 xhigh, R1, GLM 5.1-resonemang)                                                                                      |
+| `auto/lkgp`    | "Last Known Good Provider" — stiftar till den senaste framgångsrika leverantören och faller sedan tillbaka till reglerna                                   |
 
 Exempel:
 
@@ -1214,12 +1220,12 @@ curl -X POST http://localhost:20128/v1/chat/completions \
   -H "Content-Type: application/json" \
   -d '{
     "model": "auto/coding",
-    "messages": [{ "role": "user", "content": "Refaktorera den här Python-funktionen" }],
+    "messages": [{ "role": "user", "content": "Refactor this Python function" }],
     "stream": true
   }'
 ```
 
-Den automatiska routern beskrivs i sin helhet i [AUTO-COMBO.md](../routing/AUTO-COMBO.md) — inklusive hur du finjusterar poängvikter, svartlistar leverantörer och granskar dirigeringsbeslut under **Kontrollpanel → Automatisk kombination**.
+Den automatiska routern beskrivs fullständigt i [AUTO-COMBO.md](../routing/AUTO-COMBO.md) — inklusive hur man ställer in poängvikter, svartlistar leverantörer och inspekterar ruttbeslut i** Instrumentbräda → Auto Combo** .
 
 ---
 

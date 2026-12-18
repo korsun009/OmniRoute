@@ -660,7 +660,7 @@ Za punu referencu varijable okruženja, pogledajte [README](../README.md).
 
 **xAI (`xai/`)** — Grok domaći: `xai/grok-4.3`, `xai/grok-4.20-multi-agent-0309`, `xai/grok-4.20-0309-reasoning`, `xai/grok-4.20-0309-non-reasoning`
 
-**Mistral (`mistral/`)** — hostirano u EU: `mistral/mistral-large-latest`, `mistral/mistral-medium-3-5`, `mistral/mistral-small-latest`, `mistral/codestral-latest` (Mistral povlači Codestral 31. prosinca 2026.; OmniRoute ga odbija s 410 od tog datuma)
+**Mistral (`mistral/`)** — hostirano u EU: `mistral/mistral-large-latest`, `mistral/mistral-medium-3-5` (povlači se 30.4.2027; koristite `mistral/mistral-large-4`), `mistral/mistral-small-latest`, `mistral/codestral-latest` (Mistral povlači Codestral 31.12.2026; OmniRoute ga odbija s 410 od tog datuma)
 
 **zbunjenost (`pplx/`)** — Prošireno pretraživanje: `pplx/sonar-deep-research`, `pplx/sonar-reasoning-pro`, `pplx/sonar-pro`, `pplx/sonar`
 
@@ -691,7 +691,7 @@ gcloud auth application-default login
 export GOOGLE_CLOUD_PROJECT=my-vertex-project
 ```
 
-Pokrenite OmniRoute s tim okruženjem. U** Nadzorna ploča → pružatelji usluga** , dodajte a** Vrh AI** ili** Vertex AI partneri** veza. Ostavite polje za vjerodajnice prazno, unesite Google Cloud projekt ID ako želite nadjačati projekt poslužitelja i odaberite regiju. Zadana regija je `us-central1`. Koristiti** Provjeriti** za potvrdu da poslužitelj može dobiti token prije spremanja.
+Pokrenite OmniRoute s tim okruženjem. U** Nadzorna ploča → pružatelji usluga** , dodajte a** Vrh AI** ili** Vertex AI partneri** veza. Ostavite polje za vjerodajnice prazno, unesite Google Cloud projekt ID ako želite nadjačati projekt poslužitelja i odaberite regiju. Zadana regija je `us-central1`. Koristiti** Provjeriti** kako biste potvrdili da poslužitelj može dobiti token prije spremanja.
 
 Isporučeni API ključ ili vjerodajnica računa usluge imaju prednost. Kada je polje prazno, OmniRoute provjerava `GOOGLE_APPLICATION_CREDENTIALS` račun usluge ili JSON datoteku ovlaštenog korisnika, zatim lokalnu ADC datoteku koju je izradio gcloud, a zatim priloženi račun usluge na Google Cloudu. Pokrenite gcloud gdje OmniRoute proces može čitati svoju ADC datoteku. Za udaljeni poslužitelj ili spremnik navedite vjerodajnice u tom okruženju.
 
@@ -728,13 +728,19 @@ Bilješke:
 - OpenRouter i OpenAI/Anthropic-compatible pružateljima se upravlja iz** Dostupni modeli** samo. Ručno dodavanje, uvoz i automatska sinkronizacija sve se nalazi na istom popisu dostupnih modela, tako da ne postoji poseban odjeljak prilagođenih modela za te pružatelje usluga.
 - The** Prilagođeni modeli** odjeljak namijenjen je pružateljima koji ne izlažu upravljani uvoz dostupnog modela.
 
+### Ugrađeni Anthropic s prilagođenom krajnjom točkom poruka
+
+Za slanje ugrađenog**Anthropic** Veza API-ključa preko pristupnika, uredite vezu, odaberite** Napredno: nadjačaj osnovni URL** , i unesite potpunu krajnju točku poruka pristupnika, na primjer `https://gateway.example/v1/messages?deployment=blue`. OmniRoute koristi taj URL za zahtjeve i za provjeru veze. Dodaje `beta=true` samo kada upit nema `beta` parametar i ostavlja ostatak upita kako je napisan, tako da potpisani URL nastavlja raditi. URL koji ne analizira, ili koji nije `http` ili `https`, ne uspijeva zahtjev umjesto da se vrati na `api.anthropic.com`.
+
+Krajnja točka odnosi se samo na API ključeve. Claude OAuth token (`sk-ant-oat…`) na ovoj vezi čuva Anthropic ovu vlastitu krajnju točku. Tokeni za postavljanje pripadaju pružatelju Claude koda, pogledajte [Claude kod sa `claude setup-token` tokenom](../providers/CLAUDE_CODE_SETUP_TOKEN.md).
+
 ### Prilagođeni pružatelji kompatibilni s OpenAI-jem
 
 Bilo koji pristupnik koji govori OpenAI API (proxy s vlastitim hostom, vLLM, agregator treće strane) može se dodati kao vlastiti čvor pružatelja:
 
 1. **Pružatelji → Dodaj OpenAI kompatibilan** .
 2. **Ime** : oznaka prikaza za čvor.
-3. **Prefiks** : naziv usmjeravanja. Klijenti modele nazivaju `<prefix>/<model>`, tako da čvor s prefiksom `mygw` služi `mygw/gpt-4o-mini`. Potreban; nema ograničenja znakova.
+3. **Prefiks** : naziv usmjeravanja. Klijenti nazivaju modele `<prefix>/<model>`, tako da čvor s prefiksom `mygw` služi `mygw/gpt-4o-mini`. Potreban; nema ograničenja znakova.
 4. **API Vrsta** : obitelj krajnjih točaka koju pristupnik služi (završeci razgovora, odgovori, ugradnje, zvuk, slike).
 5. **Baza URL** : API korijen, do i uključujući `/v1` (na primjer `https://gateway.example.com/v1`), ne puna `/chat/completions` staza. Gateways s nestandardnim stazama postavite ih pod** Napredne postavke** (put za chat, put za modele).
 6. The**API ključ (za provjeru)** polje samo testira vezu. Nakon što stvorite čvor, otvorite ga i koristite** Dodaj vezu** za pohranjivanje ključa koji će zahtjevi koristiti.
@@ -743,7 +749,7 @@ Bilo koji pristupnik koji govori OpenAI API (proxy s vlastitim hostom, vLLM, agr
 
 #### Rezervirani prefiksi
 
-Prefiks ne može biti ID ili pseudonim ugrađenog pružatelja usluga (na primjer `openai`, `cf`), niti ID povučenog pružatelja usluga. Razrešivač modela provjerava ugrađene ID-ove i pseudonime prije prilagođenih čvorova, tako da čvor koji koristi jedan od tih prefiksa nikada ne bi primio promet: `<prefix>/model` bi umjesto toga išao ugrađenom pružatelju ili se ne bi zatvorio ako bi se taj pružatelj povukao. Stvaranje ili uređivanje čvora s takvim prefiksom odbija se s:
+Prefiks ne može biti ID ili pseudonim ugrađenog pružatelja usluga (na primjer `openai`, `cf`), niti ID povučenog pružatelja usluga. Razrešivač modela provjerava ugrađene ID-ove i pseudonime prije prilagođenih čvorova, tako da čvor koji koristi jedan od tih prefiksa nikada ne bi primio promet: `<prefix>/model` bi umjesto toga išao ugrađenom pružatelju ili se ne bi uspio zatvoriti ako bi se taj pružatelj povukao. Stvaranje ili uređivanje čvora s takvim prefiksom odbija se s:
 
 ```text
 prefix: "<prefix>" is a reserved provider prefix — choose a different prefix (reserved ids/aliases cannot be used for custom nodes because requests like <prefix>/model route to a built-in provider or fail closed when retired)
@@ -791,9 +797,9 @@ OMNIROUTE_PEER_URLS=http://gateway-a:20128/v1
 OMNIROUTE_PEER_MAX_HOPS=4
 ```
 
-Samo zahtjevi poslani izričito dopuštenom ravnopravnom URL primaju `X-OmniRoute-Peer-Trace` zaglavlje. Gateway odbija ponovljenu instancu ID ili iscrpljeni proračun skoka sa HTTP `508 Loop Detected`; obični uzvodni pružatelji ne primaju ravnopravne metapodatke.
+Samo zahtjevi poslani izričito dopuštenom peer URL primaju `X-OmniRoute-Peer-Trace` zaglavlje. Gateway odbija ponovljenu instancu ID ili iscrpljeni proračun skoka sa HTTP `508 Loop Detected`; obični uzvodni pružatelji usluga ne primaju ravnopravne metapodatke.
 
-Peer lančano nije replikacija baze podataka ili host failover. Svaki pristupnik čuva neovisno SQLite stanje, predmemorije, brojače stopa i sesije. Za dostupnost active/passive ili active/active koristite provjereni obrnuti proxy ili klijentski failover i nikada ne montirajte jednu SQLite bazu podataka u više pokrenutih OmniRoute instanci.
+Peer lančano nije replikacija baze podataka ili failover hosta. Svaki gateway čuva neovisno SQLite stanje, predmemorije, brojače stopa i sesije. Za dostupnost active/passive ili active/active koristite provjereni obrnuti proxy ili klijentski failover i nikada ne montirajte jednu SQLite bazu podataka u više pokrenutih OmniRoute instanci.
 
 ### Namjenske rute pružatelja usluga
 
@@ -805,7 +811,7 @@ POST http://localhost:20128/v1/providers/openai/embeddings
 POST http://localhost:20128/v1/providers/fireworks/images/generations
 ```
 
-Prefiks pružatelja automatski se dodaje ako nedostaje. Neusklađeni modeli vraćaju `400`.
+Prefiks pružatelja automatski se dodaje ako nedostaje. Nepodudarni modeli vraćaju `400`.
 
 ### Konfiguracija mrežnog proxyja
 
@@ -853,7 +859,7 @@ Vraća modele grupirane prema pružatelju s tipovima (`chat`, `embedding`, `imag
 
 ### LLM Gateway Intelligence (faza 9)
 
-- **Semantička predmemorija** — Automatski kešira ne-streaming, temperaturu = 0 odgovore (zaobići sa `X-OmniRoute-No-Cache: true`)
+- **Semantička predmemorija** — Automatski sprema u predmemoriju non-streaming, temperature = 0 odgovore (zaobići sa `X-OmniRoute-No-Cache: true`)
 - **Idempotencija zahtjeva** — Deduplicira zahtjeve unutar 5 s putem `Idempotency-Key` ili `X-Request-Id` zaglavlja
 - **Praćenje napretka** — Opt-in SSE `event: progress` događaji putem `X-OmniRoute-Progress: true` zaglavlja
 
@@ -902,7 +908,7 @@ Konfigurirajte putem** Nadzorna ploča → Postavke → Usmjeravanje** . Nadzorn
 - `p2c` (Moć dva izbora)
 - `least-used` i `cost-optimized`
 - `auto` — na temelju rezultata svih kandidata
-- `lkgp` (posljednji poznati dobar pružatelj) — se prikači na posljednjeg uspješnog pružatelja, a zatim se vraća na pravila
+- `lkgp` (posljednji poznati dobar pružatelj) — pričvršćuje na posljednjeg uspješnog pružatelja usluga, a zatim se vraća na pravila
 - `context-optimized` — prvo pokušava model s najvećim poznatim kontekstnim prozorom
 - `context-relay` — redoslijed prioriteta plus sažetak primopredaje kada se razgovor premjesti na drugi račun
 
@@ -922,7 +928,7 @@ Ako koristite Nginx i šaljete zaglavlja obrazaca podvlake, omogućite:
 underscores_in_headers on;
 ```
 
-#### Zamjenski nazivi modela
+#### Aliasi modela sa zamjenskim znakovima
 
 Stvorite uzorke zamjenskih znakova za ponovno mapiranje naziva modela:
 
@@ -1017,7 +1023,7 @@ OmniRoute implementira otpornost na razini pružatelja usluga s pet komponenti:
    - **Maks. istodobnih zahtjeva** — Maksimalan broj istovremenih zahtjeva po računu
 
 2. **Hlađenje veze** — Per-auth-type konfiguracija za jednu vezu nakon neuspjeha koji se mogu ponoviti:
-   - **Osnovno hlađenje** — Zadani prozor za hlađenje za kvarove uzvoda koji se mogu ponovno pokušati
+   - **Osnovno hlađenje** — Zadani prozor hlađenja za kvarove uzvoda koji se mogu ponovno pokušati
    - **Koristite upstream savjete za ponovni pokušaj** — Poštuje autoritativne savjete `Retry-After` ili poništavanje ako su navedeni
    - **Maks. koraci odustajanja** — Maksimalna eksponencijalna razina povlačenja za ponovljene kvarove
 
@@ -1036,9 +1042,9 @@ OmniRoute implementira otpornost na razini pružatelja usluga s pet komponenti:
 
 4. **Pričekajte hlađenje** — Ako se svaka veza kandidata već hladi, OmniRoute može pričekati najranije hlađenje i automatski ponovno pokušati isti zahtjev klijenta.
 
-5. **Automatsko otkrivanje ograničenja brzine** — Kada pružatelji uzvodnih usluga vrate eksplicitne prozore čekanja, ti savjeti nadjačavaju hlađenje lokalne veze kada je postavka omogućena.
+5. **Automatsko otkrivanje ograničenja brzine** — Kada uzlazni pružatelji vrate eksplicitne prozore čekanja, ti savjeti nadjačavaju hlađenje lokalne veze kada je postavka omogućena.
 
-**Stručni savjet:** Koristite** Zdravlje** stranica za pregled i resetiranje prekidača pružatelja usluga uživo nakon prekida. Stranica Resilience mijenja samo konfiguraciju.
+**Stručni savjet:** Koristite** Zdravlje** stranicu za pregled i resetiranje prekidača pružatelja usluga uživo nakon prekida. Stranica Resilience mijenja samo konfiguraciju.
 
 ---
 
@@ -1080,7 +1086,7 @@ curl -X POST http://localhost:20128/api/db-backups/import \
 
 Stranica s postavkama organizirana je u** 7 kartica** za jednostavnu navigaciju:
 
-| tab              | Sadržaj                                                                                                                                                                          |
+| Tab              | Sadržaj                                                                                                                                                                          |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **General**      | Alati za pohranu sustava, zadano ponašanje, vidljivost tunela krajnje točke                                                                                                      |
 | **Izgled**       | Kontrole teme (light/dark/system), vidljivost bočne trake, prekidači panela za kartice Cloudflare/Tailscale/ngrok tunela                                                         |
@@ -1098,7 +1104,7 @@ Općenito više ne duplira zapise samo za čitanje i predmemoriju bilješki. Zad
 
 Pristup putem** Nadzorna ploča → Troškovi** .
 
-| tab          | Svrha                                                                                                            |
+| Tab          | Svrha                                                                                                            |
 | ------------ | ---------------------------------------------------------------------------------------------------------------- |
 | **Proračun** | Postavite ograničenja potrošnje po API ključu sa daily/weekly/monthly proračunima i praćenjem u stvarnom vremenu |
 | **Cijene**   | Pregledajte i uredite unose cijena modela — cijene po 1K input/output tokena po pružatelju                       |
@@ -1204,19 +1210,19 @@ Pristup putem** Nadzorna ploča → Zdravlje** . Pregled stanja sustava u stvarn
 
 ---
 
-## 🤖 Automatsko usmjeravanje (bez konfiguracije)
+## 🤖 automatsko usmjeravanje (nulta konfiguracija)
 
-OmniRoute dolazi s **usmjerivačem temeljenim na bodovanju** koji automatski bira najbolji model za svaki zahtjev među svim povezanim pružateljima usluga — nema potrebe za održavanjem kombinacija. Samo pošaljite zahtjev s jednim od `auto/*` prefiksa i OmniRoute će u hodu sastaviti virtualnu kombinaciju, bodujući kandidate na temelju latencije, troška, stope uspjeha, prilagodbe konteksta, prikladnosti modela za zadatak, nedavnih neuspjeha, kvote i stanja sklopke za prekid (circuit-breaker).
+OmniRoute isporučuje s a** bodovno vođen auto-usmjerivač** koji odabire najbolji model za svaki zahtjev preko svakog povezanog pružatelja — bez kombinacije za održavanje. Samo pošaljite zahtjev s jednim od `auto/*` prefiksa i OmniRoute će sastaviti virtualnu kombinaciju u hodu, ocjenjujući kandidate prema kašnjenju, cijeni, stopi uspješnosti, prilagodbi kontekstu, prikladnosti modela za zadatak, nedavnim kvarovima, kvoti i stanju prekidača.
 
-| Prefiks        | Optimizira za                                                                                         |
-| -------------- | ----------------------------------------------------------------------------------------------------- |
-| `auto`         | Balansirana zadana postavka (latencija × trošak × stopa uspjeha)                                      |
-| `auto/coding`  | Zadaci kodiranja: preferira Claude, GPT-5, GLM, Kimi, Qwen Coder, DeepSeek coder modele               |
-| `auto/cheap`   | Najniža cijena po tokenu, prihvaća veću latenciju                                                     |
-| `auto/fast`    | Najniža latencija, zanemaruje trošak                                                                  |
-| `auto/offline` | Samo lokalni pružatelji (Ollama, vLLM, llama.cpp) — korisno za izolirane (air-gapped) sustave         |
-| `auto/smart`   | Prvenstveno kvaliteta zaključivanja (Opus, GPT-5 xhigh, R1, GLM 5.1 reasoning)                        |
-| `auto/lkgp`    | "Last Known Good Provider" — vezuje se na posljednjeg uspješnog pružatelja, zatim se vraća na pravila |
+| Prefiks        | Optimizira za                                                                                                                                         |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `auto`         | Uravnotežena zadana vrijednost (latencija × trošak × stopa uspjeha)                                                                                   |
+| `auto/coding`  | Zadaci kodiranja: preferira Claude, GPT-5, GLM, Kimi, Qwen Coder, DeepSeek kodere                                                                     |
+| `auto/cheap`   | Najniži $/tokenu, prihvaća veću latenciju                                                                                                             |
+| `auto/fast`    | Najmanja latencija, zanemaruje troškove                                                                                                               |
+| `auto/offline` | Favorizira prostor za kvotu i ograničenje stope (`offline-friendly` paket). Ne samo lokalno: zahtjevi i dalje idu vašim povezanim pružateljima usluga |
+| `auto/smart`   | Kvaliteta razmišljanja na prvom mjestu (Opus, GPT-5 xhigh, R1, GLM 5.1 obrazloženje)                                                                  |
+| `auto/lkgp`    | "Zadnji poznati dobar pružatelj" — prikvačuje zadnjeg uspješnog pružatelja, a zatim se vraća na pravila                                               |
 
 Primjer:
 
@@ -1226,12 +1232,12 @@ curl -X POST http://localhost:20128/v1/chat/completions \
   -H "Content-Type: application/json" \
   -d '{
     "model": "auto/coding",
-    "messages": [{ "role": "user", "content": "Refaktoriraj ovu Python funkciju" }],
+    "messages": [{ "role": "user", "content": "Refactor this Python function" }],
     "stream": true
   }'
 ```
 
-Automatski usmjerivač je detaljno opisan u [AUTO-COMBO.md](../routing/AUTO-COMBO.md) — uključujući kako podesiti težine bodovanja, staviti pružatelje na crnu listu i pregledati odluke o usmjeravanju u **Dashboard → Auto Combo**.
+Automatski usmjerivač u potpunosti je opisan u [AUTO-COMBO.md](../routing/AUTO-COMBO.md) — uključujući kako podesiti težine bodovanja, pružatelje crne liste i provjeriti odluke o usmjeravanju u** Nadzorna ploča → Auto Combo** .
 
 ---
 

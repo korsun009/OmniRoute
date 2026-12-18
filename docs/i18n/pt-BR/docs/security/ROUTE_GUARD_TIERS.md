@@ -6,7 +6,9 @@
 
 ## Visão geral
 
-Todas as rotas da API de gerenciamento do OmniRoute são classificadas em um dos três níveis de proteção. A classificação é estática, definida em `src/server/authz/routeGuard.ts`, e avaliada antes da execução de qualquer outro fluxo de autenticação.
+Todas as rotas API de gerenciamento OmniRoute são classificadas em um dos três níveis de proteção. A classificação é estática, definida em `src/server/authz/routeGuard.ts` e avaliada antes de qualquer outra ramificação de autenticação ser executada.
+
+Na edição Microsoft Store, a política de gerenciamento aplica `LOCAL_ONLY` primeiro e depois retorna `403 STORE_EDITION_DISABLED` para rotas restritas. Ele bloqueia todos os métodos em manipuladores de serviço incorporados em `/api/services`, incluindo leituras de status e modelo, e na pesquisa de atualização CLIProxyAPI em `/api/version-manager/check-update`. Ele também bloqueia mutações em `/api/local` (iniciadores de serviços locais), `/api/vnc-session`, `/api/system/version` (atualizações de painel) e `/api/plugins/marketplace/install`, juntamente com operações restritas de MITM, inspeção de tráfego, binário de túnel e gerenciador de versão. O pipeline de autorização responde diretamente às simulações CORS. As habilidades integradas `eval_code` e `execute_command` impõem a restrição de edição antes de invocar o executor sandbox.
 
 ## Níveis
 
@@ -63,7 +65,7 @@ Essas rotas geram processos filhos ou executam código de tempo de execução. E
 
 #### Divisão de escopo de gerenciamento
 
-Um subconjunto de caminhos LOCAL_ONLY MAY também pode ser acessado sem loopback se e somente se a solicitação transportar um `Authorization: Bearer <api-key>` cujos metadados incluam o escopo `manage` (ou `admin`). A divisão é bloqueada explicitamente por caminho via `LOCAL_ONLY_MANAGE_SCOPE_BYPASS_PREFIXES`, portanto, o padrão para qualquer novo caminho LOCAL_ONLY permanece loopback estrito. Solicitações não autenticadas e solicitações com chaves que não são de gerenciamento ainda serão rejeitadas com `403 LOCAL_ONLY`.
+Um subconjunto de caminhos LOCAL_ONLY MAY também pode ser acessado sem loopback se e somente se a solicitação transportar um `Authorization: Bearer <api-key>` cujos metadados incluam o escopo `manage` (ou `admin`). A divisão é bloqueada explicitamente por caminho via `LOCAL_ONLY_MANAGE_SCOPE_BYPASS_PREFIXES`, portanto, o padrão para qualquer novo caminho LOCAL_ONLY permanece loopback estrito. Solicitações não autenticadas e solicitações com chaves não gerenciadas ainda serão rejeitadas com `403 LOCAL_ONLY`.
 
 Os prefixos ignoráveis padrão são `/api/mcp/` e `/api/resilience/connections`. O segundo é o JSON somente leitura que não gera nada; ele está na lista para que o Resilience > Connections seja carregado em um painel remoto (instância gerenciada, túnel, proxy reverso) para uma sessão de painel autenticada ou uma chave `manage`, enquanto um chamador remoto anônimo ainda obtém `403 LOCAL_ONLY` — também quando `requireLogin=false`. Uma instalação que armazenou sua própria lista mantém essa lista. `/api/cli-tools/runtime/` e `/api/services/` são excluídos intencionalmente porque podem gerar subprocessos arbitrários (`npm install`, `node`), que é a classe CVE exata que a camada LOCAL_ONLY existe para evitar.
 
@@ -71,17 +73,18 @@ Os prefixos ignoráveis padrão são `/api/mcp/` e `/api/resilience/connections`
 
 Alguns caminhos LOCAL_ONLY são isentos apenas para `GET`/`HEAD`/`OPTIONS`, por caminho exato (`LOCAL_ONLY_API_GET_EXEMPTIONS`): a leitura não executa spawn, os métodos de gravação sim. `GET /api/skills/executions` é um deles — ele lista linhas de execução armazenadas (duas leituras SQLite ) para que Skills > Executions carregue em um painel remoto, enquanto `POST /api/skills/executions`, que executa uma habilidade e atinge o spawn do contêiner sandbox, permanece apenas em loopback. Uma leitura isenta cai para o nível MANAGEMENT.
 
-**#7895 — `mcp:connect` escopo estreito:** o `/api/mcp/` carve-out ALSO aceita uma chave Bearer contendo o escopo `mcp:connect` estreito (`src/shared/constants/managementScopes.ts::MCP_CONNECT_SCOPE`), verificado via `hasMcpConnectOrManageScope()` em `src/server/authz/policies/management.ts`. O escopo é `/api/mcp/` ONLY — `mcp:connect` não concede nada em qualquer outra rota de gerenciamento (incluindo todos os outros prefixos de bypass LOCAL_ONLY, caso algum seja adicionado) e é deliberadamente excluído de `MANAGEMENT_API_KEY_SCOPES`. Uma chave contendo `manage`/`admin` ainda passa pela divisão exatamente como antes; `mcp:connect` é uma alternativa de baixo privilégio para chamadores remotos somente MCP que não precisam de amplo acesso de gerenciamento.
+**#7895 — `mcp:connect` escopo estreito:** o `/api/mcp/` carve-out ALSO aceita uma chave Bearer contendo o escopo `mcp:connect` estreito (`src/shared/constants/managementScopes.ts::MCP_CONNECT_SCOPE`), verificado via `hasMcpConnectOrManageScope()` em `src/server/authz/policies/management.ts`. Isso tem como escopo as rotas de transporte MCP ONLY (`/api/mcp/stream`, `/api/mcp/sse`, `/api/mcp/status`, `/api/mcp/tools`; `MCP_CONNECT_PATHS` na política) — todas as outras rotas `/api/mcp/*`, incluindo `/api/mcp/restart`, precisam `manage`/`admin`. `mcp:connect` não concede nada em qualquer outra rota de gerenciamento (incluindo todos os outros prefixos de bypass LOCAL_ONLY, caso algum seja adicionado) e é deliberadamente excluído de `MANAGEMENT_API_KEY_SCOPES`. Uma chave contendo `manage`/`admin` ainda passa pela divisão exatamente como antes; `mcp:connect` é uma alternativa de baixo privilégio para chamadores remotos somente MCP que não precisam de amplo acesso de gerenciamento.
 
-| Solicitar                                         | Caminho                    | Resultado                      |
-| ------------------------------------------------- | -------------------------- | ------------------------------ |
-| Sem loopback, sem portador                        | `/api/mcp/*`               | 403 LOCAL_ONLY                 |
-| Sem loopback, portador com escopo `manage`        | `/api/mcp/*`               | Permitir                       |
-| Sem loopback, portador com escopo `mcp:connect`   | `/api/mcp/*`               | Permitir                       |
-| Sem loopback, portador sem `manage`/`mcp:connect` | `/api/mcp/*`               | 403 LOCAL_ONLY                 |
-| Sem loopback, portador com escopo `mcp:connect`   | `/api/cli-tools/runtime/*` | 403 LOCAL_ONLY                 |
-| Sem loopback, portador com escopo `manage`        | `/api/cli-tools/runtime/*` | 403 LOCAL_ONLY                 |
-| Loopback, portador any/no                         | qualquer LOCAL_ONLY        | Permitir (passagens de portão) |
+| Solicitar                                         | Caminho                                     | Resultado                      |
+| ------------------------------------------------- | ------------------------------------------- | ------------------------------ |
+| Sem loopback, sem portador                        | `/api/mcp/*`                                | 403 LOCAL_ONLY                 |
+| Sem loopback, portador com escopo `manage`        | `/api/mcp/*`                                | Permitir                       |
+| Sem loopback, portador com escopo `mcp:connect`   | `/api/mcp/{stream,sse,status,tools}`        | Permitir                       |
+| Sem loopback, portador com escopo `mcp:connect`   | outro `/api/mcp/*` (por exemplo, `restart`) | 403 LOCAL_ONLY                 |
+| Sem loopback, portador sem `manage`/`mcp:connect` | `/api/mcp/*`                                | 403 LOCAL_ONLY                 |
+| Sem loopback, portador com escopo `mcp:connect`   | `/api/cli-tools/runtime/*`                  | 403 LOCAL_ONLY                 |
+| Sem loopback, portador com escopo `manage`        | `/api/cli-tools/runtime/*`                  | 403 LOCAL_ONLY                 |
+| Loopback, portador any/no                         | qualquer LOCAL_ONLY                         | Permitir (passagens de portão) |
 
 #### Orientação e auditoria do operador
 
@@ -103,6 +106,8 @@ Algumas rotas devem permanecer acessíveis a partir de um painel remoto, mas exe
 | Rota                                                             | Sondagem ignorada para chamadores remotos                                           |
 | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
 | `POST /api/providers/{id}/test`, `/api/providers/test-batch`     | Sonda de tempo de execução CLI (`allowLocalRuntimeProbe`) e geração de fallback CLI |
+| `POST /api/providers/{id}/sync-models`, `GET .../models`         | Descoberta do catálogo Rosebud CLI ; um chamador remoto recebe 403                  |
+| `POST /api/v1/images/generations`                                | Geração Rosebud CLI ; um chamador remoto recebe 403 antes de qualquer trabalho      |
 | `GET /api/headroom/status`                                       | `which headroom` e os testes python `--version`                                     |
 | `GET /api/tunnels/tailscale`, `GET /api/tunnels/tailscale/check` | `which tailscale`, `tailscale status/funnel --json`, `which brew`                   |
 | `GET /api/tunnels/cloudflared` (isento de GET de LOCAL_ONLY)     | pesquisa `which cloudflared` PATH                                                   |
@@ -207,32 +212,30 @@ banco de dados expirado não seja silenciosamente rebaixado para "negar".
 
 ## Documentando níveis de segurança no OpenAPI
 
-Ao adicionar uma nova rota a `docs/openapi.yaml`, aplique a extensão de fornecedor
-correspondente caso a rota seja classificada por `routeGuard.ts`:
+Ao adicionar uma nova rota a `docs/openapi.yaml`, aplique a extensão do fornecedor correspondente se a rota for classificada por `routeGuard.ts`:
 
-| Classificação de routeGuard.ts          | Anotação YAML                 | Aplicação                                               |
-| --------------------------------------- | ----------------------------- | ------------------------------------------------------- |
-| `LOCAL_ONLY_API_PREFIXES`               | `x-loopback-only: true`       | Bloqueada incondicionalmente fora de loopback           |
-| `ALWAYS_PROTECTED_API_PATHS`            | `x-always-protected: true`    | Autenticação obrigatória mesmo com `requireLogin=false` |
-| Rota interna de administração/depuração | `x-internal: true`            | Oculta de /dashboard/api-endpoints por padrão           |
-| Nenhuma (pública/autenticação padrão)   | (nenhuma anotação necessária) | Acesso padrão controlado por `requireLogin`             |
+| classificação routeGuard.ts          | anotação YAML                 | Aplicação                                                                |
+| ------------------------------------ | ----------------------------- | ------------------------------------------------------------------------ |
+| `LOCAL_ONLY_API_PREFIXES`            | `x-loopback-only: true`       | O nível de localidade se aplica, a menos que seja isento                 |
+| `LOCAL_ONLY_API_GET_EXEMPTIONS`      | nenhum na operação isenta     | Métodos seguros (GET/HEAD/OPTIONS) permanecem acessíveis nesses caminhos |
+| `ALWAYS_PROTECTED_API_PATHS`         | `x-always-protected: true`    | Autenticação necessária mesmo com `requireLogin=false`                   |
+| Rota interna admin/debug             | `x-internal: true`            | Oculto de /dashboard/api-endpoints por padrão                            |
+| Nenhum (autenticação pública/padrão) | (nenhuma anotação necessária) | Acesso `requireLogin` -controlled padrão                                 |
 
 ### Validação
 
-Dois scripts garantem a consistência entre as anotações YAML e `routeGuard.ts`:
+Dois scripts impõem consistência entre anotações YAML e `routeGuard.ts`:
 
-- `scripts/check/check-openapi-coverage.mjs` — falha se a cobertura for < 99%
-- `scripts/check/check-openapi-security-tiers.mjs` — falha se as anotações `x-loopback-only` ou
-  `x-always-protected` divergirem das constantes definidas em tempo de compilação
+- `scripts/check/check-openapi-coverage.mjs` — falha se a cobertura < 99%
+- `scripts/check/check-openapi-security-tiers.mjs` — falhará se as anotações `x-loopback-only` ou `x-always-protected` divergirem das constantes de tempo de compilação
 
-Ambos os scripts são executados no hook de pré-commit e na CI.
+Ambos os scripts são executados no gancho de pré-confirmação e em CI.
 
-### Regra de falso positivo
+### Regra do falso positivo
 
-Se `x-always-protected` ou `x-loopback-only` estiver anotado em uma rota que NÃO esteja na
-constante de `routeGuard.ts`, o script de cobertura falhará. A correção é sempre alinhar o
-YAML ao que `routeGuard.ts` realmente aplica — e não adicionar rotas a `routeGuard.ts`
-sem também implementar a lógica de aplicação.
+Um caminho listado em `LOCAL_ONLY_API_GET_EXEMPTIONS` não deve transportar `x-loopback-only` em suas operações de método seguro: o tempo de execução os mantém acessíveis propositalmente (um painel servido por túnel os pesquisa), de modo que a anotação seria reivindicada em excesso. O verificador também reforça essa direção.
+
+Se `x-always-protected` ou `x-loopback-only` for anotado em uma rota que seja NOT na constante `routeGuard.ts`, o script de cobertura falhará. A solução é sempre alinhar o YAML com o que `routeGuard.ts` realmente impõe — para não adicionar rotas ao `routeGuard.ts` sem também implementar a lógica de aplicação.
 
 ---
 

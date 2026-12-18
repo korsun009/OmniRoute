@@ -663,7 +663,7 @@ Täieliku keskkonnamuutuja viite saamiseks vaadake [README](../README.md).
 
 **xAI (`xai/`)** — Grok algne: `xai/grok-4.3`, `xai/grok-4.20-multi-agent-0309`, `xai/grok-4.20-0309-reasoning`, `xai/grok-4.20-0309-non-reasoning`
 
-**Mistral (`mistral/`)** — EL-is hostitud: `mistral/mistral-large-latest`, `mistral/mistral-medium-3-5`, `mistral/mistral-small-latest`, `mistral/codestral-latest` (Mistral lõpetab Codestrali 31.12.2026; OmniRoute lükkab selle tagasi 410-ga alates sellest kuupäevast)
+**Mistral (`mistral/`)** — EL-is hostitud: `mistral/mistral-large-latest`, `mistral/mistral-medium-3-5` (lõpetab pensionile 2027-04-30; kasuta `mistral/mistral-large-4`), `mistral/mistral-small-latest`, `mistral/codestral-latest` (Mistral lõpetab Codestrali 31.12.2026; OmniRoute lükkab selle tagasi 410-ga alates sellest kuupäevast)
 
 **segadus (`pplx/`)** — laiendatud otsing: `pplx/sonar-deep-research`, `pplx/sonar-reasoning-pro`, `pplx/sonar-pro`, `pplx/sonar`
 
@@ -731,6 +731,12 @@ Märkused:
 - OpenRouter ja OpenAI/Anthropic-compatible pakkujaid hallatakse** Saadaolevad mudelid** ainult. Lisage, importige ja sünkroonige automaatselt kõik samasse saadaolevate mudelite loendisse, seega pole nende pakkujate jaoks eraldi kohandatud mudelite jaotist.
 - The** Kohandatud mudelid** jaotis on mõeldud pakkujatele, kes ei avalda hallatud saadaolevate mudelite importi.
 
+### Sisseehitatud Anthropic koos kohandatud sõnumite lõpp-punktiga
+
+Sisseehitatud saatmiseks**Anthropic** API-võtmega ühendus lüüsi kaudu, muutke ühendust, valige** Täpsem: alistab baasi URL** ja sisestage lüüsi täielik sõnumite lõpp-punkt, näiteks `https://gateway.example/v1/messages?deployment=blue`. OmniRoute kasutab seda URL päringute jaoks ja ühenduse kontrollimiseks. See lisab `beta=true` ainult siis, kui päringul pole `beta` parameetrit ja see jätab ülejäänud päringu kirjutatuks, nii et allkirjastatud URL töötab edasi. URL, mis ei sõelu või ei ole `http` või `https`, ebaõnnestub selle asemel, et langeks tagasi `api.anthropic.com`.
+
+Lõpp-punkt kehtib ainult API klahvide kohta. Selles ühenduses olev Claude OAuth luba (`sk-ant-oat…`) säilitab Anthropic enda lõpp-punkti. Seadistusmärgid kuuluvad Claude -koodi pakkujale, vt [Claude kood `claude setup-token` märgiga](../providers/CLAUDE_CODE_SETUP_TOKEN.md).
+
 ### Kohandatud OpenAI-ga ühilduvad pakkujad
 
 Iga lüüsi, mis räägib OpenAI API (ise hostitud puhverserver, vLLM, kolmanda osapoole agregaator), saab lisada oma teenusepakkuja sõlmena:
@@ -746,7 +752,7 @@ Sõlm saab sisemise ID kujul `openai-compatible-<apiType>-<uuid>`; te ei pea sed
 
 #### Reserveeritud eesliited
 
-Eesliide ei tohi olla sisseehitatud teenusepakkuja ID ega pseudonüüm (nt `openai`, `cf`) ega ka pensionile jäänud teenusepakkuja ID. Mudeli lahendaja kontrollib sisseehitatud ID-sid ja varjunimesid enne kohandatud sõlme, nii et sõlm, mis kasutab üht neist eesliidetest, ei saaks kunagi liiklust: `<prefix>/model` läheks selle asemel sisseehitatud pakkuja juurde või suletakse ebaõnnestunult, kui see teenusepakkuja lõpetatakse. Sellise eesliitega sõlme loomine või redigeerimine lükatakse tagasi järgmisega:
+Eesliide ei saa olla sisseehitatud teenusepakkuja ID ega pseudonüüm (nt `openai`, `cf`) ega ka pensionile jäänud teenusepakkuja ID. Mudeli lahendaja kontrollib sisseehitatud ID-sid ja varjunimesid enne kohandatud sõlme, nii et sõlm, mis kasutab üht neist eesliidetest, ei saaks kunagi liiklust: `<prefix>/model` läheks selle asemel sisseehitatud pakkuja juurde või suletakse ebaõnnestunult, kui see teenusepakkuja lõpetatakse. Sellise eesliitega sõlme loomine või redigeerimine lükatakse tagasi järgmisega:
 
 ```text
 prefix: "<prefix>" is a reserved provider prefix — choose a different prefix (reserved ids/aliases cannot be used for custom nodes because requests like <prefix>/model route to a built-in provider or fail closed when retired)
@@ -796,9 +802,9 @@ OMNIROUTE_PEER_MAX_HOPS=4
 
 `X-OmniRoute-Peer-Trace` päise saavad ainult need päringud, mis on saadetud selgesõnaliselt lubatud loendis olevale sarnasele URL -le. Lüüs lükkab tagasi korduva eksemplari ID või ammendatud hüppeeelarve koos HTTP `508 Loop Detected`; tavalised ülesvoolu pakkujad ei saa kaaslaste metaandmeid.
 
-Peer-aheldamine ei ole andmebaasi replikatsioon ega hosti tõrkevahetus. Iga lüüs hoiab sõltumatut SQLite olekut, vahemälu, kiirusloendureid ja seansse. Kasutage active/passive või active/active saadavuse jaoks kontrollitud pöördpuhverserveri või kliendi tõrkesiiret ja ärge kunagi ühendage ühte SQLite andmebaasi mitmesse töötavasse OmniRoute eksemplari.
+Peer-aheldamine ei ole andmebaasi replikatsioon ega hosti tõrkesiirde. Iga lüüs hoiab sõltumatut SQLite olekut, vahemälu, kiirusloendureid ja seansse. Kasutage active/passive või active/active saadavuse jaoks kontrollitud pöördpuhverserveri või kliendi tõrkesiiret ja ärge kunagi ühendage ühte SQLite andmebaasi mitmesse töötavasse OmniRoute eksemplari.
 
-### Spetsiaalse teenusepakkuja marsruudid
+### Pühendatud teenusepakkuja marsruudid
 
 Suunake päringud mudeli valideerimisega otse konkreetsele pakkujale:
 
@@ -808,9 +814,9 @@ POST http://localhost:20128/v1/providers/openai/embeddings
 POST http://localhost:20128/v1/providers/fireworks/images/generations
 ```
 
-Pakkuja eesliide lisatakse automaatselt, kui see puudub. Sobimatud mudelid tagastavad `400`.
+Kui pakkuja eesliide puudub, lisatakse see automaatselt. Sobimatud mudelid tagastavad `400`.
 
-### Võrgu puhverserveri konfiguratsioon
+### Võrgupuhverserveri konfiguratsioon
 
 ```bash
 # Set global proxy
@@ -1041,7 +1047,7 @@ OmniRoute rakendab pakkujatasemel vastupidavust viie komponendiga:
 
 5. **Rate Limit Auto-Tuvastamine** — Kui ülesvoolu pakkujad tagastavad selgesõnalised ooteaknad, alistavad need vihjed kohaliku ühenduse jahtumise, kui seade on lubatud.
 
-**Pro näpunäide:** Kasutage** Tervis** leht, et kontrollida ja lähtestada reaalajas teenusepakkuja kaitselüliteid pärast katkestust. Vastupidavuse leht muudab ainult konfiguratsiooni.
+**Pro nõuanded:** Kasutage** Tervis** leht, et kontrollida ja lähtestada reaalajas teenusepakkuja kaitselüliteid pärast katkestust. Vastupidavuse leht muudab ainult konfiguratsiooni.
 
 ---
 
@@ -1052,7 +1058,7 @@ Andmebaasi varukoopiate haldamine** Armatuurlaud → Seaded → Süsteem ja salv
 | Tegevus                     | Kirjeldus                                                                                                                                                              |
 | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Ekspordi andmebaas**      | Laadib praeguse SQLite andmebaasi alla `.sqlite` -failina                                                                                                              |
-| **Ekspordi kõik (.tar.gz)** | Laadib alla täieliku varukoopiaarhiivi, sealhulgas andmebaasi, sätteid, kombinatsioone, teenusepakkuja ühendused (mandaadid puuduvad), API võtme metaandmed            |
+| **Ekspordi kõik (.tar.gz)** | Laadib alla täieliku varukoopiaarhiivi, sealhulgas andmebaasi, sätteid, kombinatsioone, teenusepakkuja ühendused (mandaat pole), API võtme metaandmeid                 |
 | **Impordi andmebaas**       | Praeguse andmebaasi asendamiseks laadige üles `.sqlite` fail. Impordieelne varukoopia luuakse automaatselt, välja arvatud juhul, kui `DISABLE_SQLITE_AUTO_BACKUP=true` |
 
 ```bash
@@ -1069,7 +1075,7 @@ curl -X POST http://localhost:20128/api/db-backups/import \
 
 **Impordi valideerimine:** Imporditud faili terviklikkus (SQLite pragma check ), nõutavad tabelid (`provider_connections`, `provider_nodes`, `combos`, `api_keys`) ja suurus (max 100 MB) kontrollitakse.
 
-**Süsteemi API klahvid:** mõlemad allalaadimised jätavad välja süsteemile kuuluvate API võtmete saladused (võtmed, mida serveri funktsioon loob ja kasutab ainult serveri sees). `.sqlite` -failis ja arhiivis on selle asemel mittesalajane marker, nii et pärast allalaaditud faili importimist ei saa neid võtmeid enam kasutada (`required_api_key_unavailable`) ja neid omav funktsioon peab siduma uue võtme. Serveri varukoopia taastamine ID (`POST /api/db-backups`) järgi jätab need alles. Tavalised API klahvid eksporditakse nagu varem.
+**Süsteemi API klahvid:** mõlemad allalaadimised jätavad välja süsteemile kuuluvate API võtmete saladused (võtmed, mida serveri funktsioon loob ja kasutab ainult serveris). `.sqlite` -failis ja arhiivis on selle asemel mittesalajane marker, nii et pärast allalaaditud faili importimist ei saa neid võtmeid enam kasutada (`required_api_key_unavailable`) ja neid omav funktsioon peab siduma uue võtme. Serveri varukoopia taastamine ID (`POST /api/db-backups`) järgi jätab need alles. Tavalised API klahvid eksporditakse nagu varem.
 
 **Kasutusjuhtumid:**
 
@@ -1090,10 +1096,10 @@ Seadete leht on korraldatud järgmiselt** 7 vahekaarti** lihtsaks navigeerimisek
 | **AI**            | Eelarve läbimõtlemine (läbilaskmine / automaatne riba / kohandatud / adaptiivne — vt [THINKING_BUDGET.md](./THINKING_BUDGET.md) ), globaalne süsteemiviip, kiire vahemälu statistika      |
 | **Turvalisus**    | Login/Password seaded, IP juurdepääsukontroll, API autentimine `/models` jaoks, teenusepakkuja blokeerimine, kiire süstimise kaitse                                                       |
 | **Marsruutimine** | Globaalne marsruutimisstrateegia (Fill First / Round Robin / P2C / Juhuslik / Vähim kasutatud / Kulude optimeerimine), metamärgimudelite varjunimed, varuketid, kombineeritud vaikeseaded |
-| **Vastupidavus**  | Järjekorra taotlemine, ühenduse jahtumine, teenusepakkuja kaitselüliti konfiguratsioon ja jahtumise ootamise käitumine                                                                    |
-| **Täiustatud**    | Ülemaailmne puhverserveri konfiguratsioon (HTTP/SOCKS5), teenusepakkuja puhverserveri alistamine                                                                                          |
+| **Vastupidavus**  | Järjekorra taotlemine, ühenduse jahtumine, pakkuja kaitselüliti konfiguratsioon ja jahtumise ootamise käitumine                                                                           |
+| **Täpsemalt**     | Ülemaailmne puhverserveri konfiguratsioon (HTTP/SOCKS5), teenusepakkuja puhverserveri alistamine                                                                                          |
 
-Üldine ei dubleeri enam kirjutuskaitstud logimise ja vahemälu märkmeid. Andmebaasi säilitamise ja optimeerimise sätted säilitatakse `/api/settings/database` kaudu; käsitsi vahemälu tühjendamine kasutab `DELETE /api/cache`. Päringu ja puhverserveri logiridade ülemmäärasid juhivad `CALL_LOGS_TABLE_MAX_ROWS` ja `PROXY_LOGS_TABLE_MAX_ROWS`.
+Üldine ei dubleeri enam kirjutuskaitstud logimist ja vahemälu märkmeid. Andmebaasi säilitamise ja optimeerimise sätted säilitatakse `/api/settings/database` kaudu; käsitsi vahemälu tühjendamine kasutab `DELETE /api/cache`. Päringu ja puhverserveri logiridade ülemmäärasid juhivad `CALL_LOGS_TABLE_MAX_ROWS` ja `PROXY_LOGS_TABLE_MAX_ROWS`.
 
 ---
 
@@ -1203,23 +1209,23 @@ Juurdepääs kaudu** Armatuurlaud → Health** . Reaalajas süsteemi seisundi ü
 | **Allkirja vahemälu**      | Deduplikatsiooni vahemälu statistika (aktiivsed võtmed, tabamusmäär) |
 | **Latentsuse telemeetria** | p50/p95/p99 latentsusagregatsioon pakkuja kohta                      |
 
-**Pro näpunäide:** Tervise lehekülge värskendatakse automaatselt iga 10 sekundi järel. Kasutage kaitselülitikaarti, et tuvastada, millistel pakkujatel on probleeme.
+**Pro nõuanded:** Tervise lehekülge värskendatakse automaatselt iga 10 sekundi järel. Kasutage kaitselülitikaarti, et tuvastada, millistel pakkujatel on probleeme.
 
 ---
 
-## 🤖 Automaatne suunamine (Zero-config)
+## 🤖 automaatne marsruutimine (null-konfiguratsioon)
 
-OmniRoute tuleb kaasa **skooripõhise automaatse ruuteriga**, mis valib igale päringule sobivaima mudeli kõigi ühendatud pakkujate seast — ühtegi kombinatsiooni ei tule käsitsi hallata. Lihtsalt saada päring ühega `auto/*` eesliitedest ja OmniRoute koostab virtuaalse kombo käigupealt, hinnates kandidaate latentsuse, hinna, õnnestumismäära, konteksti sobivuse, mudeli sobivuse ülesandega, hiljutiste tõrgete, kvoodi ja lühisekaitse (circuit-breaker) oleku alusel.
+OmniRoute laevad koos a** skooripõhine automaatne ruuter** mis valib iga ühendatud teenusepakkuja iga päringu jaoks parima mudeli. — ei ole vaja hooldada. Lihtsalt saatke päring ühe `auto/*` -eesliitega ja OmniRoute koostab käigu pealt virtuaalse kombinatsiooni, hinnates kandidaate latentsusaja, kulu, edukuse määra, konteksti sobivuse, mudeli sobivuse ülesandeks, hiljutiste tõrgete, kvoodi ja kaitselüliti oleku alusel.
 
-| Eesliide       | Optimeerib                                                                                                |
-| -------------- | --------------------------------------------------------------------------------------------------------- |
-| `auto`         | Tasakaalustatud vaikeväärtus (latentsus × hind × õnnestumismäär)                                          |
-| `auto/coding`  | Kodeerimisülesanded: eelistab Claude, GPT-5, GLM, Kimi, Qwen Coder, DeepSeek koodimudeleid                |
-| `auto/cheap`   | Madalaim $/token, aktsepteerib kõrgemat latentsust                                                        |
-| `auto/fast`    | Madalaim latentsus, ignoreerib hinda                                                                      |
-| `auto/offline` | Ainult kohalikud pakkujad (Ollama, vLLM, llama.cpp) — kasulik õhulünkadega (air-gapped) seadistuste jaoks |
-| `auto/smart`   | Arutlemise kvaliteet eelkõige (Opus, GPT-5 xhigh, R1, GLM 5.1 reasoning)                                  |
-| `auto/lkgp`    | "Last Known Good Provider" — kinnistub viimasele õnnestunud pakkujale, seejärel langeb tagasi reeglitele  |
+| Eesliide       | Optimeerib jaoks                                                                                                                             |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `auto`         | Tasakaalustatud vaikeväärtus (latentsusaeg × kulu × edukuse määr)                                                                            |
+| `auto/coding`  | Kodeerimisülesanded: eelistab Claude, GPT-5, GLM, Kimi, Qwen Coderit, DeepSeek kodeerijaid                                                   |
+| `auto/cheap`   | Madalaim $/märk, aktsepteerib suuremat latentsust                                                                                            |
+| `auto/fast`    | Madalaim latentsusaeg, eirab kulusid                                                                                                         |
+| `auto/offline` | Soosib kvooti ja intressipiirangut (`offline-friendly` pakk). Mitte ainult kohalik: päringud edastatakse endiselt teie ühendatud pakkujatele |
+| `auto/smart`   | Kõigepealt arutluskvaliteet (Opus, GPT-5 xhigh, R1, GLM 5.1 arutluskäik)                                                                     |
+| `auto/lkgp`    | "Viimane tuntud hea teenusepakkuja" — kinnitab viimase eduka pakkuja juurde, seejärel naaseb reeglite juurde                                 |
 
 Näide:
 
@@ -1229,12 +1235,12 @@ curl -X POST http://localhost:20128/v1/chat/completions \
   -H "Content-Type: application/json" \
   -d '{
     "model": "auto/coding",
-    "messages": [{ "role": "user", "content": "Refaktori see Pythoni funktsioon" }],
+    "messages": [{ "role": "user", "content": "Refactor this Python function" }],
     "stream": true
   }'
 ```
 
-Automaatne ruuter on täielikult kirjeldatud dokumendis [AUTO-COMBO.md](../routing/AUTO-COMBO.md) — sealhulgas see, kuidas häälestada skoorimise kaale, panna pakkujaid must nimekirja ja uurida suunamisotsuseid **Dashboard → Auto Combo** vaates.
+Automaatset ruuterit kirjeldatakse täielikult [AUTO-COMBO.md](../routing/AUTO-COMBO.md) — sealhulgas kuidas häälestada punktide kaalu, musta nimekirja pakkujaid ja kontrollida marsruutimise otsuseid** Armatuurlaud → Auto Combo** .
 
 ---
 

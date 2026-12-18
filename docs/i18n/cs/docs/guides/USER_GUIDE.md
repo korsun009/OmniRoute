@@ -665,7 +665,7 @@ post_install() {
 
 **xAI (`xai/`)** — Grok nativní: `xai/grok-4.3`, `xai/grok-4.20-multi-agent-0309`, `xai/grok-4.20-0309-reasoning`, `xai/grok-4.20-0309-non-reasoning`
 
-**Mistral (`mistral/`)** — hostované v EU: `mistral/mistral-large-latest`, `mistral/mistral-medium-3-5`, `mistral/mistral-small-latest`, `mistral/codestral-latest` (Mistral odejde Codestral 31. 12. 2026; OmniRoute to od tohoto data odmítá se 410)
+**Mistral (`mistral/`)** — hostované v EU: `mistral/mistral-large-latest`, `mistral/mistral-medium-3-5` (odchází 2027-04-30; použijte `mistral/mistral-large-4`), `mistral/mistral-small-latest`, `mistral/codestral-latest` (Mistral odejde Codestral 2026-12-31; OmniRoute to od tohoto data odmítá se 410)
 
 **zmatenost (`pplx/`)** — Rozšířené vyhledávání: `pplx/sonar-deep-research`, `pplx/sonar-reasoning-pro`, `pplx/sonar-pro`, `pplx/sonar`
 
@@ -683,7 +683,7 @@ post_install() {
 
 **Ollama Cloud (`ollama-cloud/`)** : `ollama-cloud/deepseek-v4-pro`, `ollama-cloud/deepseek-v4-flash`, `ollama-cloud/kimi-k2.6`, `ollama-cloud/glm-5.1`, `ollama-cloud/minimax-m2.7`, `ollama-cloud/gemma4:31b`, `ollama-cloud/qwen3.5:397b`
 
-**Gemini (Google Cloud `gemini/`)** : Živě synchronizováno na klíč API ze Google — žádný statický seznam. Připojte klíč** Poskytovatelé řídicího panelu →** pak použijte** Dostupné modely** pro import aktuálního katalogu (např. `gemini/gemini-3-pro`, `gemini/gemini-3-flash`).
+**Gemini (Google Cloud `gemini/`)** : Synchronizováno živě na klíč API ze Google — žádný statický seznam. Připojte klíč** Poskytovatelé řídicího panelu →** pak použijte** Dostupné modely** pro import aktuálního katalogu (např. `gemini/gemini-3-pro`, `gemini/gemini-3-flash`).
 
 #### Vertex AI s výchozími přihlašovacími údaji aplikace
 
@@ -700,7 +700,7 @@ Spusťte OmniRoute s tímto prostředím. V** Poskytovatelé Dashboard →** , p
 
 Přednost má dodaný klíč API nebo pověření servisního účtu. Když je pole prázdné, OmniRoute zkontroluje `GOOGLE_APPLICATION_CREDENTIALS` pro servisní účet nebo soubor JSON oprávněného uživatele, poté místní soubor ADC vytvořený gcloud a poté připojený servisní účet na Google Cloud. Spusťte gcloud, kde proces OmniRoute může číst svůj soubor ADC. U vzdáleného serveru nebo kontejneru poskytněte pověření v daném prostředí.
 
-Projekt připojení má přednost před `GOOGLE_CLOUD_PROJECT` a `GCLOUD_PROJECT`. Pokud není nastaveno žádné, může svůj projekt dodat soubor servisního účtu nebo běhové prostředí Google Cloud. Soubor ADC uživatele gcloud může nastavit projekt kvót odděleně od projektu prostředku Vertex. Viz [průvodce nastavením ADC Google Cloud](https://docs.cloud.google.com/docs/authentication/provide-credentials-adc) a [požadavky projektu kvóty REST](https://docs.cloud.google.com/docs/authentication/rest).
+Projekt připojení má přednost před `GOOGLE_CLOUD_PROJECT` a `GCLOUD_PROJECT`. Pokud není nastaveno žádné, může svůj projekt poskytnout soubor servisního účtu nebo běhové prostředí Google Cloud. Soubor ADC uživatele gcloud může nastavit projekt kvót odděleně od projektu prostředku Vertex. Viz [průvodce nastavením ADC Google Cloud](https://docs.cloud.google.com/docs/authentication/provide-credentials-adc) a [požadavky projektu kvóty REST](https://docs.cloud.google.com/docs/authentication/rest).
 
 **Další kompatibilní poskytovatelé** (vybrané): `cohere`, `databricks`, `snowflake`, `together`, `vertex`, `alibaba`, `alibaba-cn`, `bedrock` (přes `aws-bedrock`), `azure-ai`, `openrouter` (průchozí katalog), `siliconflow`, `hyperbolic`, `huggingface`, `featherless-ai`, `cloudflare-ai`, `scaleway`, `deepinfra`, `vercel-ai-gateway`, `bazaarlink`, `friendliai`, `nous-research`, `reka`, `volcengine`, `ai21` `gigachat` Každý si udržuje svůj vlastní seznam modelů v `providerRegistry.ts` a může být automaticky synchronizován, když poskytovatel vystaví koncový bod `/models`.
 
@@ -732,6 +732,12 @@ Poznámky:
 
 - Poskytovatelé OpenRouter a OpenAI/Anthropic-compatible jsou spravováni z** Dostupné modely** pouze. Ručně přidávejte, importujte a automaticky synchronizujte všechny pozemky ve stejném seznamu dostupných modelů, takže pro tyto poskytovatele neexistuje žádná samostatná sekce Vlastní modely.
 - The** Vlastní modely** je určena pro poskytovatele, kteří nevystavují importy spravovaných dostupných modelů.
+
+### Vestavěná Anthropic s vlastním koncovým bodem zpráv
+
+Chcete-li odeslat vestavěný**Anthropic** Připojení pomocí klíče API přes bránu, upravte připojení, vyberte** Pokročilé: přepíše základní URL** a zadejte úplný koncový bod zpráv brány, například `https://gateway.example/v1/messages?deployment=blue`. OmniRoute používá toto URL pro požadavky a pro kontrolu připojení. `beta=true` přidá pouze v případě, že dotaz nemá žádný parametr `beta` a zbytek dotazu ponechá tak, jak byl zapsán, takže podepsané URL nadále funguje. URL, která neanalyzuje nebo která není `http` nebo `https`, selže v požadavku místo toho, aby se vrátila k `api.anthropic.com`.
+
+Koncový bod se vztahuje pouze na klíče API. Token Claude OAuth (`sk-ant-oat…`) na tomto připojení zachovává vlastní koncový bod Anthropic. Tokeny nastavení patří poskytovateli kódu Claude, viz [Kód Claude s tokenem `claude setup-token`](../providers/CLAUDE_CODE_SETUP_TOKEN.md).
 
 ### Vlastní poskytovatelé kompatibilní s OpenAI
 
@@ -798,7 +804,7 @@ OMNIROUTE_PEER_MAX_HOPS=4
 
 Záhlaví `X-OmniRoute-Peer-Trace` obdrží pouze požadavky odeslané přímo uvedenému peer URL. Brána odmítne opakovanou instanci ID nebo vyčerpaný skokový rozpočet pomocí HTTP `508 Loop Detected`; běžní upstream poskytovatelé neobdrží žádná peer metadata.
 
-Zřetězení rovnocenných partnerů není replikace databáze nebo převzetí služeb při selhání hostitele. Každá brána udržuje nezávislý stav SQLite, mezipaměti, čítače rychlosti a relace. Pro dostupnost active/passive nebo active/active použijte reverzní proxy s kontrolou stavu nebo převzetí služeb při selhání klienta a nikdy nepřipojujte jednu databázi SQLite do více spuštěných instancí OmniRoute.
+Zřetězení rovnocenných partnerů není replikace databáze nebo převzetí služeb při selhání hostitele. Každá brána udržuje nezávislý stav SQLite, mezipaměti, čítače rychlosti a relace. Pro dostupnost active/passive nebo active/active použijte reverzní proxy nebo klient s kontrolou stavu při selhání a nikdy nepřipojujte jednu databázi SQLite do více spuštěných instancí OmniRoute.
 
 ### Vyhrazené trasy poskytovatelů
 
@@ -1017,7 +1023,7 @@ Konfigurovat přes** Ovládací panel → Nastavení → Odolnost** .
 OmniRoute implementuje odolnost na úrovni poskytovatele s pěti komponentami:
 
 1. **Fronta požadavků a rychlost zobrazování** — Tvarování požadavku na úrovni systému:
-   - **Požadavky za minutu (RPM)** — Maximální požadavky za minutu na účet
+   - **Požadavky za minutu (RPM)** — Maximální počet požadavků za minutu na účet
    - **Minimální doba mezi požadavky** — Minimální mezera v milisekundách mezi požadavky
    - **Maximální počet souběžných požadavků** — Maximální počet souběžných požadavků na účet
 
@@ -1051,11 +1057,11 @@ OmniRoute implementuje odolnost na úrovni poskytovatele s pěti komponentami:
 
 Spravujte zálohy databáze v** Ovládací panel → Nastavení → Systém a úložiště** .
 
-| Akce                         | Popis                                                                                                                                                |
-| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Export databáze**          | Stáhne aktuální databázi SQLite jako soubor `.sqlite`                                                                                                |
-| **Exportovat vše (.tar.gz)** | Stáhne úplný záložní archiv včetně: databáze, nastavení, komba, připojení poskytovatele (bez přihlašovacích údajů), metadat klíče API                |
-| **Importovat databázi**      | Nahrajte soubor `.sqlite`, který nahradí aktuální databázi. Předimportní záloha se vytvoří automaticky, pokud není `DISABLE_SQLITE_AUTO_BACKUP=true` |
+| Akce                         | Popis                                                                                                                                                 |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Export databáze**          | Stáhne aktuální databázi SQLite jako soubor `.sqlite`                                                                                                 |
+| **Exportovat vše (.tar.gz)** | Stáhne úplný záložní archiv včetně: databáze, nastavení, kombinací, připojení poskytovatele (bez přihlašovacích údajů), metadat klíče API             |
+| **Importovat databázi**      | Nahrajte soubor `.sqlite`, který nahradí aktuální databázi. Automaticky se vytvoří záloha před importem, pokud není `DISABLE_SQLITE_AUTO_BACKUP=true` |
 
 ```bash
 # API: Export database
@@ -1095,7 +1101,7 @@ Stránka nastavení je uspořádána do** 7 karet** pro snadnou navigaci:
 | **Odolnost**    | Fronta požadavků, ochlazení připojení, konfigurace přerušovače poskytovatele a chování při čekání na ochlazení                                                              |
 | **Moderní**     | Globální konfigurace proxy (HTTP/SOCKS5), přepsání proxy podle poskytovatele                                                                                                |
 
-Obecné již neduplikuje protokolování pouze pro čtení a poznámky mezipaměti. Nastavení uchovávání databáze a optimalizace jsou zachována prostřednictvím `/api/settings/database`; ruční vymazání mezipaměti používá `DELETE /api/cache`. Omezení řádků protokolu požadavků a proxy se řídí pomocí `CALL_LOGS_TABLE_MAX_ROWS` a `PROXY_LOGS_TABLE_MAX_ROWS`.
+Obecné již neduplikuje protokolování pouze pro čtení a poznámky mezipaměti. Nastavení uchovávání databáze a optimalizace jsou zachována prostřednictvím `/api/settings/database`; ruční vymazání mezipaměti používá `DELETE /api/cache`. Omezení řádků protokolu požadavků a proxy jsou řízena `CALL_LOGS_TABLE_MAX_ROWS` a `PROXY_LOGS_TABLE_MAX_ROWS`.
 
 ---
 
@@ -1138,7 +1144,7 @@ curl -X POST http://localhost:20128/v1/audio/transcriptions \
   -F "model=openai/whisper-1"
 ```
 
-`deepgram/nova-3` je nativní cesta Deepgramu a potřebuje klíč Deepgram API. Pokud je nakonfigurováno pouze OpenRouter, použijte `openrouter/deepgram/nova-3`.
+`deepgram/nova-3` je nativní trasa Deepgram a potřebuje klíč Deepgram API. Pokud je nakonfigurováno pouze OpenRouter, použijte `openrouter/deepgram/nova-3`.
 
 **Převod řeči na text (přepis)** poskytovatelé:
 
@@ -1147,7 +1153,7 @@ curl -X POST http://localhost:20128/v1/audio/transcriptions \
 - `deepgram/` (rodina Nova)
 - `assemblyai/`
 - `nvidia/` (Parakeet, Kanárské ostrovy)
-- `huggingface/` (šeptat varianty)
+- `huggingface/` (varianty šeptání)
 - `qwen/`
 
 **Převod textu na řeč (`POST /v1/audio/speech`)** poskytovatelé:
@@ -1209,19 +1215,19 @@ Přístup přes** Dashboard → Health** . Přehled stavu systému v reálném �
 
 ---
 
-## 🤖 Automatické směrování (bez konfigurace)
+## 🤖 automatické směrování (nulová konfigurace)
 
-OmniRoute obsahuje **automatický směrovač řízený skóre**, který pro každý požadavek vybere nejlepší model napříč všemi připojenými poskytovateli — není třeba udržovat žádnou kombinaci. Stačí požadavek odeslat s jednou z předpon `auto/*` a OmniRoute za běhu sestaví virtuální kombinaci, přičemž kandidáty ohodnotí podle latence, nákladů, úspěšnosti, vhodnosti kontextu, vhodnosti modelu pro danou úlohu, nedávných selhání, kvóty a stavu jističe.
+OmniRoute lodě s a** skóre-řízený auto-router** který vybere nejlepší model pro každý požadavek napříč všemi připojenými poskytovateli — žádná kombinace k údržbě. Stačí odeslat požadavek s jednou z předpon `auto/*` a OmniRoute za běhu sestaví virtuální kombo, které bude vyhodnocovat kandidáty podle latence, ceny, míry úspěšnosti, přizpůsobení kontextu, vhodnosti modelu pro daný úkol, nedávných selhání, kvóty a stavu vypínače.
 
-| Předpona       | Optimalizuje pro                                                                                                  |
-| -------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `auto`         | Vyvážené výchozí nastavení (latence × náklady × úspěšnost)                                                        |
-| `auto/coding`  | Programovací úlohy: upřednostňuje Claude, GPT-5, GLM, Kimi, Qwen Coder a modely DeepSeek pro programování         |
-| `auto/cheap`   | Nejnižší cena za token, akceptuje vyšší latenci                                                                   |
-| `auto/fast`    | Nejnižší latence, ignoruje náklady                                                                                |
-| `auto/offline` | Pouze lokální poskytovatelé (Ollama, vLLM, llama.cpp) — užitečné pro izolovaná prostředí                          |
-| `auto/smart`   | Prioritou je kvalita uvažování (Opus, GPT-5 xhigh, R1, GLM 5.1 reasoning)                                         |
-| `auto/lkgp`    | „Poslední známý funkční poskytovatel“ — připne posledního úspěšného poskytovatele a poté použije záložní pravidla |
+| Předpona       | Optimalizuje pro                                                                                                                                       |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `auto`         | Vyvážené výchozí nastavení (úspěšnost latence × cost × )                                                                                               |
+| `auto/coding`  | Úlohy kódování: preferuje Claude, GPT-5, GLM, Kimi, Qwen Coder, DeepSeek                                                                               |
+| `auto/cheap`   | Nejnižší $/token, akceptuje vyšší latenci                                                                                                              |
+| `auto/fast`    | Nejnižší latence, ignoruje náklady                                                                                                                     |
+| `auto/offline` | Upřednostňuje prostor pro kvóty a limity sazeb (balíček `offline-friendly` ). Ne pouze místní: požadavky stále chodí k vašim připojeným poskytovatelům |
+| `auto/smart`   | Nejprve kvalita zdůvodnění (Opus, GPT-5 xhigh, R1, GLM 5.1 zdůvodnění)                                                                                 |
+| `auto/lkgp`    | „Poslední známý dobrý poskytovatel“ — připne k poslednímu úspěšnému poskytovateli a poté se vrátí k pravidlům                                          |
 
 Příklad:
 
@@ -1236,7 +1242,7 @@ curl -X POST http://localhost:20128/v1/chat/completions \
   }'
 ```
 
-Automatický směrovač je podrobně popsán v dokumentu [AUTO-COMBO.md](../routing/AUTO-COMBO.md) — včetně postupu, jak upravit váhy hodnocení, zařadit poskytovatele na černou listinu a zkontrolovat rozhodnutí o směrování v části **Řídicí panel → Automatická kombinace**.
+Auto-router je plně popsán v [AUTO-COMBO.md](../routing/AUTO-COMBO.md) — včetně toho, jak vyladit váhy hodnocení, poskytovatele černé listiny a kontrolovat rozhodnutí o směrování v** Přístrojová deska → Auto Combo** .
 
 ---
 

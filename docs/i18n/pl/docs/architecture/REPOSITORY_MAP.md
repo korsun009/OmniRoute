@@ -36,7 +36,7 @@ OmniRoute/
 └── (root files — see below)
 ```
 
-Ścieżki lokalne, wygenerowane lub prywatne (wszystkie gitignorowane, nigdy nie zatwierdzane, nie opisywane dalej):
+Ścieżki lokalne, wygenerowane lub prywatne (wszystkie gitiggnorowane, nigdy nie zatwierdzane, nie opisane dalej):
 
 ```
 node_modules/            # npm dependencies
@@ -486,12 +486,11 @@ Inwentarz i zasady bramy: [QUALITY_GATES.md](QUALITY_GATES.md).
 | `alibaba-free-tier-allowlist.json`       | lista dozwolonych modeli bezpłatnego poziomu Alibaba                                                                                   |
 | `ci/toolchain.json`                      | wersje zestawu narzędzi CI                                                                                                             |
 | `quality/quality-baseline.json`          | Bazowa grzechotka wielometryczna (zakres, ostrzeżenia, powielanie,…)                                                                   |
-| `quality/*-baseline.json`                | Zamrożone linie bazowe dla poszczególnych bramek (złożoność, duplikacja, rozmiar pliku, wycinki kontroli typu, wykrywanie testów itp.) |
+| `quality/*-baseline.json`                | Zamrożone linie bazowe dla poszczególnych bramek (złożoność, duplikacja, rozmiar pliku, wycinki kontroli typu, odkrywanie testów itp.) |
 | `quality/*-allowlist.json`               | Listy dozwolonych bramek (zależności, licencje, przypisanie AI, testy zapomnianego rodzeństwa,…)                                       |
 | `quality/eslint-suppressions.json`       | Zamrożone tłumienia ESLint zastosowane przez `npm run lint`                                                                            |
 | `quality/gate-manifest.json`             | Manifest bramy sprawdzony przez `scripts/quality/gate-manifest.mjs`                                                                    |
 | `quality/vitest-exclusions.json`         | Zapasy kwarantanny dla `vitest.quarantine.config.ts`                                                                                   |
-| `quality/skill-templates/`               | Kanoniczne szablony SKILL.md sprawdzone przez `scripts/quality/check-skill-contract.mjs`                                               |
 | `quality/release-acceptance.schema.json` | Schemat dowodów akceptacji wydania — patrz [QUALITY_EVIDENCE_CONTRACT.md](QUALITY_EVIDENCE_CONTRACT.md)                                |
 | `release/`                               | Uzgodnienia dziennika zmian i natywny manifest wreq-js, spis licencji i powiadomienia                                                  |
 

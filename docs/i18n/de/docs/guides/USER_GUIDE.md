@@ -656,7 +656,7 @@ Die vollständige Referenz zu Umgebungsvariablen finden Sie im [README](../READM
 
 **xAI (`xai/`)** — Grok nativ: `xai/grok-4.3`, `xai/grok-4.20-multi-agent-0309`, `xai/grok-4.20-0309-reasoning`, `xai/grok-4.20-0309-non-reasoning`
 
-**Mistral (`mistral/`)** — EU-gehostet: `mistral/mistral-large-latest`, `mistral/mistral-medium-3-5`, `mistral/mistral-small-latest`, `mistral/codestral-latest` (Mistral stellt Codestral am 31.12.2026 ein; OmniRoute lehnt es ab diesem Datum mit 410 ab)
+**Mistral (`mistral/`)** — EU-gehostet: `mistral/mistral-large-latest`, `mistral/mistral-medium-3-5` (wird am 30.04.2027 eingestellt; `mistral/mistral-large-4` verwenden), `mistral/mistral-small-latest`, `mistral/codestral-latest` (Mistral stellt Codestral am 31.12.2026 ein; OmniRoute lehnt es ab diesem Datum mit 410 ab)
 
 **Ratlosigkeit (`pplx/`)** — Sucherweitert: `pplx/sonar-deep-research`, `pplx/sonar-reasoning-pro`, `pplx/sonar-pro`, `pplx/sonar`
 
@@ -674,7 +674,7 @@ Die vollständige Referenz zu Umgebungsvariablen finden Sie im [README](../READM
 
 **Ollama Cloud (`ollama-cloud/`)** : `ollama-cloud/deepseek-v4-pro`, `ollama-cloud/deepseek-v4-flash`, `ollama-cloud/kimi-k2.6`, `ollama-cloud/glm-5.1`, `ollama-cloud/minimax-m2.7`, `ollama-cloud/gemma4:31b`, `ollama-cloud/qwen3.5:397b`
 
-**Gemini (Google Cloud `gemini/`)** : Live-Synchronisierung per API -Schlüssel von Google — keine statische Liste. Schließen Sie einen Schlüssel an** Dashboard → Anbieter** dann verwenden** Verfügbare Modelle** um den aktuellen Katalog zu importieren (z. B. `gemini/gemini-3-pro`, `gemini/gemini-3-flash`).
+**Gemini (Google Cloud `gemini/`)** : Live-Synchronisierung per API -Schlüssel von Google — keine statische Liste. Schließen Sie einen Schlüssel an** Dashboard → Anbieter** dann nutzen** Verfügbare Modelle** um den aktuellen Katalog zu importieren (z. B. `gemini/gemini-3-pro`, `gemini/gemini-3-flash`).
 
 #### Vertex AI mit Standardanmeldeinformationen für die Anwendung
 
@@ -687,7 +687,7 @@ gcloud auth application-default login
 export GOOGLE_CLOUD_PROJECT=my-vertex-project
 ```
 
-Starten Sie OmniRoute mit dieser Umgebung. In** Dashboard → -Anbieter** , füge a hinzu** Scheitelpunkt AI** oder** Vertex AI Partner** Verbindung. Lassen Sie das Anmeldeinformationsfeld leer, geben Sie ein Google Cloud-Projekt ID ein, wenn Sie das Projekt des Servers überschreiben möchten, und wählen Sie eine Region aus. Die Standardregion ist `us-central1`. Verwenden** Überprüfen** um zu bestätigen, dass der Server vor dem Speichern ein Token erhalten kann.
+Starten Sie OmniRoute mit dieser Umgebung. In** Dashboard → -Anbieter** , füge a hinzu** Scheitelpunkt AI** oder** Vertex AI Partner** Verbindung. Lassen Sie das Feld mit den Anmeldeinformationen leer, geben Sie ein Google Cloud-Projekt ID ein, wenn Sie das Projekt des Servers überschreiben möchten, und wählen Sie eine Region aus. Die Standardregion ist `us-central1`. Verwenden** Überprüfen** um zu bestätigen, dass der Server vor dem Speichern ein Token erhalten kann.
 
 Ein bereitgestellter API Schlüssel oder Anmeldeinformationen für ein Dienstkonto haben Vorrang. Wenn das Feld leer ist, überprüft OmniRoute `GOOGLE_APPLICATION_CREDENTIALS` auf ein Dienstkonto oder JSON Datei eines autorisierten Benutzers, dann auf die lokale ADC Datei, die von gcloud erstellt wurde, und dann auf das angehängte Dienstkonto in Google Cloud. Führen Sie gcloud aus, wo der OmniRoute -Prozess seine ADC Datei lesen kann. Geben Sie für einen Remote-Server oder -Container Anmeldeinformationen in dieser Umgebung an.
 
@@ -723,6 +723,12 @@ Hinweise:
 
 - OpenRouter und OpenAI/Anthropic-compatible -Anbieter werden von verwaltet** Verfügbare Modelle** nur. Manuelles Hinzufügen, Importieren und automatische Synchronisieren landen alle in derselben Liste verfügbarer Modelle, sodass es für diese Anbieter keinen separaten Abschnitt „Benutzerdefinierte Modelle“ gibt.
 - Der** Benutzerdefinierte Modelle** Der Abschnitt ist für Anbieter gedacht, die keine verwalteten Importe verfügbarer Modelle verfügbar machen.
+
+### Integriertes Anthropic mit einem benutzerdefinierten Nachrichtenendpunkt
+
+Um eine eingebaute zu senden**Anthropic** API-Schlüsselverbindung über ein Gateway, Verbindung bearbeiten, auswählen** Erweitert: Basis URL überschreiben** und geben Sie den vollständigen Nachrichtenendpunkt des Gateways ein, zum Beispiel `https://gateway.example/v1/messages?deployment=blue`. OmniRoute verwendet dieses URL für Anfragen und für die Verbindungsprüfung. Es fügt `beta=true` nur hinzu, wenn die Abfrage keinen `beta` Parameter hat, und lässt den Rest der Abfrage wie geschrieben, sodass ein signiertes URL weiterhin funktioniert. Ein URL, das nicht analysiert wird oder nicht `http` oder `https` ist, schlägt die Anforderung fehl, anstatt auf `api.anthropic.com` zurückzugreifen.
+
+Der Endpunkt gilt nur für API -Schlüssel. Ein Claude OAuth Token (`sk-ant-oat…`) auf dieser Verbindung behält den eigenen Endpunkt von Anthropic. Setup-Token gehören zum Claude -Code-Anbieter, siehe [Claude Code mit einem `claude setup-token` -Token](../providers/CLAUDE_CODE_SETUP_TOKEN.md).
 
 ### Benutzerdefinierte OpenAI-kompatible Anbieter
 
@@ -1026,11 +1032,11 @@ OmniRoute implementiert Resilienz auf Anbieterebene mit fünf Komponenten:
    - **OPEN** Der — Provider wird nach wiederholten Ausfällen vorübergehend blockiert
    - **HALF_OPEN** — Testet, ob sich der Anbieter erholt hat
 
-   Verbindungsbezogene `429` -Ratenbegrenzungen bleiben bestehen** Abklingzeit der Verbindung** und zählen nicht zum Provider Breaker.
+   Verbindungsbezogene `429` -Ratenbegrenzungen bleiben erhalten** Abklingzeit der Verbindung** und zählen nicht zum Provider Breaker.
 
    Der Laufzeitstatus des Provider-Breakers wird angezeigt** Dashboard → Gesundheit** nur.
 
-4. **Warten Sie auf die Abklingzeit** — Wenn jede Kandidatenverbindung bereits abkühlt, kann OmniRoute auf die früheste Abkühlung warten und die gleiche Client-Anfrage automatisch wiederholen.
+4. **Warten Sie auf die Abklingzeit** — Wenn jede Kandidatenverbindung bereits abkühlt, kann OmniRoute auf die früheste Abkühlung warten und dieselbe Client-Anfrage automatisch erneut versuchen.
 
 5. **Automatische Erkennung der Ratenbegrenzung** — Wenn Upstream-Anbieter explizite Wartefenster zurückgeben, überschreiben diese Hinweise die Abklingzeit der lokalen Verbindung, wenn die Einstellung aktiviert ist.
 
@@ -1074,7 +1080,7 @@ curl -X POST http://localhost:20128/api/db-backups/import \
 
 ### Einstellungs-Dashboard
 
-Die Einstellungsseite ist unterteilt in** 7 Registerkarten** zur einfachen Navigation:
+Die Einstellungsseite ist unterteilt in:** 7 Registerkarten** zur einfachen Navigation:
 
 | Tab                      | Inhalt                                                                                                                                                                                                           |
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -1200,19 +1206,19 @@ Zugriff über** Dashboard → Gesundheit** . Echtzeit-Übersicht über den Syste
 
 ---
 
-## 🤖 Automatisches Routing (ohne Konfiguration)
+## 🤖 Auto-Routing (Zero-config)
 
-OmniRoute enthält einen **bewertungsbasierten Auto-Router**, der für jede Anfrage über alle verbundenen Anbieter hinweg das beste Modell auswählt — ohne dass eine Kombination gepflegt werden muss. Senden Sie die Anfrage einfach mit einem der `auto/*`-Präfixe, und OmniRoute stellt dynamisch eine virtuelle Kombination zusammen. Dabei werden Kandidaten anhand von Latenz, Kosten, Erfolgsrate, Kontexteignung, Modelleignung für die Aufgabe, kürzlich aufgetretenen Fehlern, Kontingent und Status des Circuit Breakers bewertet.
+OmniRoute wird mit einem geliefert** Score-gesteuerter automatischer Router** das das beste Modell für jede Anfrage bei jedem angeschlossenen Anbieter auswählt — dass eine Kombination beibehalten werden muss. Senden Sie einfach die Anfrage mit einem der `auto/*` Präfixe und OmniRoute stellt im Handumdrehen eine virtuelle Kombination zusammen und bewertet die Kandidaten nach Latenz, Kosten, Erfolgsquote, Kontextanpassung, Modelleignung für die Aufgabe, kürzlichen Fehlern, Quote und Leistungsschalterstatus.
 
-| Präfix         | Optimiert für                                                                                                                               |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `auto`         | Ausgewogener Standard (Latenz × Kosten × Erfolgsrate)                                                                                       |
-| `auto/coding`  | Programmieraufgaben: bevorzugt Claude, GPT-5, GLM, Kimi, Qwen Coder und DeepSeek-Codingmodelle                                              |
-| `auto/cheap`   | Niedrigste Kosten pro Token, akzeptiert höhere Latenz                                                                                       |
-| `auto/fast`    | Niedrigste Latenz, Kosten werden ignoriert                                                                                                  |
-| `auto/offline` | Ausschließlich lokale Anbieter (Ollama, vLLM, llama.cpp) — nützlich für isolierte Umgebungen                                                |
-| `auto/smart`   | Schlussfolgerungsqualität hat Vorrang (Opus, GPT-5 xhigh, R1, GLM 5.1 reasoning)                                                            |
-| `auto/lkgp`    | „Letzter bekanntermaßen funktionierender Anbieter“ — verwendet den letzten erfolgreichen Anbieter und greift anschließend auf Regeln zurück |
+| Präfix         | Optimiert für                                                                                                                                    |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `auto`         | Ausgewogener Standard (Latenz- × Kosten × -Erfolgsrate)                                                                                          |
+| `auto/coding`  | Codierungsaufgaben: bevorzugt Claude, GPT-5, GLM, Kimi, Qwen -Codierer, DeepSeek Codierer                                                        |
+| `auto/cheap`   | Niedrigster $/Token, akzeptiert höhere Latenz                                                                                                    |
+| `auto/fast`    | Niedrigste Latenz, Kosten werden ignoriert                                                                                                       |
+| `auto/offline` | Bevorzugt Kontingent- und Ratenlimit-Headroom (`offline-friendly` Paket). Nicht nur lokal: Anfragen gehen weiterhin an Ihre verbundenen Anbieter |
+| `auto/smart`   | Argumentationsqualität zuerst (Opus, GPT-5 xhigh, R1, GLM 5.1 Argumentation)                                                                     |
+| `auto/lkgp`    | „Letzter bekanntermaßen guter Anbieter“ — heftet sich an den letzten erfolgreichen Anbieter und greift dann auf die Regeln zurück                |
 
 Beispiel:
 
@@ -1227,7 +1233,7 @@ curl -X POST http://localhost:20128/v1/chat/completions \
   }'
 ```
 
-Der Auto-Router wird vollständig in [AUTO-COMBO.md](../routing/AUTO-COMBO.md) beschrieben — einschließlich der Anpassung von Bewertungsgewichtungen, des Sperrens von Anbietern und der Prüfung von Routing-Entscheidungen unter **Dashboard → Auto Combo**.
+Der Auto-Router wird in [AUTO-COMBO.md](../routing/AUTO-COMBO.md) — ausführlich beschrieben, einschließlich der Optimierung von Scoring-Gewichten, der Blacklist von Anbietern und der Überprüfung von Routing-Entscheidungen** Armaturenbrett → Auto Combo** .
 
 ---
 

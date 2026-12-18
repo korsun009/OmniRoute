@@ -59,9 +59,19 @@ npm-publish workflowet udgiver ikke længere direkte: det starter den pakkede ta
 
 **Docker Hub `latest` (påkrævet ved hver stabil SemVer -udgivelse):** `docker-publish` -arbejdsgangen skal mærkes** begge** `X.Y.Z` og, når `should-promote-latest.sh` stemmer overens, er dette den højeste stabile SemVer, `:latest` med** samme fordøjelse** . Efter jobbet: Hub `latest` digest er lig med den nye SemVer digest og `last_updated` flyttet. Efterlad ikke `:latest` på en ældre build, mens release notes taler om rettelser, der kun findes på git. Komponér hurtigstarter brug `:latest`; GitOps skal blive ved med at fastgøre `X.Y.Z`. Se [Docker udgivelseskanaler](../guides/DOCKER_GUIDE.md#release-channels) og #10317.
 
-**Docker Hub organisations repository (`cheaperinference/omniroute`):** Docker Hub kan ikke flytte et lager mellem navneområder, så `diegosouzapw/omniroute` beholder sin pull-historik og hver udgivelse, og `mirror-org-dockerhub` -jobbet for `docker-publish` kopierer hver frigivet version (og `:latest` når den promoveres) fra `ghcr.io/cheaper-inference/omniroute` til organisationens lager. Den har brug for `DOCKERHUB_ORG_USERNAME` / `DOCKERHUB_ORG_TOKEN` -hemmelighederne; uden dem forbliver jobbet grønt med en "Docker Hub org-spejl sprunget over" advarsel, og de andre registre udgiver normalt. Kør for at udgive en udgivet version der senere** Handlinger → Spejl Docker billedet til Docker Hub org → Kør workflow** med `version=X.Y.Z` (og `promote_latest` for den højeste stabile version): den kopierer de eksisterende billeder, ingen genopbygning. Dette lagers Docker Hub-oversigt er indstillet i hånden: de API, der redigerer det, afviser organisationsadgangstokens.
+**Docker Hub organisations repository (`cheaperinference/omniroute`):** Docker Hub kan ikke flytte et lager mellem navneområder, så `diegosouzapw/omniroute` beholder sin pull-historik og hver udgivelse, og `mirror-org-dockerhub` -jobbet for `docker-publish` kopierer hver frigivet version (og `:latest` når den promoveres) fra `ghcr.io/cheaper-inference/omniroute` til organisationens lager. Den har brug for `DOCKERHUB_ORG_USERNAME` / `DOCKERHUB_ORG_TOKEN` -hemmelighederne; uden dem forbliver jobbet grønt med en "Docker Hub org-spejl sprunget over" advarsel, og de andre registre udgiver normalt. Kør for at udgive en udgivet version der senere** Handlinger → Spejl Docker billedet til Docker Hub org → Kør workflow** med `version=X.Y.Z` (og `promote_latest` for den højeste stabile version): den kopierer de eksisterende billeder, ingen genopbygning. Dette lagers Docker Hub-oversigt er indstillet i hånden: de API, der redigerer det, afviser organisationsadgangstokens. Indsæt indholdet af `deploy/dockerhub/README.md`, den samme fil som publicerings-workflowet sender til `diegosouzapw/omniroute`.
 
-Den samme arbejdsgang kopierer også hver udgivelse til den gamle GHCR pakke `ghcr.io/diegosouzapw/omniroute` indtil 2027-06-30, så installationer, der stadig er fastgjort til den, bliver ved med at opdatere; dens indeks bærer en "moved to `ghcr.io/cheaper-inference/omniroute`" beskrivelse. Den har brug for `GHCR_LEGACY_TOKEN` hemmeligheden (en klassisk personlig adgangstoken for `diegosouzapw` med `write:packages`); uden det springer jobbet over med en advarsel "Legacy GHCR mirror spred".
+Den samme arbejdsgang kopierer også hver udgivelse til den gamle GHCR pakke `ghcr.io/diegosouzapw/omniroute` indtil 2027-06-30, så installationer, der stadig er fastgjort til den, bliver ved med at opdatere; dens indeks bærer en "moved to `ghcr.io/cheaper-inference/omniroute`" beskrivelse. Den har brug for `GHCR_LEGACY_TOKEN` hemmeligheden (en klassisk personlig adgangstoken for `diegosouzapw` med `write:packages`); uden det springer jobbet over med advarselen "Legacy GHCR mirror spred".
+
+### Kandidatbillede til en fastfrosset udgivelse
+
+`docker-publish` springer push til en udgivelsesgren, når den holder op med at være standardgrenen. Kør manuelt før tagging**Docker kandidatbillede** med `ref` indstillet til den frosne udgivelsesgren eller den fulde commit SHA. Workflowet bygger billedet, røgtester login og adgangsnøgler og beholder som standard billedet som en 3-dages kørselsartefakt uden at udgive det.
+
+### DigitalOcean Marketplace billede
+
+Når workflowet når standardgrenen, kan [DigitalOcean Marketplace billedworkflowet](../../.github/workflows/digitalocean-marketplace.yml) følge en vellykket** Udgiv til Docker Hub** køre efter et stabilt tag. Depotvariablen `DO_MARKETPLACE_AUTO` er som standard kun manuel afsendelse, når den ikke er indstillet eller `off`. Brug `build` til snapshot og HTTPS røgtest eller `submit` for også at sende det testede snapshot til gennemgang. Kører automatisk overspringsversioner med et eksisterende snapshot.
+
+Send manuelt med udgivelsesversionen for at genopbygge. Standard `submit=false` builds og røgtest; `submit=true` indsender også. Begge udløsere kræver matchende sammendrag for frigivelsesmærket og `cheaperinference/omniroute:latest`. Se [billedsættet](../../deploy/digitalocean/README.md) for legitimationsoplysninger og bekræftelse af notering.
 
 ## Hurtig hotfix-bane (label `hotfix`)
 
@@ -93,7 +103,7 @@ E2E-matrixen over uden nogen label.
 - [ ] Alle åbne Linear/issue elementer for denne version lukkes eller skubbes til næste milepæl
 - [ ] CI grøn på `release/vX.Y.0` gren
 - [ ] Ingen `TODO(release)` -markører i kode: `grep -r "TODO(release)" src/ open-sse/`
-- [ ] Docker basebillede opdateret (i øjeblikket `node:24.15.0-trixie-slim`)
+- [ ] Docker `runtime-os` basisbillede opdateret (i øjeblikket `cgr.dev/chainguard/wolfi-base:latest@sha256:cc7d4006ee760d035bbfb8475cabbed324d2ee400bfce8972742a318608d31fd`)
 
 ### Version & Changelog
 
@@ -277,14 +287,14 @@ Implementer færdigheder brug det lette rsync flow — no `npm pack`, no `npm i 
 Radar-meddelelsen er bevidst begået med `active: false`. Aktivering er en separat ændring, efter hvert punkt nedenfor er dokumenteret:
 
 - [ ] Alle stablede Radar PRs er slået sammen, og release-tip CI er grøn
-- [ ] Implementer og bekræft, at radarskærme er synlige som standard, og feed-synkronisering forbliver inaktiv, indtil du tilmelder dig
+- [ ] Implementer og bekræft, at radarskærme er synlige som standard, og feedsynkronisering forbliver inaktiv, indtil du tilmelder dig
 - [ ] Ryg `GET /planos`, `/termos`, `/privacidade` og `/reembolso` på den navngivne radarvært
 - [ ] Pladeoperatør identity/contact/address og ejergodkendt juridisk gennemgang i den private tjeneste
-- [ ] Træn Stripe Checkout og den signerede webhook kun i testtilstand
+- [ ] Træning Stripe Checkout og den signerede webhook kun i testtilstand
 - [ ] Træn en krypteret transaktions-e-mail-levering med den godkendte sender/domain
 - [ ] Bevis sikkerhedskopieringsgendannelse og én overvåget, budgetbegrænset undersøgelseskørsel
 - [ ] Godkend BRL/PIX -gennemgangspolitikken, før du accepterer donationsbeviser
-- [ ] Aktiver kun offentlig udtjekning efter de foregående porte, og aktiver derefter den nye `news.json` ID
+- [ ] Aktiver kun offentlig checkout efter de foregående porte, og aktiver derefter den nye `news.json` ID
 - [ ] Bekræft, at hjemmebanneret bruger lokaliseret kopi, og at en ny ID dukker op igen, efter at en ældre ID er afvist
 
 ## Smoke-test af indlejrede tjenester (v3.8.4+)

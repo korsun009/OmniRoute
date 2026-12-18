@@ -14,19 +14,19 @@
 
 ## 1. المكدس التقني
 
-| المجال               | الخيار                                                                                                                                                     |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| إطار عمل الويب       | **Next.js 16** ‏(App Router، ومخرجات مستقلة، ومن دون برمجيات وسيطة عامة)                                                                                   |
-| اللغة                | **TypeScript 6.0+** — الهدف `ES2022`، و`module: esnext`، و`moduleResolution: bundler`، و`strict: false`                                                    |
+| المجال               | الخيار                                                                                                                                                    |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| إطار عمل الويب       | **Next.js 16** ‏(App Router، ومخرجات مستقلة، ومن دون برمجيات وسيطة عامة)                                                                                  |
+| اللغة                | **TypeScript 6.0+** — الهدف `ES2022`، و`module: esnext`، و`moduleResolution: bundler`، و`strict: false`                                                   |
 | بيئة التشغيل         | **Node.js** ‏`>=22.22.2 <23` أو `>=24.0.0 <27` (يُفرض عبر `engines` + `SUPPORTED_NODE_RANGE`)                                                              |
-| قاعدة البيانات       | **SQLite** عبر `better-sqlite3` (نسخة مفردة، مع تسجيل WAL)                                                                                                 |
-| تطبيق سطح المكتب     | **Electron 41** + ‏`electron-builder` 26.10 (مساحة عمل منفصلة في `electron/`)                                                                              |
+| قاعدة البيانات       | **SQLite** عبر `better-sqlite3` (نسخة مفردة، مع تسجيل WAL)                                                                                                |
+| تطبيق سطح المكتب     | **Electron 41** + ‏`electron-builder` 26.10 (مساحة عمل منفصلة في `electron/`)                                                                             |
 | الاختبارات           | **مشغّل الاختبارات الأصلي في Node** (اختبارات الوحدة/التكامل)، و**Vitest** ‏(MCP وautoCombo وذاكرة التخزين المؤقت)، و**Playwright** ‏(e2e + protocols-e2e) |
-| البناء               | مخرجات Next.js المستقلة عبر `scripts/build/build-next-isolated.mjs`                                                                                        |
+| البناء               | مخرجات Next.js المستقلة عبر `scripts/build/build-next-isolated.mjs`                                                                                       |
 | التدقيق/التنسيق      | إعداد ESLint المسطّح + Prettier ‏(`lint-staged` عبر خطاف Husky لما قبل الالتزام)                                                                           |
-| نظام الوحدات         | ESM في كل مكان (`"type": "module"`)                                                                                                                        |
+| نظام الوحدات         | ESM في كل مكان (`"type": "module"`)                                                                                                                       |
 | واجهة لوحة المعلومات | **Tailwind CSS 4** + حزمة **Keak CI UI Kit** المضمّنة مع المشروع (`packages/ui-kit`)، وأيقونات Lucide — راجع `DESIGN_SYSTEM.md`                            |
-| مساحات العمل         | مساحات عمل npm — ‏`open-sse`، و`packages/browser-pool`، و`packages/ui-kit`                                                                                 |
+| مساحات العمل         | مساحات عمل npm — ‏`open-sse`، و`packages/browser-pool`، و`packages/ui-kit`                                                                                |
 
 الأسماء المستعارة للمسارات (`tsconfig.json`):
 
@@ -260,7 +260,7 @@ Route → CORS preflight → Zod body validation → optional auth
 | `batches/`        | دفعات OpenAI خدمة API (`service.ts`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | `catalog/`        | مزامنة كتالوج OpenRouter (`openrouterCatalog.ts`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `cloudAgent/`     | تسجيل وكيل السحابة: `api.ts`, `baseAgent.ts`, `db.ts`, `index.ts`, `registry.ts`, `types.ts`, `agents/{codex, devin, jules}.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| `combos/`         | مساعدو دقة التحرير والسرد                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `combos/`         | مساعدين قرار التحرير والسرد                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | `compliance/`     | تدقيق مزود + : `index.ts`، `providerAudit.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | `config/`         | الغراء التكوين وقت التشغيل                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `db/`             | وحدات المجال SQLite (انظر §3.2.1)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
@@ -282,7 +282,7 @@ Route → CORS preflight → Zod body validation → optional auth
 | `search/`         | `executeWebSearch.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | `services/`       | إطار الخدمات المضمنة: `ServiceSupervisor.ts` (مشرف عام على العمليات الفرعية مع قفل التشغيل، المخزن المؤقت الدائري، مدقق الصحة)، `bootstrap.ts` (التسجيل على مستوى العملية والبدء التلقائي)، `registry.ts` (خريطة مشرف الأداة → )، `apiKey.ts` (مخزن مفاتيح AES-256-GCM )، `modelSync.ts` (مزامنة النموذج الدوري)، `ringBuffer.ts` (5 MB مخزن مؤقت للسجل الدائري)، `healthCheck.ts` (مسبار الصحة HTTP )، `types.ts`، `embedWsProxy.ts` (وكيل WebSocket )، `installers/{ninerouter,cliproxy}.ts`. انظر `docs/frameworks/EMBEDDED-SERVICES.md`                                                                                                                                      |
 | `agentSkills/`    | كتالوج مهارات الوكيل مولد + : `catalog.ts` (getCatalog/getSkillById/filterCatalog/computeCoverage) و `generator.ts` (generateAgentSkills → يكتب `skills/{id}/SKILL.md`) و `openapiParser.ts` ( يستخرج نقاط نهاية REST من مواصفات OpenAPI ) و `cliRegistryParser.ts` ( يستخرج أوامر CLI من bin/cli-registry) و `schemas.ts` (Zod: AgentSkillSchema و SkillCoverageSchema و ListQuerySchema و GenerateBodySchema) و `types.ts` (AgentSkill و SkillCoverageSkillMarkdown، GeneratorReport). يتم استهلاكها بواسطة مسارات REST (`/api/agent-skills/*`) وأدوات MCP (`omniroute_agent_skills_*`) ومهارة A2A `list-capabilities`. انظر [AGENT-SKILLS.md](../frameworks/AGENT-SKILLS.md). |
-| `skills/`         | إطار المهارة: `registry.ts`, `executor.ts`, `interception.ts`, `injection.ts`, `sandbox.ts`, `custom.ts`, `hybrid.ts`, `builtins.ts`, `a2a.ts`, `providerSettings.ts`, `schemas.ts`, `skillssh.ts`, `types.ts`, بالإضافة إلى `builtin/browser.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `skills/`         | إطار المهارة: `registry.ts`, `executor.ts`, `interception.ts`, `injection.ts`, `sandbox.ts`, `builtins.ts`, `providerSettings.ts`, `schemas.ts`, `skillssh.ts`, `types.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `spend/`          | `batchWriter.ts` (الكتابة خلف المخزن المؤقت)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | `sync/`           | `bundle.ts`، `tokens.ts` (المزامنة السحابية)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | `system/`         | المساعدين على مستوى النظام                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
@@ -328,23 +328,23 @@ Route → CORS preflight → Zod body validation → optional auth
 
 أسطح السياسة الحية هي `src/shared/utils/apiKeyPolicy.ts` و `src/sse/handlers/chat/resolvedModelPolicy.ts`. التعامل مع التحرير والسرد المباشر ودقة الهدف استخدم `open-sse/services/combo.ts`. إن عقود `policyEngine.ts` و `comboResolver.ts` التي تم اختبارها، بالإضافة إلى `src/lib/container.ts`، ليست بمثابة توصيلات لمسار طلب الدردشة الذي تم فحصه. احتفظ بها منفصلة عن تلك الأسطح النشطة عند التخطيط لتغيير التوجيه.
 
-| ملف                                        | غاية                                         |
-| ------------------------------------------ | -------------------------------------------- |
-| `policyEngine.ts`                          | عقد تقييم السياسة المحجوزة                   |
-| `fallbackPolicy.ts`                        | شجرة القرار الاحتياطية                       |
-| `costRules.ts`                             | قواعد حساب التكلفة                           |
-| `lockoutPolicy.ts`                         | قرارات الإغلاق النموذجية                     |
-| `tagRouter.ts`                             | التوجيه القائم على العلامات                  |
-| `comboResolver.ts`                         | عقد اختيار التحرير والسرد المحجوز            |
-| `connectionModelRules.ts`                  | مرشحات نموذج لكل اتصال                       |
-| `modelAvailability.ts`                     | التحقق من توافر النموذج                      |
-| `degradation.ts`                           | التحولات الوضع المتدهورة                     |
-| `providerExpiration.ts`                    | انتهت صلاحية كشف account/key                 |
+| ملف                                        | غاية                                        |
+| ------------------------------------------ | ------------------------------------------- |
+| `policyEngine.ts`                          | عقد تقييم السياسة المحجوزة                  |
+| `fallbackPolicy.ts`                        | شجرة القرار الاحتياطية                      |
+| `costRules.ts`                             | قواعد حساب التكلفة                          |
+| `lockoutPolicy.ts`                         | قرارات الإغلاق النموذجية                    |
+| `tagRouter.ts`                             | التوجيه القائم على العلامات                 |
+| `comboResolver.ts`                         | عقد اختيار التحرير والسرد المحجوز           |
+| `connectionModelRules.ts`                  | مرشحات نموذج لكل اتصال                      |
+| `modelAvailability.ts`                     | التحقق من توافر النموذج                     |
+| `degradation.ts`                           | التحولات الوضع المتدهورة                    |
+| `providerExpiration.ts`                    | انتهت صلاحية كشف account/key                |
 | `quotaCache.ts`                            | قرارات الحصص المخزنة مؤقتًا                  |
-| `responses.ts`, `omnirouteResponseMeta.ts` | مساعدين شكل الاستجابة                        |
-| `configAudit.ts`                           | تدقيق تغيير التكوين                          |
+| `responses.ts`, `omnirouteResponseMeta.ts` | مساعدين شكل الاستجابة                       |
+| `configAudit.ts`                           | تدقيق تغيير التكوين                         |
 | `assessment/`                              | التقييم النموذجي (لكل RFC، تم تنفيذه جزئيًا) |
-| `types.ts`                                 | أنواع النطاقات المشتركة                      |
+| `types.ts`                                 | أنواع النطاقات المشتركة                     |
 
 ### 3.4 `src/server/` — خادم فقط
 
@@ -370,7 +370,7 @@ server/
 
 - `constants/` — `providers.ts` (كتالوج مزود التحقق من Zod)، `models.ts`، `modelSpecs.ts`، `modelCompat.ts`، `pricing.ts`، `cliTools.ts`، `cliCompatProviders.ts`، `routingStrategies.ts`، `comboConfigMode.ts`، `headers.ts`، `upstreamHeaders.ts` (denylist)، `mcpScopes.ts`، `errorCodes.ts`، `publicApiRoutes.ts`، `batch.ts`، `batchEndpoints.ts`، `bodySize.ts`، `colors.ts`، `appConfig.ts`، `config.ts`، `sidebarVisibility.ts`، `visionBridgeDefaults.ts`.
 - `validation/` — `schemas.ts` (~ 80 مخططات Zod )، `compressionConfigSchemas.ts`، `providerSchema.ts`، `settingsSchemas.ts`، `helpers.ts`.
-- `contracts/` — عقود API العامة التي يتم شحنها إلى npm.
+- `contracts/` — عقود API العامة التي تم شحنها إلى npm.
 - `types/` — أنواع TS المشتركة.
 - `utils/` — `circuitBreaker.ts`, `apiAuth.ts`, `apiKey.ts`, `apiKeyPolicy.ts`, `api.ts`, `classify429.ts`, `cliCompat.ts`, `clipboard.ts`, `cloud.ts`, `cn.ts`, `cors.ts`, `fetchTimeout.ts`, `featureFlags.ts`, `formatting.ts`, `inputSanitizer.ts`, `logger.ts`, `machine.ts`, `machineId.ts`, `maskEmail.ts`, `modelCatalogSearch.ts`, `nodeRuntimeSupport.ts`, `parseApiKeys.ts`, `providerHints.ts`, `rateLimiter.ts`, `providerModelAliases.ts`, `releaseNotes.ts`, `a11yAudit.ts`, بالإضافة إلى لوحة القيادة hooks/components تحت `services/`, `network/`, `middleware/`, `schemas/`, `hooks/`, `components/`.
 - `components/` — مكون لوحة القيادة API (`index.tsx` برميل: `Button`، `Input`، `Select`، `Modal`، `Card`، `DataTable`، ...). الأوليات عبارة عن محولات فوق المجموعة الموردة (`packages/ui-kit`، والتي يتم استيرادها بواسطة المسار الفرعي للمكون مثل `@omniroute/ui-kit/button`)، لذلك تحتفظ الشاشات بوارداتها بينما يكون الترميز خاصًا بالمجموعة. الصدفة هي `layouts/DashboardLayout.tsx` → `layouts/DashboardShell.tsx` (kit `SidebarProvider`/`SidebarInset`) مع `Sidebar.tsx` و `Header.tsx`؛ الرموز تمر عبر `Icon.tsx` و `constants/iconMap.ts`. انظر `docs/architecture/DESIGN_SYSTEM.md`.
@@ -443,7 +443,7 @@ open-sse/
 
 أبرز النقاط (القائمة الكاملة تحت `open-sse/services/`):
 
-| هَم                  | ملفات                                                                                                                                                                                                                                                    |
+| هَم                   | ملفات                                                                                                                                                                                                                                                    |
 | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | توجيه التحرير والسرد | `combo.ts` (22 استراتيجية)، `comboConfig.ts`، `comboMetrics.ts`، `comboManifestMetrics.ts`، `comboAgentMiddleware.ts`                                                                                                                                    |
 | محرك كومبو تلقائي    | `autoCombo/` — `engine.ts`, `scoring.ts`, `taskFitness.ts`, `virtualFactory.ts`, `modePacks.ts`, `autoPrefix.ts`, `persistence.ts`, `providerDiversity.ts`, `providerRegistryAccessor.ts`, `routerStrategy.ts`, `selfHealing.ts`, `index.ts`             |
@@ -532,28 +532,28 @@ bin/
 
 ## 7. `tests/`
 
-| الدليل                                               | النوع                                                                                                               |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| الدليل                                               | النوع                                                                                                             |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | `tests/unit/`                                        | اختبارات الوحدات عبر مشغّل اختبارات Node الأصلي (1821 ملفًا، بالإضافة إلى الأدلة الفرعية `api/` و`auth/` و`authz/`) |
-| `tests/integration/`                                 | اختبارات عبر الوحدات + حالة قاعدة البيانات                                                                          |
-| `tests/e2e/`                                         | اختبارات واجهة المستخدم باستخدام Playwright                                                                         |
-| `tests/e2e/protocol-clients.test.ts`                 | اختبارات شاملة لبروتوكولي MCP/A2A                                                                                   |
-| `tests/translator/`                                  | اختبارات خاصة بالمترجم                                                                                              |
-| `tests/security/`                                    | اختبارات تراجع الأمان                                                                                               |
-| `tests/load/`                                        | اختبارات التحميل / الضغط                                                                                            |
-| `tests/golden-set/`                                  | مخرجات مرجعية لاختبارات تراجع المترجم                                                                               |
-| `tests/helpers/`، `tests/fixtures/`، `tests/manual/` | ملفات الدعم                                                                                                         |
+| `tests/integration/`                                 | اختبارات عبر الوحدات + حالة قاعدة البيانات                                                                        |
+| `tests/e2e/`                                         | اختبارات واجهة المستخدم باستخدام Playwright                                                                       |
+| `tests/e2e/protocol-clients.test.ts`                 | اختبارات شاملة لبروتوكولي MCP/A2A                                                                                 |
+| `tests/translator/`                                  | اختبارات خاصة بالمترجم                                                                                            |
+| `tests/security/`                                    | اختبارات تراجع الأمان                                                                                             |
+| `tests/load/`                                        | اختبارات التحميل / الضغط                                                                                          |
+| `tests/golden-set/`                                  | مخرجات مرجعية لاختبارات تراجع المترجم                                                                             |
+| `tests/helpers/`، `tests/fixtures/`، `tests/manual/` | ملفات الدعم                                                                                                       |
 
 الأوامر الشائعة:
 
 | الأمر                                                    | ما يشغّله                                                                  |
-| -------------------------------------------------------- | -------------------------------------------------------------------------- |
+| -------------------------------------------------------- | ------------------------------------------------------------------------- |
 | `npm run test:unit`                                      | جميع ملفات `tests/unit/*.test.ts` عبر مشغّل اختبارات Node (بتزامن قدره 10) |
-| `npm run test:vitest`                                    | حزمة اختبارات Vitest‏ (MCP، وautoCombo، وcache)                            |
-| `npm run test:e2e`                                       | حزمة اختبارات واجهة المستخدم باستخدام Playwright                           |
-| `npm run test:protocols:e2e`                             | اختبارات شاملة لبروتوكولي MCP وA2A                                         |
-| `npm run test:coverage`                                  | بوابة التغطية (≥60% للأسطر/التعليمات/الدوال/الفروع)                        |
-| `node --import tsx/esm --test tests/unit/<file>.test.ts` | تشغيل ملف واحد                                                             |
+| `npm run test:vitest`                                    | حزمة اختبارات Vitest‏ (MCP، وautoCombo، وcache)                           |
+| `npm run test:e2e`                                       | حزمة اختبارات واجهة المستخدم باستخدام Playwright                          |
+| `npm run test:protocols:e2e`                             | اختبارات شاملة لبروتوكولي MCP وA2A                                        |
+| `npm run test:coverage`                                  | بوابة التغطية (≥60% للأسطر/التعليمات/الدوال/الفروع)                       |
+| `node --import tsx/esm --test tests/unit/<file>.test.ts` | تشغيل ملف واحد                                                            |
 
 ---
 
@@ -602,7 +602,7 @@ Client request
 
 ### حالة وقت التشغيل المرنة (ثلاث آليات)
 
-| آلية                | نِطَاق               | أين                                                                                                       |
+| آلية                | نِطَاق                 | أين                                                                                                       |
 | ------------------- | -------------------- | --------------------------------------------------------------------------------------------------------- |
 | قاطع الدائرة المزود | مقدم كله             | `src/shared/utils/circuitBreaker.ts`، استمر في `domain_circuit_breakers`                                  |
 | تهدئة الاتصال       | account/key واحدة    | `markAccountUnavailable()` في `src/sse/services/auth.ts`; يستهلكها `accountFallback.checkFallbackError()` |

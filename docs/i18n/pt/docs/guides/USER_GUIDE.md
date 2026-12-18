@@ -666,7 +666,7 @@ Para obter a referência completa da variável de ambiente, consulte [README](..
 
 **xAI (`xai/`)** — Grok nativo: `xai/grok-4.3`, `xai/grok-4.20-multi-agent-0309`, `xai/grok-4.20-0309-reasoning`, `xai/grok-4.20-0309-non-reasoning`
 
-**Mistral (`mistral/`)** — alojado na UE: `mistral/mistral-large-latest`, `mistral/mistral-medium-3-5`, `mistral/mistral-small-latest`, `mistral/codestral-latest` (Mistral retira o Codestral a 31/12/2026; OmniRoute rejeita-o com 410 a partir dessa data)
+**Mistral (`mistral/`)** — alojado na UE: `mistral/mistral-large-latest`, `mistral/mistral-medium-3-5` (reforma-se a 30/04/2027; usa `mistral/mistral-large-4`), `mistral/mistral-small-latest`, `mistral/codestral-latest` (Mistral aposenta a Codestral a 31/12/2026; OmniRoute rejeita-a com 410 a partir dessa data)
 
 **Perplexidade (`pplx/`)** — pesquisa aumentada: `pplx/sonar-deep-research`, `pplx/sonar-reasoning-pro`, `pplx/sonar-pro`, `pplx/sonar`
 
@@ -697,7 +697,7 @@ gcloud auth application-default login
 export GOOGLE_CLOUD_PROJECT=my-vertex-project
 ```
 
-Inicie OmniRoute com este ambiente. Em** Fornecedores → do painel** , adicione um** Vértice AI** ou** Parceiros Vertex AI** ligação. Deixe o campo de credenciais em branco, introduza um projeto Google Cloud ID se pretender substituir o projeto do servidor e escolha uma região. A região por defeito é `us-central1`. Usar** Verificação** para confirmar se o servidor pode obter um token antes de guardar.
+Comece OmniRoute com este ambiente. Em** Fornecedores → do painel** , adicione um** Vértice AI** ou** Parceiros Vertex AI** ligação. Deixe o campo de credenciais em branco, introduza um projeto Google Cloud ID se pretender substituir o projeto do servidor e escolha uma região. A região por defeito é `us-central1`. Usar** Verificação** para confirmar se o servidor pode obter um token antes de guardar.
 
 Uma chave API ou credencial de conta de serviço fornecida tem precedência. Quando o campo está em branco, OmniRoute verifica `GOOGLE_APPLICATION_CREDENTIALS` para uma conta de serviço ou ficheiro JSON de utilizador autorizado, depois o ficheiro ADC local criado pelo gcloud e, em seguida, a conta de serviço anexada no Google Cloud. Execute o gcloud onde o processo OmniRoute pode ler o seu ficheiro ADC. Para um servidor ou contentor remoto, forneça credenciais nesse ambiente.
 
@@ -733,6 +733,12 @@ Notas:
 
 - Os fornecedores OpenRouter e OpenAI/Anthropic-compatible são geridos a partir de** Modelos Disponíveis** apenas. A adição manual, a importação e a sincronização automática estão na mesma lista de modelos disponíveis, pelo que não existe uma secção separada de modelos personalizados para estes fornecedores.
 - O** Modelos personalizados** A secção destina-se a fornecedores que não expõem importações geridas de modelos disponíveis.
+
+### Anthropic integrado com um endpoint de mensagens personalizado
+
+Para enviar um integrado**Anthropic** Ligação de chave API através de um gateway, edite a ligação, escolha** Avançado: substituir base URL** e introduza o endpoint de mensagens completo do gateway, por exemplo `https://gateway.example/v1/messages?deployment=blue`. OmniRoute utiliza este URL para pedidos e para verificação de ligação. Adiciona `beta=true` apenas quando a consulta não tem o parâmetro `beta` e deixa o resto da consulta como está escrito, para que um URL assinado continue a funcionar. Um URL que não analisa, ou que não é `http` ou `https`, falha o pedido em vez de voltar a `api.anthropic.com`.
+
+O endpoint aplica-se apenas a chaves API. Um token OAuth Claude (`sk-ant-oat…`) nesta ligação mantém o próprio endpoint do Anthropic. Os tokens de configuração pertencem ao fornecedor de código Claude, consulte [Código Claude com um token `claude setup-token`](../providers/CLAUDE_CODE_SETUP_TOKEN.md).
 
 ### Fornecedores personalizados compatíveis com OpenAI
 
@@ -799,7 +805,7 @@ OMNIROUTE_PEER_MAX_HOPS=4
 
 Apenas os pedidos enviados para um peer URL explicitamente incluído na lista de permissões recebem o cabeçalho `X-OmniRoute-Peer-Trace`. Um gateway rejeita uma instância repetida ID ou um orçamento de salto esgotado com HTTP `508 Loop Detected`; os fornecedores upstream comuns não recebem metadados de pares.
 
-O encadeamento de pares não é replicação de base de dados ou failover de host. Cada gateway mantém o estado SQLite, caches, contadores de taxas e sessões independentes. Utilize um proxy reverso com verificação de integridade ou failover de cliente para a disponibilidade active/passive ou active/active e nunca monte uma base de dados SQLite em várias instâncias OmniRoute em execução.
+O encadeamento de pares não é replicação de base de dados ou failover de host. Cada gateway mantém estados SQLite, caches, contadores de taxas e sessões independentes. Utilize um proxy reverso com verificação de integridade ou failover de cliente para a disponibilidade active/passive ou active/active e nunca monte uma base de dados SQLite em várias instâncias OmniRoute em execução.
 
 ### Rotas de fornecedores dedicados
 
@@ -852,7 +858,7 @@ Retorna modelos agrupados por fornecedor com tipos (`chat`, `embedding`, `image`
 - Primeiro, o enable instala `cloudflared` apenas quando necessário; depois reinicia reutilizar o mesmo binário gerido
 - Os Quick Tunnels não são restaurados automaticamente após um reinício OmniRoute ou do contentor; reative-os no painel quando necessário
 - Os túneis URLs são efémeros e mudam sempre que stop/start o túnel
-- O padrão dos Túneis Rápidos Geridos é o transporte HTTP/2 para evitar avisos de buffer QUIC UDP barulhentos em contentores restritos
+- Os túneis rápidos geridos são padronizados para o transporte HTTP/2 para evitar avisos de buffer QUIC UDP barulhentos em contentores restritos
 - Configure `CLOUDFLARED_PROTOCOL=quic` ou `auto` se pretender substituir a opção de transporte gerido
 - Defina `CLOUDFLARED_BIN` se preferir utilizar um binário `cloudflared` pré-instalado em vez do download gerido
 - Os painéis Cloudflare Quick Tunnel, Tailscale Funnel e ngrok Tunnel podem ser mostrados ou ocultados em** Configurações → Aparência** . Ocultar um painel não interrompe um túnel em execução.
@@ -890,14 +896,14 @@ Configurar via** Painel → Configurações Encaminhamento →** . O dashboard e
 
 **Estratégias visíveis no painel (routing ao nível da conta):**
 
-| Estratégia                       | Descrição                                                                                                        |
-| -------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| **Preencha primeiro**            | Utiliza contas por ordem de prioridade — conta primária trata de todos os pedidos até ficar indisponível         |
-| **Rodada Robin**                 | Percorre todas as contas com um limite fixo configurável (padrão: 3 chamadas por conta)                          |
-| **P2C (poder de duas escolhas)** | Escolhe 2 contas aleatórias e direciona para a mais saudável — equilibra a carga com a consciência da saúde      |
-| **Aleatório**                    | Seleciona aleatoriamente uma conta para cada pedido utilizando o embaralhamento Fisher-Yates                     |
-| **Menos usado**                  | Percursos para a conta com o carimbo de data/hora `lastUsedAt` mais antigo, distribuindo o tráfego uniformemente |
-| **Custo Otimizado**              | Percursos para a conta com o valor de prioridade mais baixo, otimizando para prestadores de menor custo          |
+| Estratégia                       | Descrição                                                                                                    |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| **Preencha primeiro**            | Utiliza contas por ordem de prioridade — conta primária trata de todos os pedidos até ficar indisponível     |
+| **Rodada Robin**                 | Percorre todas as contas com um limite fixo configurável (padrão: 3 chamadas por conta)                      |
+| **P2C (poder de duas escolhas)** | Escolhe 2 contas aleatórias e direciona para a mais saudável — equilibra a carga com a consciência da saúde  |
+| **Aleatório**                    | Seleciona aleatoriamente uma conta para cada pedido utilizando o embaralhamento Fisher-Yates                 |
+| **Menos usado**                  | Rotas para a conta com o carimbo de data/hora `lastUsedAt` mais antigo, distribuindo o tráfego uniformemente |
+| **Custo Otimizado**              | Percursos para a conta com o valor de prioridade mais baixo, otimizando para prestadores de menor custo      |
 
 **Combinações avançadas e estratégias automáticas** (configurável por combo ou através de prefixos `auto/*` — ver [AUTO-COMBO.md](../routing/AUTO-COMBO.md) ):
 
@@ -958,7 +964,7 @@ Aqui estão exemplos de padrões para combinar vários fornecedores e encaminham
 
 #### 1. Combinação de agentes de codificação: raciocínio sofisticado com Cost/Speed Fallback
 
-Ideal para agentes codificantes (OpenCode, Claude Code, Cursor, Cline). Encaminha inicialmente para modelos de raciocínio de fronteira, recorrendo a modelos de codificação rápida em caso de esgotamento de quotas ou erros.
+Ideal para agentes de codificação (OpenCode, Claude Code, Cursor, Cline). Encaminha inicialmente para modelos de raciocínio de fronteira, recorrendo a modelos de codificação rápida em caso de esgotamento de quotas ou erros.
 
 - **Painel** : Combos → Novo Combo → Nome: `agent-coding` → Estratégia: `Priority`
 - **Modelos** :
@@ -1022,8 +1028,8 @@ OmniRoute implementa a resiliência ao nível do fornecedor com cinco componente
    - **Tempo mínimo entre pedidos** — Intervalo mínimo em milissegundos entre pedidos
    - **Máximo de pedidos simultâneos** — Máximo de pedidos simultâneos por conta
 
-2. **Arrefecimento da conexão** Configuração do tipo per-auth — para uma única ligação após falhas repetíveis:
-   - **Recarga básica** Janela de arrefecimento padrão — para falhas de upstream repetíveis
+2. **Arrefecimento da conexão** — Configuração do tipo por autenticação para uma única ligação após falhas repetíveis:
+   - **Recarga básica** Janela de arrefecimento padrão — para falhas upstream repetíveis
    - **Utilize dicas de nova tentativa upstream** — homenageia `Retry-After` oficial ou dicas de redefinição quando fornecidas
    - **Etapas máximas de espera** — Nível máximo de espera exponencial para falhas repetidas
 
@@ -1033,7 +1039,7 @@ OmniRoute implementa a resiliência ao nível do fornecedor com cinco componente
    - **Repor tempo limite** — Janela de tempo antes de o fornecedor ser testado novamente
    - **CLOSED** (Saudável) os pedidos — fluem normalmente
    - **DEGRADED** Os pedidos — ainda fluem enquanto falhas elevadas são rastreadas
-   - **OPEN** O fornecedor — é bloqueado temporariamente após falhas repetidas
+   - **OPEN** O fornecedor — é temporariamente bloqueado após falhas repetidas
    - **HALF_OPEN** — Testando se o fornecedor recuperou
 
    Os limites de taxa `429` com âmbito de ligação permanecem válidos** Arrefecimento da conexão** e não contam para o disjuntor do fornecedor.
@@ -1044,7 +1050,7 @@ OmniRoute implementa a resiliência ao nível do fornecedor com cinco componente
 
 5. **Detecção automática de limite de taxa** — Quando os fornecedores upstream devolvem janelas de espera explícitas, estas dicas substituem o tempo de espera da ligação local quando a configuração está ativada.
 
-**Dica profissional:** Use o** Saúde** página para inspecionar e repor os disjuntores do fornecedor ativo após uma interrupção. A página Resiliência altera apenas a configuração.
+**Dica profissional:** Use o** Saúde** página para inspecionar e repor os disjuntores do fornecedor ativo após uma interrupção. A página Resiliência apenas altera a configuração.
 
 ---
 
@@ -1210,19 +1216,19 @@ Acesso via** Painel → Saúde** . Visão geral da integridade do sistema em tem
 
 ---
 
-## 🤖 Encaminhamento Automático (Configuração zero)
+## Encaminhamento automático 🤖 (configuração zero)
 
-O OmniRoute inclui um **encaminhador automático orientado por pontuação** que seleciona o melhor modelo para cada pedido entre todos os fornecedores ligados — sem necessidade de manter qualquer combinação. Basta enviar o pedido com um dos prefixos `auto/*` e o OmniRoute criará dinamicamente uma combinação virtual, atribuindo pontuações aos candidatos com base na latência, custo, taxa de sucesso, adequação ao contexto, aptidão do modelo para a tarefa, falhas recentes, quota e estado do disjuntor.
+OmniRoute é enviado com um** router automático baseado em pontuação** que escolhe o melhor modelo para cada pedido em cada fornecedor ligado — sem combinação para manter. Basta enviar o pedido com um dos prefixos `auto/*` e OmniRoute montará um combo virtual instantaneamente, pontuando os candidatos em latência, custo, taxa de sucesso, ajuste ao contexto, adequação do modelo para a tarefa, falhas recentes, quota e estado do disjuntor.
 
-| Prefixo        | Otimiza para                                                                                              |
-| -------------- | --------------------------------------------------------------------------------------------------------- |
-| `auto`         | Predefinição equilibrada (latência × custo × taxa de sucesso)                                             |
-| `auto/coding`  | Tarefas de programação: dá preferência a Claude, GPT-5, GLM, Kimi, Qwen Coder e programadores DeepSeek    |
-| `auto/cheap`   | Menor custo por token, aceitando uma latência superior                                                    |
-| `auto/fast`    | Menor latência, ignorando o custo                                                                         |
-| `auto/offline` | Apenas fornecedores locais (Ollama, vLLM, llama.cpp) — útil para configurações isoladas da rede           |
-| `auto/smart`   | Prioriza a qualidade do raciocínio (Opus, GPT-5 xhigh, R1, raciocínio do GLM 5.1)                         |
-| `auto/lkgp`    | "Último fornecedor válido conhecido" — fixa o último fornecedor bem-sucedido e, depois, recorre às regras |
+| Prefixo        | Otimiza para                                                                                                                                            |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `auto`         | Padrão equilibrado (latência × custo × taxa de sucesso)                                                                                                 |
+| `auto/coding`  | Tarefas de codificação: prefere Claude, GPT-5, GLM, Kimi, Qwen Coder, DeepSeek                                                                          |
+| `auto/cheap`   | Mais baixo $/token, aceita maior latência                                                                                                               |
+| `auto/fast`    | Menor latência, ignora custos                                                                                                                           |
+| `auto/offline` | Favorece a quota e a margem de limite de taxa (pacote `offline-friendly` ). Não apenas local: os pedidos ainda vão para os seus fornecedores conectados |
+| `auto/smart`   | Qualidade de raciocínio primeiro (raciocínio Opus, GPT-5 xhigh, R1, GLM 5.1)                                                                            |
+| `auto/lkgp`    | "Último fornecedor válido" — fixa-se ao último fornecedor bem-sucedido e depois recorre às regras                                                       |
 
 Exemplo:
 
@@ -1237,7 +1243,7 @@ curl -X POST http://localhost:20128/v1/chat/completions \
   }'
 ```
 
-O encaminhador automático está totalmente descrito em [AUTO-COMBO.md](../routing/AUTO-COMBO.md) — incluindo como ajustar os pesos de pontuação, colocar fornecedores numa lista negra e inspecionar as decisões de encaminhamento em **Painel → Combinação automática**.
+O router automático é totalmente descrito em [AUTO-COMBO.md](../routing/AUTO-COMBO.md) — incluindo como ajustar os pesos de pontuação, os fornecedores de listas negras e inspecionar as decisões de encaminhamento em** Painel → Auto Combo** .
 
 ---
 

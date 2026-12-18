@@ -90,7 +90,7 @@ SHA256(SALT + msg[4] + msg[7] + msg[20] + version)[:3]
 
 ### `claudeCodeCCH.ts` (Cincang Kandungan Pelanggan)
 
-Integriti sebelah pelayan semak Kod Claude rasmi CLI dikira melalui Bun/Zig. OmniRoute reimplements dengan `xxhash-wasm`:
+Integriti bahagian pelayan semak Kod Claude rasmi CLI dikira melalui Bun/Zig. OmniRoute reimplements dengan `xxhash-wasm`:
 
 1. Sirikan badan dengan pemegang tempat `cch=00000;`
 2. Bina paparan cincang dengan dua penggantian teks biasa, dalam susunan ini (`hashView()`):
@@ -107,7 +107,7 @@ Pemalar:
 
 ### `claudeCodeObfuscation.ts`
 
-Memasukkan Unicode** penyambung lebar sifar** (`U+200D`) selepas aksara pertama nama pelanggan "sensitif" supaya penapis huluan tidak dapat menangkapnya. Senarai perkataan lalai:
+Memasukkan Unicode** penyambung lebar sifar** (`U+200D`) selepas aksara pertama nama pelanggan "sensitif" jadi penapis huluan tidak dapat menangkapnya. Senarai perkataan lalai:
 
 ```
 opencode, open-code, cline, roo-cline, roo_cline, cursor, windsurf,
@@ -120,11 +120,11 @@ Digunakan pada: blok `system`, semua `messages[].content`, dan `tools[].descript
 
 Untuk geganti Anthropic pihak ketiga yang hanya menerima trafik "Kod Claude sebenar":
 
-- `CLAUDE_CODE_COMPATIBLE_USER_AGENT = "claude-cli/2.1.280 (external, sdk-cli)"`
-- `CLAUDE_CODE_COMPATIBLE_STAINLESS_PACKAGE_VERSION = "0.112.1"`
-- `CLAUDE_CODE_COMPATIBLE_STAINLESS_RUNTIME_VERSION = "v26.3.0"`
+- `CLAUDE_CODE_COMPATIBLE_USER_AGENT = "claude-cli/2.1.347 (external, sdk-cli)"`
+- `CLAUDE_CODE_COMPATIBLE_STAINLESS_PACKAGE_VERSION = "0.128.0"`
+- `CLAUDE_CODE_COMPATIBLE_STAINLESS_RUNTIME_VERSION = "v26.12.1"`
 - `anthropic-beta = "claude-code-20250219,interleaved-thinking-2025-05-14,effort-2025-11-24"` secara lalai
-- Togol setiap sambungan "Dayakan suntingan beta" menambah `redact-thinking-2026-02-12` apabila CC Serasi huluan memerlukan aliran pemikiran yang disunting secara khusus
+- Togol setiap sambungan "Dayakan redact-thinking beta" menambah `redact-thinking-2026-02-12` apabila CC Compatible upstream secara khusus memerlukan aliran pemikiran yang disunting
 - Togol setiap sambungan "Dayakan paparan pemikiran ringkas" menyimpan `providerSpecificData.requestDefaults.summarizeThinking` dan menambahkan `display: "summarized"` pada CC Permintaan pemikiran serasi yang belum menetapkan mod paparan
 - `CONTEXT_1M_BETA_HEADER = "context-1m-2025-08-07"` (Opus/Sonnet 4.x keluarga)
 - Laluan lalai: `/v1/messages?beta=true`
@@ -264,14 +264,16 @@ Semua titik akhir MITM memerlukan pengesahan pengurusan (`requireCliToolsAuth`).
 
 | Pembolehubah        | Lalai                                         |
 | ------------------- | --------------------------------------------- |
-| `CLAUDE_USER_AGENT` | `claude-cli/2.1.280 (external, cli)`          |
-| `CODEX_USER_AGENT`  | `codex-cli/0.155.0 (Windows 10.0.26200; x64)` |
-| `GITHUB_USER_AGENT` | `GitHubCopilotChat/0.54.0`                    |
-| `KIRO_USER_AGENT`   | `AWS-SDK-JS/3.0.0 kiro-ide/1.0.0`             |
+| `CLAUDE_USER_AGENT` | `claude-cli/2.1.347 (external, cli)`          |
+| `CODEX_USER_AGENT`  | `codex-cli/0.177.4 (Windows 10.0.26200; x64)` |
+| `GITHUB_USER_AGENT` | `GitHubCopilotChat/1.0.126`                   |
+| `KIRO_USER_AGENT`   | _(tidak ditetapkan; lihat nota di bawah)_     |
 | `QODER_USER_AGENT`  | `Qoder-Cli`                                   |
-| `CURSOR_USER_AGENT` | `Cursor/3.4`                                  |
+| `CURSOR_USER_AGENT` | `Cursor/3.34.23`                              |
 
 Digunakan oleh `open-sse/executors/base.ts::buildHeaders()` melalui carian dinamik.** Bantah ini apabila pembekal mengeluarkan versi CLI baharu** rentetan UA basi — mula ditolak sebagai pelanggan lapuk.
+
+Kiro membina identitinya dalam `open-sse/shared/kiroIdentity.ts` (`KiroIDE-<version>-<machineId>`, machineId a pengecam akaun) dan menggunakan `KIRO_USER_AGENT` dalam `open-sse/executors/kiro.ts` hanya apabila ia menamakan versi Kiro IDE yang lebih baharu daripada pin. Untuk mengikuti bonjolan lantai versi Kiro, tetapkan `KIRO_IDE_VERSION`.
 
 ## Togol Mod Keserasian CLI (`.env.example` bahagian 13)
 

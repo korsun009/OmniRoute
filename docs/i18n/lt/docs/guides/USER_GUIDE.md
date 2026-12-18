@@ -664,7 +664,7 @@ Visą aplinkos kintamojo nuorodą rasite [README](../README.md).
 
 **xAI (`xai/`)** — Grok gimtoji: `xai/grok-4.3`, `xai/grok-4.20-multi-agent-0309`, `xai/grok-4.20-0309-reasoning`, `xai/grok-4.20-0309-non-reasoning`
 
-**Mistral (`mistral/`)** — ES priglobta: `mistral/mistral-large-latest`, `mistral/mistral-medium-3-5`, `mistral/mistral-small-latest`, `mistral/codestral-latest` (Mistral pasitraukia Codestral 2026-12-31; OmniRoute atmeta jį su 410 nuo tos datos)
+**Mistral (`mistral/`)** — ES priglobta: `mistral/mistral-large-latest`, `mistral/mistral-medium-3-5` (išeina į pensiją 2027-04-30; naudoti `mistral/mistral-large-4`), `mistral/mistral-small-latest`, `mistral/codestral-latest` (Mistral pasitraukia Codestral 2026-12-31; OmniRoute atmeta jį su 410 nuo tos datos)
 
 **sumišimas (`pplx/`)** — išplėstinė paieška: `pplx/sonar-deep-research`, `pplx/sonar-reasoning-pro`, `pplx/sonar-pro`, `pplx/sonar`
 
@@ -686,9 +686,9 @@ Visą aplinkos kintamojo nuorodą rasite [README](../README.md).
 
 #### Vertex AI su programos numatytaisiais kredencialais
 
-ADC pagal numatytuosius nustatymus yra išjungtas. Pirmiausia serveryje nustatykite `OMNIROUTE_VERTEX_ADC=true` : tai leidžia berakčiui „Vertex“ ryšiui naudoti paties OmniRoute pagrindinio kompiuterio Google Cloud“ tapatybę.
+ADC pagal numatytuosius nustatymus yra išjungtas. Pirmiausia nustatykite `OMNIROUTE_VERTEX_ADC=true` serveryje: tai leidžia berakčiui „Vertex“ ryšiui naudoti paties OmniRoute pagrindinio kompiuterio Google Cloud“ tapatybę.
 
-Vietiniam OmniRoute serveriui paleiskite šias komandas kaip serverį valdantis vartotojas:
+Vietiniame OmniRoute serveryje vykdykite šias komandas kaip serverį valdantis vartotojas:
 
 ```bash
 gcloud auth application-default login
@@ -697,11 +697,11 @@ export GOOGLE_CLOUD_PROJECT=my-vertex-project
 
 Pradėkite OmniRoute nuo tos aplinkos. Į** Prietaisų skydelio → teikėjai** , pridėkite a** Viršūnė AI** arba** Vertex AI partneriai** ryšį. Kredencialų lauką palikite tuščią, įveskite Google Cloud project ID jei norite nepaisyti serverio projekto, ir pasirinkite regioną. Numatytasis regionas yra `us-central1`. Naudokite** Patikrinkite** kad patvirtintumėte, kad prieš išsaugant serveris gali gauti prieigos raktą.
 
-Pateiktas API raktas arba paslaugos paskyros kredencialas turi pirmenybę. Kai laukas tuščias, OmniRoute patikrina, ar `GOOGLE_APPLICATION_CREDENTIALS` yra paslaugos paskyra arba įgalioto naudotojo JSON failas, tada vietinis ADC failas, sukurtas gcloud, tada pridedama paslaugos paskyra Google Cloud. Paleiskite gcloud, kur OmniRoute procesas gali nuskaityti savo ADC failą. Jei naudojate nuotolinį serverį arba konteinerį, pateikite kredencialus toje aplinkoje.
+Pateiktas API raktas arba paslaugos paskyros kredencialas turi pirmenybę. Kai laukas tuščias, OmniRoute patikrina, ar `GOOGLE_APPLICATION_CREDENTIALS` yra paslaugos paskyra arba įgalioto vartotojo JSON failas, tada vietinis ADC failas, sukurtas gcloud, ir pridedama paslaugos paskyra Google Cloud. Paleiskite gcloud, kur OmniRoute procesas gali nuskaityti savo ADC failą. Jei naudojate nuotolinį serverį arba konteinerį, pateikite kredencialus toje aplinkoje.
 
 Ryšio projektas turi viršenybę prieš `GOOGLE_CLOUD_PROJECT` ir `GCLOUD_PROJECT`. Jei nenustatyta, paslaugos paskyros failas arba Google Cloud Runtime“ gali pateikti savo projektą. „gcloud“ vartotojo ADC failas gali nustatyti kvotos projektą atskirai nuo „Vertex“ išteklių projekto. Žr. [Google Cloud ADC sąrankos vadovą](https://docs.cloud.google.com/docs/authentication/provide-credentials-adc) ir [REST kvotos projekto reikalavimus](https://docs.cloud.google.com/docs/authentication/rest).
 
-**Kiti suderinami tiekėjai** (pasirinkta): `cohere`, `databricks`, `snowflake`, `together`, `vertex`, `alibaba`, `alibaba-cn`, `bedrock` (per `aws-bedrock`), `azure-ai`, `openrouter` (praėjimo katalogas), `siliconflow`, `hyperbolic`, `huggingface`, `featherless-ai`, `cloudflare-ai`, `scaleway`, `deepinfra`, `vercel-ai-gateway`, `bazaarlink`, `friendliai` `reka` `nous-research`, `volcengine`, `ai21` `gigachat` Kiekvienas iš jų turi savo modelių sąrašą `providerRegistry.ts` ir gali būti automatiškai sinchronizuojamas, kai teikėjas atskleidžia `/models` galinį tašką.
+**Kiti suderinami tiekėjai** (pasirinkta): `cohere`, `databricks`, `snowflake`, `together`, `vertex`, `alibaba`, `alibaba-cn`, `bedrock` (per `aws-bedrock`), `azure-ai`, `openrouter` (praėjimo katalogas), `siliconflow`, `hyperbolic`, `huggingface`, `featherless-ai`, `cloudflare-ai`, `scaleway`, `deepinfra`, `vercel-ai-gateway`, `bazaarlink`, `friendliai` `nous-research` `reka`, `volcengine`, `ai21` `gigachat` Kiekvienas iš jų turi savo modelių sąrašą `providerRegistry.ts` ir gali būti automatiškai sinchronizuojamas, kai teikėjas atskleidžia `/models` galinį tašką.
 
 **Pastaba dėl modelio IDs:** OmniRoute naudoja savąjį teikėjo IDs (`claude-opus-4-8`, `gpt-5.5`, `glm-5.1`, `MiniMax-M2.7`, `kimi-k2.5`, `grok-4.20-0309-reasoning`). Kai kurios IDs apima taškuotas versijas, nes taip jų tikisi prieš srovę esantis API. Jei modelis nepateiktas aukščiau, paleiskite `omniroute models --search <term>` arba paspauskite `GET /api/models/catalog`, kad patvirtintumėte prieinamumą.
 
@@ -732,6 +732,12 @@ Pastabos:
 - OpenRouter ir OpenAI/Anthropic-compatible teikėjai valdomi iš** Galimi modeliai** tik. Neautomatinis įtraukimas, importavimas ir automatinis sinchronizavimas visa žemė tame pačiame galimų modelių sąraše, todėl nėra atskiros skilties „Custom Models“ tiems teikėjams.
 - The** Individualūs modeliai** skyrius yra skirtas teikėjams, kurie neatskleidžia valdomų galimų modelių importo.
 
+### Integruotas Anthropic su tinkintu Messages galutiniu tašku
+
+Norėdami išsiųsti įmontuotą**Anthropic** API rakto ryšys per šliuzą, redaguokite ryšį, pasirinkite** Išplėstinė: nepaisyti bazinio URL** , ir įveskite visą šliuzo „Messages“ galinį tašką, pavyzdžiui `https://gateway.example/v1/messages?deployment=blue`. OmniRoute naudoja tą URL užklausoms ir ryšio tikrinimui. Jis prideda `beta=true` tik tada, kai užklausoje nėra `beta` parametro, o likusi užklausos dalis paliekama taip, kaip parašyta, todėl pasirašytas URL veikia ir toliau. URL, kuris neanalizuoja arba nėra `http` ar `https`, užklausos neįvykdo, o ne grįžta į `api.anthropic.com`.
+
+Galutinis taškas taikomas tik API klavišams. Šio ryšio Claude OAuth raktas (`sk-ant-oat…`) išlaiko paties Anthropic galinį tašką. Sąrankos prieigos raktai priklauso Claude kodo teikėjui, žr. [Claude kodas su `claude setup-token` prieigos raktu](../providers/CLAUDE_CODE_SETUP_TOKEN.md).
+
 ### Pasirinktiniai su OpenAI suderinami teikėjai
 
 Bet kokį šliuzą, kuris kalba OpenAI API (savarankiškai priglobtas tarpinis serveris, vLLM, trečiosios šalies kaupiklis), galima pridėti kaip atskirą teikėjo mazgą:
@@ -747,7 +753,7 @@ Mazgas gauna vidinį id formos `openai-compatible-<apiType>-<uuid>`; niekada ner
 
 #### Rezervuoti priešdėliai
 
-Priešdėlis negali būti nei integruoto teikėjo ID arba slapyvardis (pvz., `openai`, `cf`), nei pasitraukusio teikėjo ID. Modelių sprendiklis tikrina įtaisytuosius ID ir slapyvardžius prieš pasirinktinius mazgus, todėl mazgas, kuriame naudojamas vienas iš šių priešdėlių, niekada negautų srauto: vietoj to `<prefix>/model` būtų nukreiptas į integruotą teikėją arba nepavyktų uždaryti, jei teikėjas būtų pašalintas. Sukurti ar redaguoti mazgą su tokiu priešdėliu atmetama naudojant:
+Priešdėlis negali būti nei integruoto teikėjo ID arba slapyvardis (pvz., `openai`, `cf`), nei pasitraukusio teikėjo ID. Modelių sprendiklis tikrina įtaisytuosius ID ir slapyvardžius prieš pasirinktinius mazgus, todėl mazgas, kuriame naudojamas vienas iš šių priešdėlių, niekada negautų srauto: vietoj to `<prefix>/model` būtų nukreiptas į integruotą teikėją arba nepavyktų uždaryti, jei teikėjas būtų pašalintas. Sukurti arba redaguoti mazgą su tokiu priešdėliu atmetama naudojant:
 
 ```text
 prefix: "<prefix>" is a reserved provider prefix — choose a different prefix (reserved ids/aliases cannot be used for custom nodes because requests like <prefix>/model route to a built-in provider or fail closed when retired)
@@ -797,7 +803,7 @@ OMNIROUTE_PEER_MAX_HOPS=4
 
 Tik užklausos, išsiųstos aiškiai įtrauktam lygiaverčiui URL sąrašui, gauna `X-OmniRoute-Peer-Trace` antraštę. Šliuzas atmeta kartotinį ID egzempliorių arba išnaudotą šuolio biudžetą su HTTP `508 Loop Detected`; paprasti tiekėjai negauna lygiaverčių metaduomenų.
 
-Bendradarbiavimo grandinė nėra duomenų bazės replikacija ar pagrindinio kompiuterio perkėlimas. Kiekvienas šliuzas išlaiko nepriklausomą SQLite būseną, talpyklas, tarifų skaitiklius ir seansus. Norėdami nustatyti active/passive arba active/active pasiekiamumą, naudokite patikrintą atvirkštinio tarpinio serverio arba kliento perjungimą ir niekada nejunkite vienos SQLite duomenų bazės į kelis veikiančius OmniRoute egzempliorius.
+Bendradarbiavimo grandinė nėra duomenų bazės replikacija arba pagrindinio kompiuterio perkėlimas. Kiekvienas šliuzas išlaiko nepriklausomą SQLite būseną, talpyklas, tarifų skaitiklius ir seansus. Norėdami nustatyti active/passive arba active/active pasiekiamumą, naudokite patikrintą atvirkštinio tarpinio serverio arba kliento perjungimą ir niekada nejunkite vienos SQLite duomenų bazės į kelis veikiančius OmniRoute egzempliorius.
 
 ### Dedikuotų paslaugų teikėjų maršrutai
 
@@ -897,7 +903,7 @@ Konfigūruoti per** Prietaisų skydelis → Nustatymai → Maršrutas** . Prieta
 | **Mažiausiai naudotas**            | Maršrutai į paskyrą su seniausia `lastUsedAt` laiko žyma, tolygiai paskirstant srautą                       |
 | **Optimizuotos išlaidos**          | Maršrutai į paskyrą, kurios prioriteto vertė yra mažiausia, optimizuojama pigiausių paslaugų teikėjams      |
 
-**Išplėstinės kombinuotos ir automatinės strategijos** (konfigūruojama kombinacijoje arba naudojant `auto/*` priešdėlius — žr. [AUTO-COMBO.md](../routing/AUTO-COMBO.md) ):
+**Išplėstinės kombinuotos ir automatinės strategijos** (konfigūruojama naudojant derinį arba naudojant `auto/*` priešdėlius — žr. [AUTO-COMBO.md](../routing/AUTO-COMBO.md) ):
 
 - `priority` — griežta tvarka, niekada nevyksta
 - `weighted` — proporcingas srautas, padalytas pagal modelio svorius
@@ -1139,7 +1145,7 @@ curl -X POST http://localhost:20128/v1/audio/transcriptions \
 
 `deepgram/nova-3` yra vietinis Deepgram maršrutas ir jam reikia Deepgram API rakto. Jei sukonfigūruotas tik OpenRouter, naudokite `openrouter/deepgram/nova-3`.
 
-**Kalbos keitimas į tekstą (transkripcija)** teikėjai:
+**Kalba į tekstą (transkripcija)** teikėjai:
 
 - `openai/` (suderinamas su šnabždesiais)
 - `groq/` (Groq Whisper Turbo)
@@ -1177,7 +1183,7 @@ Konfigūruokite derinį balansavimą** Prietaisų skydelis → Combos → Create
 | strategija                | Aprašymas                                                                          |
 | ------------------------- | ---------------------------------------------------------------------------------- |
 | **Round-Robin**           | Paeiliui sukasi per modelius                                                       |
-| **Pirmenybė**             | Visada bando pirmąjį modelį; grįžta tik klaidos atveju                             |
+| **Pirmenybė**             | Visada bando pirmąjį modelį; grįžta tik dėl klaidos                                |
 | **Atsitiktinis**          | Kiekvienai užklausai iš derinio pasirenka atsitiktinį modelį                       |
 | **Svertinis**             | Maršrutai proporcingai pagrįsti priskirtais svoriais kiekvienam modeliui           |
 | **Mažiausiai naudotas**   | Maršrutai į modelį su mažiausiai naujausių užklausų (naudojama kombinuota metrika) |
@@ -1185,7 +1191,7 @@ Konfigūruokite derinį balansavimą** Prietaisų skydelis → Combos → Create
 
 Galima nustatyti visuotinius kombinuotus numatytuosius nustatymus** Dashboard → Settings → Routing → Combo Numatytieji nustatymai** . Pagal numatytuosius nustatymus kombinuoti tiksliniai skirtieji laikotarpiai paveldi dabartinį užklausos skirtąjį laiką. Naudokite** Tikslinis skirtasis laikas (sekundėmis)** naudojant numatytuosius kombinuotus nustatymus arba atskirą derinį tik tada, kai trumpesnė tikslinė riba turėtų suaktyvinti greitesnį atsarginį režimą.
 
-Nulinės delsos derinio optimizavimas yra pasirenkamas. Palikti** Nulinės delsos optimizavimas** išjungta, kad šios delsos funkcijos negalėtų lenktyniauti su atsarginiais tikslais, praleisti taikinius pagal TTFT istoriją arba suspausti atsarginių užklausų; Įgalinus jį galima sukonfigūruoti apsidraudimą, nuspėjamą TTFT praleidimą ir aktyvų atsarginį glaudinimą, kad būtų galima pakeisti routing/request tikslumą ir sumažinti uodegos delsą.
+Nulinės delsos derinio optimizavimas yra pasirenkamas. Palikti** Nulinės delsos optimizavimas** išjungta, kad šios delsos funkcijos negalėtų lenktyniauti su atsarginiais tikslais, praleisti taikinius pagal TTFT istoriją arba suspausti atsarginių užklausų; Įgalinus jį, galima sukonfigūruoti apsidraudimą, nuspėjamą TTFT praleidimą ir aktyvų atsarginį glaudinimą, kad būtų galima pakeisti routing/request tikslumą ir sumažinti uodegos delsą.
 
 Išjungti** Samprotavimo prieigos rakto buferis** kai tiekėjai reikalauja griežtų `max_tokens` / `maxOutputTokens` apribojimų. Kai įjungta, kombinuotasis maršruto parinkimas prideda tik modelių, kurių išvesties riba yra žinoma, samprotavimo modelio laisvumą ir palieka kliento prieigos rakto ribą nepakitusią, kai saugi buferio vertė viršytų šią ribą. Jei kliento riba jau viršija žinomą viršutinę ribą, OmniRoute sumažina ją iki tos ribos prieš siųsdama užklausą prieš srovę.
 
@@ -1204,23 +1210,23 @@ Prieiga per** Prietaisų skydelis → Health** . Sistemos būklės apžvalga rea
 | **Parašo talpykla**        | Dubliavimo talpyklos statistika (aktyvūs raktai, pataikymo rodiklis) |
 | **Latencijos telemetrija** | p50/p95/p99 delsos agregacija vienam teikėjui                        |
 
-**Pro patarimas:** Sveikatos puslapis automatiškai atnaujinamas kas 10 sekundžių. Naudokite grandinės pertraukiklio kortelę, kad nustatytumėte, kurie teikėjai susiduria su problemomis.
+**Pro patarimas:** Sveikatos puslapis automatiškai atnaujinamas kas 10 sekundžių. Naudokite grandinės pertraukiklio kortelę, kad nustatytumėte, kurie paslaugų teikėjai susiduria su problemomis.
 
 ---
 
-## 🤖 Automatinis maršruto parinkimas (be konfigūravimo)
+## 🤖 automatinis maršruto parinkimas (nulinės konfigūracijos)
 
-„OmniRoute“ turi **vertinimu pagrįstą automatinį maršruto parinktuvą**, kuris kiekvienai užklausai parenka geriausią modelį iš visų prijungtų teikėjų — nereikia prižiūrėti jokių derinių. Tiesiog siųskite užklausą su vienu iš `auto/*` prefiksų, o „OmniRoute“ dinamiškai sudarys virtualų derinį, įvertindama kandidatus pagal delsą, kainą, sėkmės rodiklį, konteksto atitiktį, modelio tinkamumą užduočiai, naujausias triktis, kvotą ir grandinės pertraukiklio būseną.
+OmniRoute laivai su a** balais valdomas automatinis maršrutizatorius** kuri parenka geriausią modelį kiekvienai užklausai kiekvienam prijungtam tiekėjui — nereikia priežiūros. Tiesiog išsiųskite užklausą su vienu iš `auto/*` priešdėlių ir OmniRoute greitai surinks virtualų kombinaciją, įvertindamas kandidatus pagal delsą, kainą, sėkmės rodiklį, konteksto atitikimą, modelio tinkamumą užduočiai, naujausius gedimus, kvotą ir grandinės pertraukiklio būseną.
 
-| Prefiksas      | Optimizuojama pagal                                                                                                |
-| -------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `auto`         | Subalansuotas numatytasis variantas (delsa × kaina × sėkmės rodiklis)                                              |
-| `auto/coding`  | Programavimo užduotys: pirmenybė teikiama Claude, GPT-5, GLM, Kimi, Qwen Coder ir DeepSeek programuotojų modeliams |
-| `auto/cheap`   | Mažiausia $/token kaina, priimtina didesnė delsa                                                                   |
-| `auto/fast`    | Mažiausia delsa, neatsižvelgiama į kainą                                                                           |
-| `auto/offline` | Tik vietiniai teikėjai (Ollama, vLLM, llama.cpp) — naudinga nuo tinklo izoliuotoms sistemoms                       |
-| `auto/smart`   | Pirmiausia samprotavimo kokybė (Opus, GPT-5 xhigh, R1, GLM 5.1 reasoning)                                          |
-| `auto/lkgp`    | „Paskutinis žinomas geras teikėjas“ — naudojamas paskutinis sėkmingas teikėjas, o jam netinkant taikomos taisyklės |
+| Priešdėlis     | Optimizuoja                                                                                                                                                 |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `auto`         | Subalansuotas numatytasis laikas (delsavimas × kaina × sėkmės rodiklis)                                                                                     |
+| `auto/coding`  | Kodavimo užduotys: teikia pirmenybę Claude, GPT-5, GLM, Kimi, Qwen Coder, DeepSeek koduotojams                                                              |
+| `auto/cheap`   | Mažiausias $/žetonas, priima didesnę delsą                                                                                                                  |
+| `auto/fast`    | Mažiausia delsa, nepaisoma išlaidų                                                                                                                          |
+| `auto/offline` | Pirmenybė teikiama kvotai ir tarifo ribinei erdvei (`offline-friendly` pakuotė). Ne tik vietinis: užklausos vis tiek siunčiamos jūsų prijungtiems teikėjams |
+| `auto/smart`   | Pirmiausia samprotavimo kokybė (Opus, GPT-5 xhigh, R1, GLM 5.1 samprotavimas)                                                                               |
+| `auto/lkgp`    | „Paskutinis žinomas geras teikėjas“ — prie paskutinio sėkmingo teikėjo, tada grįžta prie taisyklių                                                          |
 
 Pavyzdys:
 
@@ -1235,7 +1241,7 @@ curl -X POST http://localhost:20128/v1/chat/completions \
   }'
 ```
 
-Automatinis maršruto parinktuvas išsamiai aprašytas dokumente [AUTO-COMBO.md](../routing/AUTO-COMBO.md), įskaitant vertinimo svorių derinimą, teikėjų įtraukimą į juodąjį sąrašą ir maršruto parinkimo sprendimų peržiūrą skiltyje **Valdymo skydelis → Auto Combo**.
+Automatinis maršruto parinktuvas yra visiškai aprašytas [AUTO-COMBO.md](../routing/AUTO-COMBO.md) —, įskaitant tai, kaip suderinti balų svorius, juodojo sąrašo teikėjus ir patikrinti maršruto sprendimus** Prietaisų skydelis → Auto Combo** .
 
 ---
 

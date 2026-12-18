@@ -4,15 +4,15 @@
 
 ---
 
-**OmniCopilot** مدلها و ترکیبهای چت OmniRoute شما را به انتخابگر مدل گپ اصلی Copilot اضافه میکند. از جریانهای کاری چت و عامل موجود ویرایشگر، با فراخوانی ابزار و دید زمانی که توسط مدل انتخابی پشتیبانی میشود، استفاده کنید.
+**OmniCopilot** مدلها و ترکیبهای چت OmniRoute شما را به انتخابگر مدل گپ اصلی Copilot اضافه میکند. از جریان های کاری چت و عامل موجود ویرایشگر، با فراخوانی ابزار و دید زمانی که توسط مدل انتخابی پشتیبانی می شود، استفاده کنید.
 
 |                        |                                                                                                                              |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| **نصب ( کد VS )**      | [بازار → `diegosouzapw.omnicopilot`](https://marketplace.visualstudio.com/items?itemName=diegosouzapw.omnicopilot)           |
+| **نصب (VS Code)**      | [بازار → `diegosouzapw.omnicopilot`](https://marketplace.visualstudio.com/items?itemName=diegosouzapw.omnicopilot)           |
 | **نصب (باز کردن VSX)** | [باز کردن VSX](https://open-vsx.org/extension/diegosouzapw/omnicopilot) — به ارائه دهنده مدل زبان سازگار و چت APIs نیاز دارد |
 | **منبع / مسائل**       | [github.com/cheaper-inference/OmniCopilot](https://github.com/cheaper-inference/OmniCopilot) (MIT)                           |
 | **نیاز دارد**          | کد VS 1.104 + (1.122 + برای استفاده از آن بدون ورود به سیستم GitHub یا طرح Copilot )                                         |
-| **نسخه فعلی**          | OmniCopilot نسخه 1.5.3 در هر دو فروشگاه (منتشر شده در 29-11-2026)                                                            |
+| **نسخه فعلی**          | OmniCopilot نسخه 1.5.5 در هر دو فروشگاه (منتشر شده در 13-12-2026)                                                            |
 
 ذخیره عکس فوری روشن است** 02-12-2026 (13:25 UTC)** ، نسخه فعلی:** 54,469 نصب در Marketplace** و** 23,856 بارگیری VSX را باز کنید** . اینها معیارهای مختلف فروشگاه هستند، نه تعداد کاربر ترکیبی. منابع: [Marketplace](https://marketplace.visualstudio.com/items?itemName=diegosouzapw.omnicopilot) و [Open VSX API](https://open-vsx.org/api/diegosouzapw/omnicopilot/latest).
 

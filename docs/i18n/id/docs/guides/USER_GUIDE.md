@@ -664,7 +664,7 @@ Untuk referensi variabel lingkungan selengkapnya, lihat [README](../README.md).
 
 **xAI (`xai/`)** — Grok asli: `xai/grok-4.3`, `xai/grok-4.20-multi-agent-0309`, `xai/grok-4.20-0309-reasoning`, `xai/grok-4.20-0309-non-reasoning`
 
-**Mistral (`mistral/`)** — yang dihosting di UE: `mistral/mistral-large-latest`, `mistral/mistral-medium-3-5`, `mistral/mistral-small-latest`, `mistral/codestral-latest` (Mistral menghentikan Codestral pada 31-12-2026; OmniRoute menolaknya dengan 410 sejak tanggal tersebut)
+**Mistral (`mistral/`)** — yang dihosting di UE: `mistral/mistral-large-latest`, `mistral/mistral-medium-3-5` (pensiun 30-04-2027; gunakan `mistral/mistral-large-4`), `mistral/mistral-small-latest`, `mistral/codestral-latest` (Mistral menghentikan Codestral pada 31-12-2026; OmniRoute menolaknya dengan 410 sejak tanggal tersebut)
 
 **Kebingungan (`pplx/`)** — Pencarian ditambah: `pplx/sonar-deep-research`, `pplx/sonar-reasoning-pro`, `pplx/sonar-pro`, `pplx/sonar`
 
@@ -731,6 +731,12 @@ Catatan:
 
 - penyedia OpenRouter dan OpenAI/Anthropic-compatible dikelola dari** Model yang Tersedia** hanya. Penambahan, impor, dan sinkronisasi otomatis secara manual semuanya berada dalam daftar model tersedia yang sama, sehingga tidak ada bagian Model Kustom terpisah untuk penyedia tersebut.
 - Itu** Model Khusus** bagian ini ditujukan bagi penyedia yang tidak mengekspos impor model tersedia yang dikelola.
+
+### Anthropic bawaan dengan titik akhir Pesan khusus
+
+Untuk mengirim bawaan**Anthropic** Koneksi kunci API melalui gateway, edit koneksi, pilih** Lanjutan: ganti URL dasar** , dan masukkan titik akhir Pesan gateway yang lengkap, misalnya `https://gateway.example/v1/messages?deployment=blue`. OmniRoute menggunakan URL itu untuk permintaan dan untuk pemeriksaan koneksi. Ia menambahkan `beta=true` hanya ketika kueri tidak memiliki parameter `beta` dan membiarkan sisa kueri seperti yang tertulis, sehingga URL yang ditandatangani tetap berfungsi. URL yang tidak diuraikan, atau yang bukan `http` atau `https`, gagal dalam permintaan alih-alih kembali ke `api.anthropic.com`.
+
+Titik akhir hanya berlaku untuk kunci API. Token Claude OAuth `sk-ant-oat…`) pada koneksi ini mempertahankan titik akhir Anthropic sendiri. Token pengaturan milik penyedia Kode Claude, lihat [Kode Claude dengan token `claude setup-token`](../providers/CLAUDE_CODE_SETUP_TOKEN.md).
 
 ### Penyedia Kustom yang Kompatibel dengan OpenAI
 
@@ -801,7 +807,7 @@ Peer chaining bukanlah replikasi database atau failover host. Setiap gateway men
 
 ### Rute Penyedia Khusus
 
-Merutekan permintaan langsung ke penyedia tertentu dengan validasi model:
+Rutekan permintaan langsung ke penyedia tertentu dengan validasi model:
 
 ```bash
 POST http://localhost:20128/v1/providers/openai/chat/completions
@@ -892,7 +898,7 @@ Konfigurasikan melalui** Dasbor → Pengaturan → Perutean** . Dasbor memaparka
 | ------------------------------ | ------------------------------------------------------------------------------------------------------- |
 | **Isi Dulu**                   | Menggunakan akun dalam urutan prioritas akun utama — menangani semua permintaan hingga tidak tersedia   |
 | **Usul**                       | Menggilir semua akun dengan batas melekat yang dapat dikonfigurasi (default: 3 panggilan per akun)      |
-| **P2C (Kekuatan Dua Pilihan)** | Pilih 2 akun acak dan arahkan ke akun yang lebih sehat, isi saldo — dengan kesadaran akan kesehatan     |
+| **P2C (Kekuatan Dua Pilihan)** | Memilih 2 akun acak dan rute ke yang lebih sehat memuat saldo — dengan kesadaran akan kesehatan         |
 | **Acak**                       | Memilih akun secara acak untuk setiap permintaan menggunakan pengacakan Fisher-Yates                    |
 | **Paling Sedikit Digunakan**   | Merutekan ke akun dengan stempel waktu `lastUsedAt` terlama, mendistribusikan lalu lintas secara merata |
 | **Biaya Dioptimalkan**         | Merutekan ke akun dengan nilai prioritas terendah, mengoptimalkan penyedia berbiaya terendah            |
@@ -1208,19 +1214,19 @@ Akses melalui** Dasbor → Kesehatan** . Ikhtisar kesehatan sistem real-time den
 
 ---
 
-## 🤖 Perutean Otomatis (Tanpa konfigurasi)
+## 🤖 Perutean Otomatis (Konfigurasi Nol)
 
-OmniRoute dilengkapi dengan **perute otomatis berbasis skor** yang memilih model terbaik untuk setiap permintaan di seluruh penyedia yang terhubung — tanpa perlu memelihara kombo. Cukup kirim permintaan dengan salah satu prefiks `auto/*`, lalu OmniRoute akan menyusun kombo virtual secara dinamis dengan menilai kandidat berdasarkan latensi, biaya, tingkat keberhasilan, kesesuaian konteks, kecocokan model untuk tugas tersebut, kegagalan terbaru, kuota, dan status circuit breaker.
+OmniRoute dikirimkan dengan a** router otomatis berbasis skor** yang memilih model terbaik untuk setiap permintaan di setiap penyedia yang terhubung — tidak ada kombo yang harus dipertahankan. Cukup kirimkan permintaan dengan salah satu awalan `auto/*` dan OmniRoute akan menyusun kombo virtual dengan cepat, menilai kandidat berdasarkan latensi, biaya, tingkat keberhasilan, kesesuaian konteks, kesesuaian model untuk tugas, kegagalan terkini, kuota, dan status pemutus sirkuit.
 
-| Prefiks        | Dioptimalkan untuk                                                                                                                |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `auto`         | Default seimbang (latensi × biaya × tingkat keberhasilan)                                                                         |
-| `auto/coding`  | Tugas pemrograman: mengutamakan Claude, GPT-5, GLM, Kimi, Qwen Coder, coder DeepSeek                                              |
-| `auto/cheap`   | $/token terendah, menerima latensi yang lebih tinggi                                                                              |
-| `auto/fast`    | Latensi terendah, mengabaikan biaya                                                                                               |
-| `auto/offline` | Penyedia lokal saja (Ollama, vLLM, llama.cpp) — berguna untuk lingkungan yang terisolasi                                          |
-| `auto/smart`   | Mengutamakan kualitas penalaran (Opus, GPT-5 xhigh, R1, penalaran GLM 5.1)                                                        |
-| `auto/lkgp`    | "Penyedia Terakhir yang Diketahui Berfungsi" — tetap menggunakan penyedia terakhir yang berhasil, lalu beralih ke aturan cadangan |
+| Awalan         | Mengoptimalkan untuk                                                                                                                                    |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `auto`         | Default seimbang (latensi biaya × tingkat keberhasilan × )                                                                                              |
+| `auto/coding`  | Tugas pengkodean: lebih menyukai Claude, GPT-5, GLM, Kimi, Qwen Coder, DeepSeek coders                                                                  |
+| `auto/cheap`   | $/token terendah, menerima latensi lebih tinggi                                                                                                         |
+| `auto/fast`    | Latensi terendah, mengabaikan biaya                                                                                                                     |
+| `auto/offline` | Mendukung kuota dan ruang kepala batas tarif (paket `offline-friendly` ). Bukan hanya lokal: permintaan tetap ditujukan ke penyedia Anda yang terhubung |
+| `auto/smart`   | Kualitas penalaran pertama (penalaran Opus, GPT-5 xhigh, R1, GLM 5.1)                                                                                   |
+| `auto/lkgp`    | "Penyedia Baik yang Terakhir Diketahui" — menyematkan ke penyedia terakhir yang berhasil, lalu kembali ke aturan                                        |
 
 Contoh:
 
@@ -1235,7 +1241,7 @@ curl -X POST http://localhost:20128/v1/chat/completions \
   }'
 ```
 
-Perute otomatis dijelaskan secara lengkap dalam [AUTO-COMBO.md](../routing/AUTO-COMBO.md) — termasuk cara menyesuaikan bobot penilaian, memasukkan penyedia ke daftar hitam, dan memeriksa keputusan perutean di **Dasbor → Auto Combo**.
+Router otomatis dijelaskan sepenuhnya di [AUTO-COMBO.md](../routing/AUTO-COMBO.md) — termasuk cara menyetel bobot penilaian, penyedia daftar hitam, dan memeriksa keputusan perutean di** Dasbor → Kombo Otomatis** .
 
 ---
 

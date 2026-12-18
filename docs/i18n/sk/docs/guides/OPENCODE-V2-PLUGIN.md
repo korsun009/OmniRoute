@@ -117,14 +117,20 @@ Ak to chcete vypnúť, nastavte `"geminiSanitization": false`.
 
 ## Riešenie problémov
 
-| Symptóm                                                 | Príčina                                                                                                                            |
-| ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Picker neukazuje žiadny model OmniRoute                 | Nevyriešil sa žiadny kľúč (skontrolujte varovanie pri spustení) alebo je brána nedostupná                                          |
-| Nespracované ID modelov, žiadne kombinácie, žiadne ceny | Koncové body správy odmietli token — set `managementReadToken`                                                                     |
-| Krátky alebo prázdny katalóg `freeOnly`                 | Žiadny riadiaci token alebo odmietnutý token — nečítal súhrnný riadok obnovenia (počet `unmatched-free` ) v hostiteľskom protokole |
-| Relácia pripnutá k `opencode-<id>/...`                  | Plugin v1 zverejnil `opencode-<id>`; v2 publikuje `<id>` holé, takže znova vyberte model pod `<id>/...`                            |
+| Symptóm                                                 | Príčina                                                                                                                           |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Picker neukazuje žiadny model OmniRoute                 | Nevyriešil sa žiadny kľúč (skontrolujte varovanie pri spustení) alebo je brána nedostupná                                         |
+| Nespracované ID modelov, žiadne kombinácie, žiadne ceny | Koncové body správy odmietli token — set `managementReadToken`                                                                    |
+| Krátky alebo prázdny katalóg `freeOnly`                 | Žiadny riadiaci token alebo odmietnutý token — nečítal riadok súhrnu obnovenia (počet `unmatched-free` ) v hostiteľskom protokole |
+| Relácia pripnutá k `opencode-<id>/...`                  | Plugin v1 zverejnil `opencode-<id>`; v2 publikuje `<id>` holé, takže znova vyberte model pod `<id>/...`                           |
 
 Premenné prostredia sa musia dostať do procesu servera s otvoreným kódom: keď hostiteľ beží ako služba, prostredie, na ktorom beží `opencode models`, a prostredie servera sú odlišné, takže exportujte kľúč tam, kde ho server číta.
+
+### Príslušenstvo PDF na modeloch Codex OAuth
+
+OpenCode v2 používa vstupné modality inzerované vašou bránou OmniRoute. Priame pripojenie OpenAI má svoj vlastný katalóg, takže rovnaký názov modelu môže vykazovať rôzne možnosti. Predpona `cx/` vyberá poskytovateľa OmniRouteOAuth Codex nie priame OpenAI API.
+
+Ak položka `cx/` v `GET /v1/models` vašej brány obsahuje iba `text` a `image` v `input_modalities`, doplnok neinzeruje vstup PDF pre túto položku. Príznak prílohy obrázka neznamená podporu PDF. Ak brána už uvádza `pdf`, ale OpenCode nie, povoľte doplnku obnoviť svoj katalóg uložený vo vyrovnávacej pamäti a potom reštartujte OpenCode ak je výber stále zastaraný. Samotná zmena vstupných modalít môže aktualizovať katalóg uložený vo vyrovnávacej pamäti bez spustenia opätovného načítania v spustenom hostiteľovi. Ak brána neuvádza `pdf`, nepridá ho ani obnovenie, ani reštart. Keď potrebujete prílohy PDF použite cestu, ktorá explicitne propaguje vstup PDF.
 
 ## Pozrite si tiež
 

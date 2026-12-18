@@ -665,7 +665,7 @@ Voor de volledige referentie van de omgevingsvariabele, zie [README](../README.m
 
 **xAI (`xai/`)** — Grok native: `xai/grok-4.3`, `xai/grok-4.20-multi-agent-0309`, `xai/grok-4.20-0309-reasoning`, `xai/grok-4.20-0309-non-reasoning`
 
-**Mistral (`mistral/`)** — Door de EU gehost: `mistral/mistral-large-latest`, `mistral/mistral-medium-3-5`, `mistral/mistral-small-latest`, `mistral/codestral-latest` (Mistral gaat Codestral met pensioen op 31-12-2026; OmniRoute verwerpt het met 410 vanaf die datum)
+**Mistral (`mistral/`)** — Door de EU gehost: `mistral/mistral-large-latest`, `mistral/mistral-medium-3-5` (met pensioen op 30-04-2027; gebruik `mistral/mistral-large-4`), `mistral/mistral-small-latest`, `mistral/codestral-latest` (Mistral gaat met Codestral op 31-12-2026 met pensioen; OmniRoute wijst het af met 410 vanaf die datum)
 
 **Verbijstering (`pplx/`)** — Zoek-uitgebreid: `pplx/sonar-deep-research`, `pplx/sonar-reasoning-pro`, `pplx/sonar-pro`, `pplx/sonar`
 
@@ -687,7 +687,7 @@ Voor de volledige referentie van de omgevingsvariabele, zie [README](../README.m
 
 #### Vertex AI met standaardreferenties voor applicaties
 
-ADC is standaard uitgeschakeld. Stel eerst `OMNIROUTE_VERTEX_ADC=true` in op de server: het laat een sleutelloze Vertex-verbinding de eigen Google Cloud-identiteit van de OmniRoute host gebruiken.
+ADC is standaard uitgeschakeld. Zet eerst `OMNIROUTE_VERTEX_ADC=true` op de server: het laat een sleutelloze Vertex-verbinding de eigen Google Cloud-identiteit van de OmniRoute host gebruiken.
 
 Voor een lokale OmniRoute server voert u deze opdrachten uit als de gebruiker die de server beheert:
 
@@ -732,6 +732,12 @@ Opmerkingen:
 
 - OpenRouter en OpenAI/Anthropic-compatible providers worden beheerd vanuit** Beschikbare modellen** alleen. Handmatig toevoegen, importeren en automatisch synchroniseren komen allemaal in dezelfde lijst met beschikbare modellen terecht, dus er is geen aparte sectie Aangepaste modellen voor die providers.
 - De** Aangepaste modellen** sectie is bedoeld voor providers die geen beheerde importen van beschikbare modellen beschikbaar stellen.
+
+### Ingebouwde Anthropic met een aangepast Berichten-eindpunt
+
+Om een ingebouwd**Anthropic** API-sleutelverbinding via een gateway, bewerk de verbinding, kies** Geavanceerd: basis URL overschrijven** en voer het volledige Berichten-eindpunt van de gateway in, bijvoorbeeld `https://gateway.example/v1/messages?deployment=blue`. OmniRoute gebruikt die URL voor verzoeken en voor de verbindingscontrole. Het voegt alleen `beta=true` toe als de query geen `beta` parameter heeft en laat de rest van de query zoals geschreven, zodat een ondertekende URL blijft werken. Een URL die niet parseert, of die niet `http` of `https` is, mislukt het verzoek in plaats van terug te vallen op `api.anthropic.com`.
+
+Het eindpunt is alleen van toepassing op API sleutels. Een Claude OAuth token (`sk-ant-oat…`) op deze verbinding behoudt Anthropic's eigen eindpunt. Installatietokens horen bij de Claude Code-provider, zie [Claude Code met een `claude setup-token` token](../providers/CLAUDE_CODE_SETUP_TOKEN.md).
 
 ### Aangepaste OpenAI-compatibele providers
 
@@ -907,7 +913,7 @@ Configureer via** Dashboard → Instellingen → Routing** . Het dashboard legt 
 - `p2c` (Kracht van twee keuzes)
 - `least-used` en `cost-optimized`
 - `auto` — scoregestuurd voor alle kandidaten
-- `lkgp` (Last Known Good Provider) — pint naar de laatste succesvolle provider en valt vervolgens terug op de regels
+- `lkgp` (Last Known Good Provider) — pint naar de laatste succesvolle provider en valt vervolgens terug op regels
 - `context-optimized` — probeert eerst het model met het grootste bekende contextvenster
 - `context-relay` — prioriteitsvolgorde plus een samenvatting van de overdracht wanneer het gesprek naar een ander account wordt verplaatst
 
@@ -921,13 +927,13 @@ X-Session-Id: your-session-key
 
 OmniRoute accepteert ook `x_session_id` en retourneert de effectieve sessiesleutel in `X-OmniRoute-Session-Id`.
 
-Als u Nginx gebruikt en headers met onderstrepingstekens verzendt, schakelt u het volgende in:
+Als u Nginx gebruikt en headers in onderstrepingsformulier verzendt, schakelt u het volgende in:
 
 ```nginx
 underscores_in_headers on;
 ```
 
-#### Wildcard-modelaliassen
+#### Modelaliassen met jokertekens
 
 Maak jokertekenpatronen om modelnamen opnieuw toe te wijzen:
 
@@ -1026,7 +1032,7 @@ OmniRoute implementeert veerkracht op providerniveau met vijf componenten:
    - **Gebruik Upstream-tips voor opnieuw proberen** — Eert gezaghebbende `Retry-After` of reset hints indien gegeven
    - **Maximale uitstelstappen** — Maximaal exponentieel uitstelniveau voor herhaalde fouten
 
-3. **Leverancier van stroomonderbreker** — Volgt end-to-end providerfouten, markeert een provider die is verslechterd op de geconfigureerde waarschuwingsdrempel en opent de onderbreker wanneer de geconfigureerde foutdrempel wordt bereikt:
+3. **Leverancier van stroomonderbreker** — Volgt end-to-end providerfouten, markeert een provider die degradeert op de geconfigureerde waarschuwingsdrempel en opent de onderbreker wanneer de geconfigureerde foutdrempel wordt bereikt:
    - **Afbraakdrempel** — Opeenvolgende providerfouten voordat `DEGRADED` wordt ingevoerd
    - **Mislukkingsdrempel** — Opeenvolgende providerfouten voordat `OPEN` wordt ingevoerd
    - **Time-out opnieuw instellen** — Tijdvenster voordat de provider opnieuw wordt getest
@@ -1043,7 +1049,7 @@ OmniRoute implementeert veerkracht op providerniveau met vijf componenten:
 
 5. **Automatische detectie van frequentielimiet** — Wanneer upstream-providers expliciete wachtvensters retourneren, overschrijven deze hints de afkoelperiode van de lokale verbinding wanneer de instelling is ingeschakeld.
 
-**Pro-tip:** Gebruik de** Gezondheid** pagina om live provideronderbrekers te inspecteren en opnieuw in te stellen na een storing. De pagina Veerkracht verandert alleen de configuratie.
+**Pro-tip:** Gebruik de** Gezondheid** pagina om live provideronderbrekers te inspecteren en opnieuw in te stellen na een storing. De pagina Veerkracht wijzigt alleen de configuratie.
 
 ---
 
@@ -1184,7 +1190,7 @@ Configureer balans per combo in** Dashboard → Combo's → Create/Edit → Stra
 | **Minst gebruikt**        | Routes naar het model met de minste recente verzoeken (gebruikt combo-statistieken) |
 | **Kostengeoptimaliseerd** | Routes naar het goedkoopste beschikbare model (gebruikt de prijstabel)              |
 
-Algemene combo-standaardinstellingen kunnen worden ingesteld** Dashboard → -instellingen → Routing → Combo-standaardinstellingen** . Combinatiedoeltime-outs nemen standaard de huidige aanvraagtime-out over. Gebruik** Doeltime-out (seconden)** op combo-standaardwaarden of alleen op een individuele combo wanneer een kortere limiet per doel een snellere terugval zou moeten veroorzaken.
+Algemene combo-standaardinstellingen kunnen worden ingesteld** Dashboard → Instellingen → Routing → Combo Standaardwaarden** . Combinatiedoeltime-outs nemen standaard de huidige aanvraagtime-out over. Gebruik** Doeltime-out (seconden)** op combo-standaardinstellingen of alleen op een individuele combo wanneer een kortere limiet per doel een snellere terugval zou moeten veroorzaken.
 
 Combo-optimalisaties zonder latentie zijn opt-in. Vertrekken** Optimalisaties zonder latentie** uitgeschakeld om te voorkomen dat deze latentiefuncties terugvaldoelen tegenwerken, doelen overslaan op basis van TTFT geschiedenis of terugvalverzoeken comprimeren; waardoor het geconfigureerde hedging, voorspellende TTFT skips en proactieve fallback-compressie mogelijk maakt om routing/request getrouwheid in te ruilen voor een lagere staartlatentie.
 
@@ -1196,32 +1202,32 @@ Uitzetten** Redeneringstokenbuffer** wanneer upstream-providers strikte `max_tok
 
 Toegang via** Dashboard → Gezondheid** . Realtime overzicht van de systeemstatus met 6 kaarten:
 
-| Kaart                           | Wat het laat zien                                                   |
-| ------------------------------- | ------------------------------------------------------------------- |
-| **Systeemstatus**               | Uptime, versie, geheugengebruik, gegevensmap                        |
-| **Gezondheid van de aanbieder** | Algemene runtimestatus van de stroomonderbreker van de provider     |
-| **Tarieflimieten**              | Actieve cooldowns voor verbindingen per account met resterende tijd |
-| **Actieve vergrendelingen**     | Actieve modelgerichte uitsluitingen en tijdelijke uitsluitingen     |
-| **Handtekeningcache**           | Deduplicatiecachestatistieken (actieve sleutels, hitrate)           |
-| **Latency-telemetrie**          | p50/p95/p99 latency-aggregatie per provider                         |
+| Kaart                           | Wat het laat zien                                               |
+| ------------------------------- | --------------------------------------------------------------- |
+| **Systeemstatus**               | Uptime, versie, geheugengebruik, gegevensmap                    |
+| **Gezondheid van de aanbieder** | Algemene runtimestatus van de stroomonderbreker van de provider |
+| **Tarieflimieten**              | Actieve verbindingscooldowns per account met resterende tijd    |
+| **Actieve vergrendelingen**     | Actieve modelgerichte uitsluitingen en tijdelijke uitsluitingen |
+| **Handtekeningcache**           | Deduplicatiecachestatistieken (actieve sleutels, hitrate)       |
+| **Latency-telemetrie**          | p50/p95/p99 latency-aggregatie per provider                     |
 
 **Pro-tip:** De Gezondheidspagina wordt elke 10 seconden automatisch vernieuwd. Gebruik de stroomonderbrekerkaart om te identificeren welke providers problemen ondervinden.
 
 ---
 
-## 🤖 Automatische routering (zonder configuratie)
+## 🤖 Automatische routering (Zero-config)
 
-OmniRoute wordt geleverd met een **scoregestuurde automatische router** die voor elk verzoek het beste model kiest uit alle verbonden providers — zonder dat u een combinatie hoeft te onderhouden. Verstuur het verzoek gewoon met een van de `auto/*`-prefixen en OmniRoute stelt direct een virtuele combinatie samen, waarbij kandidaten worden beoordeeld op latentie, kosten, succespercentage, geschiktheid voor de context, geschiktheid van het model voor de taak, recente fouten, quota en de status van de circuitbreaker.
+OmniRoute wordt geleverd met een** scoregestuurde auto-router** dat het beste model kiest voor elk verzoek bij elke verbonden provider — geen combo om te onderhouden. Stuur gewoon het verzoek met een van de `auto/*` voorvoegsels en OmniRoute zal direct een virtuele combo samenstellen, waarbij kandidaten worden beoordeeld op latentie, kosten, slagingspercentage, contextfit, modelgeschiktheid voor de taak, recente mislukkingen, quota en status van de stroomonderbreker.
 
-| Prefix         | Optimaliseert voor                                                                                           |
-| -------------- | ------------------------------------------------------------------------------------------------------------ |
-| `auto`         | Evenwichtige standaardinstelling (latentie × kosten × succespercentage)                                      |
-| `auto/coding`  | Programmeertaken: geeft de voorkeur aan Claude, GPT-5, GLM, Kimi, Qwen Coder en DeepSeek-coders              |
-| `auto/cheap`   | Laagste $/token, accepteert een hogere latentie                                                              |
-| `auto/fast`    | Laagste latentie, negeert kosten                                                                             |
-| `auto/offline` | Alleen lokale providers (Ollama, vLLM, llama.cpp) — nuttig voor fysiek geïsoleerde omgevingen                |
-| `auto/smart`   | Redeneerkwaliteit voorop (Opus, GPT-5 xhigh, R1, GLM 5.1 reasoning)                                          |
-| `auto/lkgp`    | "Laatst bekende werkende provider" — gebruikt de laatste succesvolle provider en valt daarna terug op regels |
+| Voorvoegsel    | Optimaliseert voor                                                                                                                                |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `auto`         | Evenwichtige standaard (latentie × kosten × succespercentage)                                                                                     |
+| `auto/coding`  | Codeertaken: geeft de voorkeur aan Claude, GPT-5, GLM, Kimi, Qwen Coder, DeepSeek -codeerders                                                     |
+| `auto/cheap`   | Laagste $/token, accepteert hogere latentie                                                                                                       |
+| `auto/fast`    | Laagste latentie, negeert de kosten                                                                                                               |
+| `auto/offline` | Is voorstander van quota en tarieflimiet (`offline-friendly` pakket). Niet alleen lokaal: verzoeken gaan nog steeds naar uw aangesloten providers |
+| `auto/smart`   | Redeneerkwaliteit eerst (Opus, GPT-5 xhigh, R1, GLM 5.1 redenering)                                                                               |
+| `auto/lkgp`    | 'Laatst bekende goede aanbieder' — pint naar de laatste succesvolle aanbieder en valt vervolgens terug op de regels                               |
 
 Voorbeeld:
 
@@ -1236,7 +1242,7 @@ curl -X POST http://localhost:20128/v1/chat/completions \
   }'
 ```
 
-De automatische router wordt volledig beschreven in [AUTO-COMBO.md](../routing/AUTO-COMBO.md) — inclusief hoe u de wegingsfactoren voor scores aanpast, providers op een blokkeerlijst plaatst en routeringsbeslissingen bekijkt via **Dashboard → Auto Combo**.
+De auto-router wordt volledig beschreven in [AUTO-COMBO.md](../routing/AUTO-COMBO.md) — inclusief het afstemmen van scoregewichten, het op de zwarte lijst zetten van providers en het inspecteren van routeringsbeslissingen in** Dashboard → Automatische combo** .
 
 ---
 

@@ -480,7 +480,7 @@ Gateinventering och policyer: [QUALITY_GATES.md](QUALITY_GATES.md).
 
 | Väg                                      | Ändamål                                                                                                              |
 | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `i18n.json` / `i18n-schema.json`         | Lokaler som stöds (källan till språkantalet) och deras schema                                                        |
+| `i18n.json` / `i18n-schema.json`         | Lokaler som stöds (källa för lokalräkning) och deras schema                                                          |
 | `payloadRules.json`                      | Uppströms nyttolastregler (`open-sse/services/payloadRules.ts`)                                                      |
 | `cli-tools-manifest.json`                | Manifest av integrerbara CLI verktyg (`bin/cli/cli-manifest.mjs`)                                                    |
 | `alibaba-free-tier-allowlist.json`       | Alibaba free-tier modell godkännandelista                                                                            |
@@ -491,8 +491,7 @@ Gateinventering och policyer: [QUALITY_GATES.md](QUALITY_GATES.md).
 | `quality/eslint-suppressions.json`       | Frysta ESLint -undertryckningar tillämpas av `npm run lint`                                                          |
 | `quality/gate-manifest.json`             | Gatemanifest kontrollerat av `scripts/quality/gate-manifest.mjs`                                                     |
 | `quality/vitest-exclusions.json`         | Karantäninventering för `vitest.quarantine.config.ts`                                                                |
-| `quality/skill-templates/`               | Kanoniska SKILL.md mallar kontrolleras av `scripts/quality/check-skill-contract.mjs`                                 |
-| `quality/release-acceptance.schema.json` | Bevisschema för release-acceptans — se [QUALITY_EVIDENCE_CONTRACT.md](QUALITY_EVIDENCE_CONTRACT.md)                  |
+| `quality/release-acceptance.schema.json` | Release-acceptans bevisschema — se [QUALITY_EVIDENCE_CONTRACT.md](QUALITY_EVIDENCE_CONTRACT.md)                      |
 | `release/`                               | Ändringsloggavstämningar och wreq-js inbyggda manifest, licensinventering och meddelanden                            |
 
 ## `changelog.d/` — ändringsloggfragment

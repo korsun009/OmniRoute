@@ -491,7 +491,6 @@ Darvoza inventarizatsiyasi va siyosatlari: [QUALITY_GATES.md](QUALITY_GATES.md).
 | `quality/eslint-suppressions.json`       | `npm run lint` tomonidan qo'llaniladigan muzlatilgan ESLint bostirishlari                                                               |
 | `quality/gate-manifest.json`             | Darvoza manifesti `scripts/quality/gate-manifest.mjs` tomonidan tekshirildi                                                             |
 | `quality/vitest-exclusions.json`         | `vitest.quarantine.config.ts` uchun karantin inventarizatsiyasi                                                                         |
-| `quality/skill-templates/`               | Kanonik SKILL.md shablonlari `scripts/quality/check-skill-contract.mjs` tomonidan tekshiriladi                                          |
 | `quality/release-acceptance.schema.json` | Chiqarish-qabul qilish dalillar sxemasi — qarang [QUALITY_EVIDENCE_CONTRACT.md](QUALITY_EVIDENCE_CONTRACT.md)                           |
 | `release/`                               | Changelog solishtirishlari va wreq-js mahalliy manifestlari, litsenziya inventarlari va bildirishnomalari                               |
 

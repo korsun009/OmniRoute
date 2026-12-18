@@ -4,7 +4,7 @@
 
 ---
 
-**OmniCopilot** idinaragdag ang iyong mga OmniRoute chat na modelo at combo sa native Copilot Chat na tagapili ng modelo. Gamitin ang kasalukuyang mga chat at ahente ng workflow ng editor, na may tool calling at vision kapag sinusuportahan ng napiling modelo.
+**OmniCopilot** idinaragdag ang iyong mga OmniRoute chat na modelo at combo sa native Copilot Chat na tagapili ng modelo. Gamitin ang kasalukuyang chat at mga daloy ng trabaho ng ahente, na may tool calling at vision kapag sinusuportahan ng napiling modelo.
 
 |                                |                                                                                                                                                           |
 | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -12,13 +12,13 @@
 | **I-install (Buksan ang VSX)** | [Ang bukas na VSX](https://open-vsx.org/extension/diegosouzapw/omnicopilot) — ay nangangailangan ng katugmang tagapagbigay ng modelo ng wika at chat APIs |
 | **Pinagmulan / isyu**          | [github.com/cheaper-inference/OmniCopilot](https://github.com/cheaper-inference/OmniCopilot) (MIT)                                                        |
 | **Nangangailangan**            | VS Code 1.104 + (1.122 + para gamitin ito nang walang GitHub sign-in o Copilot plan)                                                                      |
-| **Kasalukuyang release**       | OmniCopilot v1.5.3 sa parehong mga tindahan (inilabas noong 2026-11-29)                                                                                   |
+| **Kasalukuyang release**       | OmniCopilot v1.5.5 sa parehong mga tindahan (inilabas noong 2026-12-13)                                                                                   |
 
 Naka-on ang snapshot ng tindahan** 2026-12-02 (13:25 UTC)** , kasalukuyang release:** 54,469 Marketplace na pag-install** at** 23,856 Buksan ang VSX download** . Ito ay iba't ibang sukatan ng tindahan, hindi isang pinagsamang bilang ng user. Mga Pinagmulan: [Marketplace](https://marketplace.visualstudio.com/items?itemName=diegosouzapw.omnicopilot) at [Open VSX API](https://open-vsx.org/api/diegosouzapw/omnicopilot/latest).
 
-Ang pagkakaroon ng bukas na VSX ay hindi mismo nagtatatag ng pagiging tugma sa bawat editor na gumagamit ng pagpapatala na iyon. Suriin ang chat ng editor at suporta API na modelo ng wika.
+Ang pagkakaroon ng bukas na VSX ay hindi mismo nagtatatag ng pagiging tugma sa bawat editor na gumagamit ng pagpapatala na iyon. Tingnan ang chat ng editor at suporta API na modelo ng wika.
 
-> **Walang Copilot subscription ang kailangan para sa BYOK chat sa VS Code 1.122 +.** Sinusuportahan Microsoft ang chat, mga tool at MCP nang walang GitHub sign-in kapag ang isang provider ay na-configure. Sa VS Code 1.104–1.121 gumagana pa rin ang extension, ngunit nangangailangan ang VS Code ng naka-sign-in Copilot plan. Ang mga inline na suhestyon at feature na nakabatay sa pag-embed ay nananatili sa labas ng provider API at nangangailangan pa rin ng Copilot; Maaaring i-disable ng mga admin Copilot Business/Enterprise ang mga provider ng modelong third-party ayon sa patakaran; ang isang tinidor ay nagpapakita lamang ng mga modelo kung ito ay nagpapatupad ng chat-provider API. Maaari pa ring magkaroon ng mga singil ang paggamit ng upstream provider. Tingnan ang [mga tala sa paglabas ng VS Code 1.122](https://code.visualstudio.com/updates/v1_122#_use-byok-without-a-github-sign-in) at [gabay sa modelo ng wika](https://code.visualstudio.com/docs/agent-customization/language-models).
+> **Walang Copilot subscription ang kailangan para sa BYOK chat sa VS Code 1.122 +.** Sinusuportahan Microsoft ang chat, mga tool at MCP nang walang GitHub sign-in kapag na-configure ang isang provider. Sa VS Code 1.104–1.121 gumagana pa rin ang extension, ngunit nangangailangan ang VS Code ng naka-sign-in Copilot plan. Ang mga inline na suhestyon at feature na nakabatay sa pag-embed ay nananatili sa labas ng provider API at nangangailangan pa rin ng Copilot; Maaaring i-disable ng mga admin Copilot Business/Enterprise ang mga provider ng modelong third-party ayon sa patakaran; ang isang tinidor ay nagpapakita lamang ng mga modelo kung ito ay nagpapatupad ng chat-provider API. Maaari pa ring magkaroon ng mga singil ang paggamit ng upstream provider. Tingnan ang [mga tala sa paglabas ng VS Code 1.122](https://code.visualstudio.com/updates/v1_122#_use-byok-without-a-github-sign-in) at [gabay sa modelo ng wika](https://code.visualstudio.com/docs/agent-customization/language-models).
 
 ---
 

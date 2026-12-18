@@ -377,13 +377,19 @@ Vahemälu teadlik pakkimine on** alati sees** — pole konfiguratsiooni vaja. Se
 
 OpenRouter loetakse vahemälu pakkujaks ainult `anthropic/*` mudelite puhul: Claude koodipäringud säilitavad oma `cache_control` katkestuspunktid (maksimaalselt 4) ja valvur kaitseb eesliidet, samas kui kõik teised OpenRouter perekonnad (`openai/`, `google/`, `qwen/`, …) jäävad tühjaks ja valveta.
 
+#### Prefiksi stabiilsus (veerevad katkestuspunktid)
+
+Pakkuja sobitab vahemällu salvestatud eesliite sisu järgi, mitte selle järgi, kus katkestuspunkt asub —, vaid murdepunkt otsustab, milline eesliide vahemällu salvestatakse** üldse** . Kui klient liigutab oma murdepunkti igal pöördel (Claude kood tähistab teist-viimast sõnumit), loob teisendus, mis käitub märgitud plokis erinevalt, keha, mille varased sõnumid markeri edenedes muutuvad. Pakkuja sobitab seejärel ainult kuni viimase katkestuspunktini, mis ikka ühtib — tavaliselt küsib süsteem — ja esitab kõik pärast seda uuesti arve.
+
+Kompressioon peab seetõttu jääma a** sisu puhas funktsioon** : `cache_control` on metaandmed, mis kantakse läbi puutumatult, mitte kunagi põhjust plokki vahele jätta. See reegel seob sõnumipõhiseid mootoreid; `session-dedup` (selleks seansiks juba saadetud sisu), `read-lifecycle` (ainult pärast seda, kui hilisem read/write puudutab sama rada) ja progresseeruv vananemine (pöördekaugus) ei ole ainult sõnumi funktsioonid, mistõttu on need ID-d väljaspool deterministlikku memode valget loendit (`open-sse/services/compression/resultMemo.ts:59`). `open-sse/services/compression/engines/rtk/index.ts` tihendab sel põhjusel märgitud `tool_result` täpselt nagu märgistamata (regressioon: `tests/unit/compression/rtk-cache-control-preserve.test.ts`) ja reaalajas tsoon (`liveZone.ts`) jõustab sama reegli ühe taseme võrra kõrgemal, kasutades külmutatud baidistabiilset eesliidet ja kattes ainult praeguse päringu markerid.
+
 ### Progressiivne vananemine
 
-Pikad vestlused koguvad palju sõnumite pöördeid, kuid vanemad vestlused muutuvad vähem oluliseks. `progressiveAging.ts` moodul** halvendab sõnumeid pöördekauguse võrra** (kaugus mõõdetuna vestluse lõpust). Tarnitud vaikeseadetega (`verbatim: 2, light: 2, moderate: 3`):
+Pikad vestlused koguvad palju sõnumite pöördeid, kuid vanemad vestlused muutuvad vähem oluliseks. `progressiveAging.ts` moodul** halvendab sõnumeid pöördekauguse võrra** (vahemaa mõõdetuna vestluse lõpust). Tarnitud vaikeseadetega (`verbatim: 2, light: 2, moderate: 3`):
 
 - **Viimased 2 pööret (kaugus ≤ 2)** : Sõna-sõnalt
 - **Kaugus 3** : Cavemani kokkusurumine (täiteaine eemaldamine)
-- **Kaugus 4 +** : abisõnumite kokkuvõte; kasutajateateid vähendatakse nende esimesele reale, maksimaalselt 120 tähemärki; muud rollid puutumata. Süsteemiviibad, juba vanad sõnumid ja uusim kasutajateade hoitakse alati sõna-sõnalt, olenemata kaugusest. Midagi ei jäeta otse välja ja `light` riba pole tarnitud vaikeväärtustega (`light` võrdub `verbatim`) kättesaamatu.
+- **Kaugus 4 +** : abisõnumite kokkuvõte; kasutajateateid vähendatakse nende esimesele reale, maksimaalselt 120 tähemärki; muud rollid puutumata. Süsteemiviipasid, juba vananenud teateid ja uusimat kasutajateadet hoitakse alati sõna-sõnalt, olenemata kaugusest. Midagi ei jäeta otse välja ja `light` riba pole tarnitud vaikeväärtustega (`light` võrdub `verbatim`) kättesaamatu.
 
 #### Koodi näide
 
@@ -422,7 +428,7 @@ Koopainimese väljundrežiim lisab** süsteemijuhised** mis küsib mudelilt enda
 
 #### Kuidas see toimib
 
-See režiim ei tihenda sisendit. See lisab süsteemiviipale käsuploki (vaadake allpool jaotist Kuidas süstimine töötab) ja mis tahes päringu jaoks valitud sisendi tihendusrežiim töötab ka pärast seda plokki kandval kehal. Enne jagatud piiride klauslit, millega iga tase lõpeb, on inglise keele `full` tase järgmine:
+See režiim ei tihenda sisendit. See lisab süsteemiviipale käsuploki (vaadake allpool jaotist Kuidas süstimine töötab) ja mis tahes päringu jaoks valitud sisendi tihendusrežiim töötab ka pärast seda plokki kandval kehal. Enne jagatud piiride klauslit, millega iga tase lõpeb, on ingliskeelne `full` tase järgmine:
 
 > "Vastage lühidalt nagu nutikas koopamees. Loobuge artiklitest (a/an/the), täiteainest (just/really/basically/actually/simply), meeldivatest asjadest, maandamisest. Fragmendid OK. Lühikesed sünonüümid (suured mitte ulatuslikud, parandage mitte rakendage). Hoidke kogu tehniline sisu, kood, vead, URLs, identifikaatorid täpsed."
 
@@ -450,7 +456,7 @@ Kombokompositsioon** Väljundrežiim** toggle (`outputMode`, tase `outputModeInt
 
 ### Väljundistiilid (kataloog)
 
-Ülaltoodud Cavemani väljundrežiim on** pärand ühe stiili tee** . 4. etapp üldistas selle koostatavate väljundstiilide kataloogiks: `OUTPUT_STYLE_CATALOG` in `open-sse/services/compression/outputStyles/catalog.ts`. Iga stiil on süsteemiviip, mis küsib mudelilt endalt odavamat väljundit; stiile saab lubada koos ja need sisestatakse kataloogi järjekorras.
+Ülaltoodud Cavemani väljundrežiim on** pärand ühe stiili tee** . 4. etapp üldistas selle koostatavate väljundstiilide kataloogiks: `OUTPUT_STYLE_CATALOG` in `open-sse/services/compression/outputStyles/catalog.ts`. Iga stiil on süsteemikäsk, mis küsib mudelilt endalt odavamat väljundit; stiile saab lubada koos ja need sisestatakse kataloogi järjekorras.
 
 | Stiil                             | `id`            | Mida see teeb                                                                                                                                                                                                                                                | Õppekeeled                                    |
 | --------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------- |
@@ -462,7 +468,7 @@ Kombokompositsioon** Väljundrežiim** toggle (`outputMode`, tase `outputModeInt
 | Antislop koopia ja inimfilter     | `antislop-copy` | Konkreetne koopia (ilma kriipsuta, üldine CTAs, moesõnad, vestlusrobotite sulgurid, väljamõeldud faktid) pluss inimeste reeglid: WCAG AA kontrast, nähtav fookus, klaviatuuri katvus, empty/loading/error olekud, mobiili reflow.                            | et, pt-BR, es, de, fr, it, ru, zh, ja, id, vi |
 | Terse CJK (文言)                  | `terse-cjk`     | `full`/`ultra` vastus klassikalises hiina keeles (文言); `lite` küsib ainult lühikesi vastuseid ilma funktsioonisõnadeta, meeldivate sõnade või kaunistusteta.                                                                                               | zh (kohapiiranguga, vt allpool)               |
 
-Igal stiilil on kolm intensiivsuse taset — `lite`, `full`, `ultra` — ja iga tase lõpeb jagatud piiride klausliga (`SHARED_BOUNDARIES` in `outputMode.ts`), mis hoiab koodiplokid, failiteed, käsud, vead ja URLs täpsed. `terse-prose` ja `terse-cjk` taseme tekstid lisavad sellele loendile identifikaatorid.
+Igal stiilil on kolm intensiivsuse taset — `lite`, `full`, `ultra` — ja iga tase lõpeb jagatud piiride klausliga (`SHARED_BOUNDARIES` in `outputMode.ts`), mis hoiab koodiplokid, failiteed, käsud, vead ja URLs täpsed. `terse-prose` ja `terse-cjk` taseme tekstid lisavad sellesse loendisse identifikaatorid.
 
 `terse-cjk` on kahes kohas lokaadiga seotud `zh` -ga. Tihendussätete lehel kuvatakse selle rida ainult siis, kui armatuurlaua UI keel on hiina keel (`zh-CN` või `zh-TW`), ja `applyOutputStyles()` sisestab selle ainult siis, kui päringu lahendatud keel (vt Keelevalik allpool) on `zh`. Rea peitmine ei tühjenda salvestatud `terse-cjk` -valikut: sätted API aktsepteerivad mis tahes stiili ID-d ja muude stiilide salvestamine lehel säilitab selle. Taotluse ajal on `applyOutputStyles()` keelekontroll ainus lokaadi värav.
 
@@ -470,7 +476,7 @@ Igal stiilil on kolm intensiivsuse taset — `lite`, `full`, `ultra` — ja iga 
 
 `applyOutputStyles()` (`open-sse/services/compression/outputStyles/apply.ts`) lahendab valiku kataloogi alusel (tundmatud ID-d ja lokaadiga mittevastavad stiilid jäetakse välja, mitte kunagi viga; valik, mis lahendab stiili puudumise, jätab keha muutmata, jäetakse vahele kui `no_styles`), ühendab valitud juhised kataloogi järjekorras, lisab piiriklausli** üks kord** (pluss turvaklausel `SAFETY_BOUNDARIES` või selle tõlge, kui `less-code` või `ponytail` on valitud) ja alustab plokki ühe idempotentsusmarkeriga (`[OmniRoute Output Styles]`), nii et uuesti rakendamine on no-op. Kui lahendatud keeles (vt Keelevalik allpool) on tõlge, sisestatakse inglise keele asemel lokaliseeritud käsk.
 
-Mittetühja `messages` massiiviga keha puhul käivitatakse idempotentsuse kontroll enne sisu ümbersõitu: kui `[OmniRoute Output Styles]` marker on juba ülataseme `system` väljal (string või sisuploki massiiv) või stringi sisuga süsteemisõnumis, jäetakse keha `already_applied` na muutmata ja märksõna kontrollimist ei toimu. Vastasel juhul kontrollib sisu ümbersõit (`shouldBypassCavemanOutputMode()` in `open-sse/services/compression/outputMode.ts`) kolme viimase sõnumi teksti, olenemata nende rollist, ja jätab kogu pöörde stiilid vahele, kui tekst vastab selle turvalisuse, pöördumatu tegevuse või selgituse märksõnadele või järjestustundlikule jadale: `first`, `then`, `after that`, `before`, `rollback` või 2 sees `backup` `delete`, `drop`, `migrate`, `deploy` või `release`. Möödaviik töötab, kui** Automaatse selguse ümbersõit** toggle (`cavemanOutputMode.autoClarity`, vaikimisi sees) on sees; lüliti väljalülitamine jätab märksõna kontrolli vahele.
+Mittetühja `messages` massiiviga keha puhul käivitatakse idempotentsuse kontroll enne sisu ümbersõitu: kui `[OmniRoute Output Styles]` marker on juba ülataseme `system` väljal (string või sisuploki massiiv) või stringi sisuga süsteemisõnumis, jäetakse keha `already_applied` na muutmata ja märksõna kontrollimist ei toimu. Vastasel juhul kontrollib sisu ümbersõit (`shouldBypassCavemanOutputMode()` in `open-sse/services/compression/outputMode.ts`) kolme viimase sõnumi teksti, olenemata nende rollist, ja jätab kogu pöörde stiilid vahele, kui tekst vastab selle turvalisuse, pöördumatu tegevuse või selgituse märksõnadele või järjestustundlikule jadale: `first`, `then`, `after that`, `before`, `rollback` või 2 sees `backup` `delete`, `drop`, `migrate`, `deploy` või `release`. Möödaviik töötab, kui** Automaatne selguse ümbersõit** toggle (`cavemanOutputMode.autoClarity`, vaikimisi sees) on sees; lüliti väljalülitamine jätab märksõna kontrolli vahele.
 
 Kui möödaviik laseb pöörde läbi, asetab `placeSystemInstruction()` (sama fail), mis ei loo kunagi uut `messages[0]`, ploki esimesse, mille ta leiab:
 
@@ -483,7 +489,7 @@ Ilma `messages` massiivita (või tühja massiiviga) keha puhul sisu möödaviigu
 
 #### Kuidas lubada
 
-Juhtpaneelil:** Tihenduskontekst → Tihendusseaded** (`/dashboard/context/settings`), Väljastusstiilide jaotis: üks rida stiili kohta on/off lüliti ja tasemevalijaga. Stiilid sisestatakse siis, kui tihendamine on sisse lülitatud (lehe põhilüliti, `enabled`). The** Automaatse selguse ümbersõit** lüliti on peal** Koopamees** leht (`/dashboard/context/caveman`), selle** Väljundrežiim** kaardile. Programmiliselt säilitab tihendamise konfiguratsioon valiku järgmiselt:
+Juhtpaneelil:** Tihenduskontekst → Tihendusseaded** (`/dashboard/context/settings`), Väljastusstiilide jaotis: üks rida stiili kohta on/off lüliti ja tasemevalijaga. Stiilid sisestatakse siis, kui tihendamine on sisse lülitatud (lehe põhilüliti, `enabled`). The** Automaatne selguse ümbersõit** lüliti on peal** Koopamees** leht (`/dashboard/context/caveman`), selle** Väljundrežiim** kaardile. Programmiliselt säilitab tihendamise konfiguratsioon valiku järgmiselt:
 
 ```json
 {
@@ -514,7 +520,7 @@ Pärast strateegia vasteid, isegi sellist, mis ei päästa midagi, hilisemaid st
 
 #### Millal kasutada
 
-Tööriista tulemuse tihendamine on agressiivse mootori 1. samm (`compressAggressive()` in `open-sse/services/compression/aggressive.ts`), seega töötab see agressiivses režiimis ja virnastatud konveieri `aggressive` etapis. See tihendab OpenAI-kujulisi `tool` ja `function` sõnumeid ning teksti Anthropic `tool_result` plokkides. Igal strateegial on `aggressive.toolStrategies` all oma lüliti, mis kõik on vaikimisi sisse lülitatud. Armatuurlaual asuvad lülitid Cavemani lehel** Täiustatud** kuva, kui pakkimine on sisse lülitatud ja vaikerežiim on Agressiivne.
+Tööriista tulemuse tihendamine on agressiivse mootori 1. samm (`compressAggressive()` in `open-sse/services/compression/aggressive.ts`), seega töötab see agressiivses režiimis ja virnastatud konveieri `aggressive` etapis. See tihendab OpenAI-kujulisi `tool` ja `function` sõnumeid ning teksti Anthropic `tool_result` plokkides. Igal strateegial on `aggressive.toolStrategies` all oma lüliti, mis kõik on vaikimisi sisse lülitatud. Armatuurlaual asuvad lülitid Cavemani lehel** Täpsemalt** kuva, kui tihendamine on sisse lülitatud ja vaikerežiim on Agressiivne.
 
 ### Virnastatud torujuhe
 

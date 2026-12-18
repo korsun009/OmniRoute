@@ -489,6 +489,8 @@ Pléanna gaolmhara: [#7126](https://github.com/cheaper-inference/OmniRoute/discu
 
 > Athainmnithe in #7274 ón Codex-amháin `codexSessionAffinityTtlMs`. Glactar leis an eochair oidhreachta fós mar ailias inléite amháin; ba cheart do chumraíochtaí nua `sessionAffinityTtlMs` a úsáid . Baineann cleamhnas anois le** ar bith** soláthraí nuair a bhíonn an TTL thuas `0`, ní hamháin Codex — féach cleamhnas Seisiún [`docs/architecture/RESILIENCE_GUIDE.md`](../architecture/RESILIENCE_GUIDE.md) →.
 
+> **Qoder agus soláthraithe eile.** Tá an socrú domhanda agus coinnítear an bioráin in aghaidh an tsoláthraí, mar sin coinníonn TTL os cionn `0` cuntas Qoder amháin le haghaidh seisiún amháin. Tógann OmniRoute an eochair seisiúin ó cheanntásc seisiúin (`x-session-id`, `x-codex-session-id`, `x-omniroute-session`, `x-claude-code-session-id`), ón gcorp (`metadata.session_id`, `conversation_id`, `session_id`, `prompt_cache_key`), nó eile ó hash den chéad teachtaireacht úsáideora. Leis an TTL ag `0` (an réamhshocrú), is féidir le teaglama gach cas a sheoladh chuig cuntas Qoder difriúil, agus cailleann cas a bhogann go cuntas eile taisce pras an chéad cheann. Ar an iompar PAT tosaíonn OmniRoute próiseas `qodercli` nua do gach iarratas, mar sin coinníonn cleamhnas an cuntas ach ní seisiún cliant Qoder é. Féach [Qoder sa Treoir do Sholáthraithe](../getting-started/PROVIDERS-GUIDE.md#qoder-choose-the-credential-transport).
+
 **Cad a bhriseann nuair a fhanann sé ag 0**
 
 Déanann an straitéis gníomhach teaglama gach cas de chomhrá Codex il-uaine a stiúradh go neamhspleách agus is féidir teacht i dtír ar a** cuntas difriúil in aghaidh an uain** . Briseann sé sin leanúnachas seisiún in aghaidh an tsrutha / pras-taisce. Ní théann OmniRoute i gcomhairle ach le ceanntásca seisiúin Codex (`x-codex-session-id` / `x-session-id` / `x-omniroute-session`) agus réimsí coirp mar `prompt_cache_key` / `session_id` nuair is mó an TTL ná `0` (`extractSessionAffinityKey` in `src/sse/services/auth.ts`).
@@ -503,7 +505,7 @@ Socraigh an TTL** os cionn an fhad a bhfuiltear ag súil leis ón mballa don tas
 | Thar oíche / ~ 12h   | `43200` (12 uair)           | `43200000`             |
 | Lá iomlán            | `86400` (24h, uasmhéid)     | `86400000`             |
 
-Tá rogha an diúltaithe d’aon ghnó: b’fhearr leis an gcleamhnas a dhíchumasú ualach-chothromú trasna cuntas; rud a chumasaíonn sé i bhfabhar leanúnachais ar feadh seisiún fada gníomhairí amháin. Déanann an treoir seo** nach bhfuil** athraigh an réamhshocraithe — ní mór d'oibreoirí atá ag rith tascanna fada Codex tarraingt isteach.
+Tá rogha an diúltaithe d’aon ghnó: b’fhearr leis an gcleamhnas a dhíchumasú ualach-chothromú trasna cuntas; rud a chumasaíonn sé i bhfabhar leanúnachais ar feadh seisiún fada gníomhairí amháin. Déanann an treoir seo** nach bhfuil** athraigh na hoibreoirí — réamhshocraithe a ritheann tascanna fada Codex ní mór diúltaithe isteach.
 
 ### 2. Sruth am istigh díomhaoin — ná maraíonn casadh réasúnaíochta ciúine
 
@@ -511,11 +513,11 @@ Tá rogha an diúltaithe d’aon ghnó: b’fhearr leis an gcleamhnas a dhíchum
 
 **Cad a bhriseann ag an réamhshocraithe**
 
-Casadh réasúnaíochta / uirlis Codex a fhanann ina thost ar feadh níos mó ná 10 nóiméad le** gan smután in aghaidh srutha fíor** atá dúnta i bhfeidhm ag an faire díomhaoin SSE (`open-sse/utils/stream.ts`). Is minic a fheiceann an cliant titim nasc lom — a mheaitseáil “stoptha go huathoibríoch gan aon fhógra.”
+Casadh réasúnaíochta / uirlis Codex a fhanann ina thost ar feadh níos mó ná 10 nóiméad le** gan smután in aghaidh srutha fíor** atá dúnta i bhfeidhm ag an faire díomhaoin SSE (`open-sse/utils/stream.ts`). Is minic a fheiceann an cliant titim nasc lom — ag teacht le “stopadh go huathoibríoch gan aon fhógra.”
 
-Sonraí criticiúla: OmniRoute's sintéiseach SSE** ní athshocraíonn buille croí** an clog díomhaoin. Ní dhéantar ach smután coirp in aghaidh an tsrutha a nuashonrú `lastChunkTime`. Breathnaíonn samhail chiúin atá fós ag “smaoineamh” mar an gcéanna le samhail in aghaidh an tsrutha stoptha ó thaobh an faireora de.
+Sonraí criticiúla: OmniRoute's sintéiseach SSE** ní athshocraíonn buille croí** an clog díomhaoin. Ní dhéantar ach smután coirp in aghaidh an tsrutha a nuashonrú `lastChunkTime`. Breathnaíonn samhail chiúin atá fós “ag smaoineamh” mar an gcéanna le samhail stoptha in aghaidh an tsrutha ó dhearcadh an mhaoir faire.
 
-Neamhghníomhaíocht choirp ghaolmhar Undici: `FETCH_BODY_TIMEOUT_MS` (mainneachtainí ag an mbonnlíne céanna 10 nóiméad freisin; díchumasaíonn `0` é). Maidir le sruthú, ní chlúdaíonn `FETCH_TIMEOUT_MS` ach socrú naisc / na chéad cheanntásca — nuair a bhíonn an sruth gníomhach, tá stallaí á rialú ag `STREAM_IDLE_TIMEOUT_MS` agus `FETCH_BODY_TIMEOUT_MS`.
+Neamhghníomhaíocht choirp ghaolmhar Undici: `FETCH_BODY_TIMEOUT_MS` (réamhshocraithe freisin go dtí an bonnlíne 10 nóiméad céanna; díchumasaíonn `0` é). Maidir le sruthú, ní chlúdaíonn `FETCH_TIMEOUT_MS` ach socrú naisc / na chéad cheanntásca — nuair a bhíonn an sruth gníomhach, tá stallaí á rialú ag `STREAM_IDLE_TIMEOUT_MS` agus `FETCH_BODY_TIMEOUT_MS`.
 
 **Molta le haghaidh tasc amháin il-uair an chloig**
 
@@ -561,7 +563,7 @@ D'athrófaí iompar do gach cliant mar shampla, ní hamháin Codex. Déan na sna
 
 ### Ag diagnóisíodh ciorruithe díomhaoin
 
-Nuair a lasann an faire díomhaoin, logálann OmniRoute líne atá múnlaithe mar:
+Nuair a bhuailtear an faire díomhaoin, logálann OmniRoute líne mar a leanas:
 
 ```text
 [STREAM] Idle timeout: no data from codex for 600000ms (model: cx/gpt-5.5)

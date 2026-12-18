@@ -664,11 +664,11 @@ Aby zapoznać się z pełnym odwołaniem do zmiennych środowiskowych, zobacz [R
 
 **xAI (`xai/`)** — Grok natywny: `xai/grok-4.3`, `xai/grok-4.20-multi-agent-0309`, `xai/grok-4.20-0309-reasoning`, `xai/grok-4.20-0309-non-reasoning`
 
-**Mistral (`mistral/`)** — Hostowane w UE: `mistral/mistral-large-latest`, `mistral/mistral-medium-3-5`, `mistral/mistral-small-latest`, `mistral/codestral-latest` (Mistral wycofuje Codestral 31.12.2026; OmniRoute odrzuca go z 410 od tej daty)
+**Mistral (`mistral/`)** — Hostowany w UE: `mistral/mistral-large-latest`, `mistral/mistral-medium-3-5` (wychodzi na emeryturę 30.04.2027; użyj `mistral/mistral-large-4`), `mistral/mistral-small-latest`, `mistral/codestral-latest` (Mistral wycofuje Codestral 31.12.2026; OmniRoute odrzuca go z 410 od tej daty)
 
 **Zakłopotanie (`pplx/`)** — Rozszerzone wyszukiwanie: `pplx/sonar-deep-research`, `pplx/sonar-reasoning-pro`, `pplx/sonar-pro`, `pplx/sonar`
 
-**Together AI (`together/`)** — Open source: `together/meta-llama/Llama-3.3-70B-Instruct-Turbo-Free` (bezpłatny), `together/meta-llama/Llama-Vision-Free`, `together/deepseek-ai/DeepSeek-R1-Distill-Llama-70B-Free`, `together/deepseek-ai/DeepSeek-R1`, `together/Qwen/Qwen3-235B-A22B`, `together/meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8`
+**Together AI (`together/`)** — Otwarte oprogramowanie: `together/meta-llama/Llama-3.3-70B-Instruct-Turbo-Free` (bezpłatny), `together/meta-llama/Llama-Vision-Free`, `together/deepseek-ai/DeepSeek-R1-Distill-Llama-70B-Free`, `together/deepseek-ai/DeepSeek-R1`, `together/Qwen/Qwen3-235B-A22B`, `together/meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8`
 
 **Fireworks AI (`fireworks/`)** — Szybkie wnioskowanie: `fireworks/accounts/fireworks/models/kimi-k2p6`, `fireworks/accounts/fireworks/models/minimax-m2p7`, `fireworks/accounts/fireworks/models/qwen3p6-plus`, `fireworks/accounts/fireworks/models/glm-5p1`, `fireworks/accounts/fireworks/models/deepseek-v4-pro`
 
@@ -695,13 +695,13 @@ gcloud auth application-default login
 export GOOGLE_CLOUD_PROJECT=my-vertex-project
 ```
 
-Uruchom OmniRoute w tym środowisku. W** Panel kontrolny → Dostawcy** , dodaj** Wierzchołek AI** Lub** Partnerzy Vertex AI** połączenie. Pozostaw pole danych uwierzytelniających puste, wprowadź projekt Google Cloud ID jeśli chcesz zastąpić projekt serwera, i wybierz region. Domyślny region to `us-central1`. Używać** Sprawdzać** aby potwierdzić, że serwer może uzyskać token przed zapisaniem.
+Uruchom OmniRoute w tym środowisku. W** Panel kontrolny → Dostawcy** , dodaj A** Wierzchołek AI** Lub** Partnerzy Vertex AI** połączenie. Pozostaw pole danych uwierzytelniających puste, wprowadź projekt Google Cloud ID jeśli chcesz zastąpić projekt serwera, i wybierz region. Domyślny region to `us-central1`. Używać** Sprawdzać** aby potwierdzić, że serwer może uzyskać token przed zapisaniem.
 
 Dostarczony klucz API lub dane uwierzytelniające konta usługi mają pierwszeństwo. Gdy pole jest puste, OmniRoute sprawdza `GOOGLE_APPLICATION_CREDENTIALS` konto usługi lub plik JSON autoryzowanego użytkownika, następnie lokalny plik ADC utworzony przez gcloud, a następnie dołączone konto usługi w Google Cloud. Uruchom gcloud, gdzie proces OmniRoute może odczytać swój plik ADC. W przypadku zdalnego serwera lub kontenera podaj poświadczenia w tym środowisku.
 
 Projekt połączenia ma pierwszeństwo przed `GOOGLE_CLOUD_PROJECT` i `GCLOUD_PROJECT`. Jeśli żadna nie jest ustawiona, plik konta usługi lub środowisko wykonawcze Google Cloud może dostarczyć projekt. Plik ADC użytkownika gcloud może ustawić projekt przydziału niezależnie od projektu zasobów Vertex. Zobacz [przewodnik konfiguracji ADC Google Cloud](https://docs.cloud.google.com/docs/authentication/provide-credentials-adc) i [wymagania projektu dotyczące przydziału REST](https://docs.cloud.google.com/docs/authentication/rest).
 
-**Inni kompatybilni dostawcy** (wybrane): `cohere`, `databricks`, `snowflake`, `together`, `vertex`, `alibaba`, `alibaba-cn`, `bedrock` (przez `aws-bedrock`), `azure-ai`, `openrouter` (katalog przejściowy), `siliconflow`, `hyperbolic`, `huggingface`, `featherless-ai`, `cloudflare-ai`, `scaleway`, `deepinfra`, `vercel-ai-gateway`, `bazaarlink`, `friendliai`, `nous-research`, `reka`, `volcengine`, `ai21`, `gigachat`. Każdy z nich utrzymuje własną listę modeli w `providerRegistry.ts` i może być automatycznie synchronizowany, gdy dostawca udostępnia punkt końcowy `/models`.
+**Inni kompatybilni dostawcy** (wybrane): `cohere`, `databricks`, `snowflake`, `together`, `vertex`, `alibaba`, `alibaba-cn`, `bedrock` (przez `aws-bedrock`), `azure-ai`, `openrouter` (katalog przejściowy), `siliconflow`, `hyperbolic`, `huggingface`, `featherless-ai`, `cloudflare-ai`, `scaleway`, `deepinfra`, `vercel-ai-gateway`, `bazaarlink`, `friendliai`, `nous-research`, `reka`, `volcengine`, `ai21`, `gigachat`. Każdy z nich utrzymuje własną listę modeli w `providerRegistry.ts` i może być automatycznie synchronizowany, gdy dostawca udostępni punkt końcowy `/models`.
 
 **Uwaga dotycząca modelu IDs:** OmniRoute używa natywnego IDs dostawcy (`claude-opus-4-8`, `gpt-5.5`, `glm-5.1`, `MiniMax-M2.7`, `kimi-k2.5`, `grok-4.20-0309-reasoning`). Niektóre IDs zawierają wersje z kropkami, ponieważ tak tego oczekuje API wyższego szczebla. Jeśli modelu nie ma na liście powyżej, uruchom `omniroute models --search <term>` lub naciśnij `GET /api/models/catalog`, aby potwierdzić dostępność.
 
@@ -731,6 +731,12 @@ Uwagi:
 
 - Dostawcy OpenRouter i OpenAI/Anthropic-compatible są zarządzani z poziomu** Dostępne modele** tylko. Ręczne dodawanie, importowanie i automatyczna synchronizacja wszystkich gruntów na tej samej liście dostępnych modeli, więc nie ma osobnej sekcji modeli niestandardowych dla tych dostawców.
 - The** Modele niestandardowe** Sekcja jest przeznaczona dla dostawców, którzy nie udostępniają zarządzanych importów dostępnych modeli.
+
+### Wbudowane Anthropic z niestandardowym punktem końcowym Wiadomości
+
+Aby wysłać wbudowany plik**Anthropic** Połączenie klucza API przez bramę, edytuj połączenie, wybierz** Zaawansowane: zastąp bazę URL** i wprowadź pełny punkt końcowy Messages bramy, na przykład `https://gateway.example/v1/messages?deployment=blue`. OmniRoute używa tego URL do żądań i sprawdzania połączenia. Dodaje `beta=true` tylko wtedy, gdy zapytanie nie ma parametru `beta` i pozostawia resztę zapytania w niezmienionej postaci, więc podpisany URL nadal działa. URL, które nie analizuje lub które nie jest `http` ani `https`, nie spełnia żądania, zamiast wracać do `api.anthropic.com`.
+
+Punkt końcowy dotyczy tylko kluczy API. Token Claude OAuth (`sk-ant-oat…`) na tym połączeniu utrzymuje własny punkt końcowy Anthropic. Tokeny instalacyjne należą do dostawcy kodu Claude, zobacz [Kod Claude z tokenem `claude setup-token`](../providers/CLAUDE_CODE_SETUP_TOKEN.md).
 
 ### Niestandardowi dostawcy kompatybilni z OpenAI
 
@@ -1185,7 +1191,7 @@ Skonfiguruj równoważenie poszczególnych kombinacji** Pulpit nawigacyjny → C
 
 Można ustawić globalne domyślne kombinacje** Pulpit nawigacyjny → Ustawienia → Routing → Domyślne ustawienia kombinacji** . Limity czasu docelowego kombinacji domyślnie dziedziczą limit czasu bieżącego żądania. Używać** Docelowy limit czasu (sekundy)** w przypadku domyślnych kombinacji lub pojedynczej kombinacji tylko wtedy, gdy krótszy limit na cel powinien wywołać szybszy powrót.
 
-Optymalizacje kombinacji z zerowym opóźnieniem są opcjonalne. Wyjechać** Optymalizacje z zerowym opóźnieniem** wyłączone, aby uniemożliwić tym funkcjom opóźnienia ściganie się z celami zastępczymi, pomijanie celów w oparciu o historię TTFT lub kompresowanie żądań zastępczych; włączenie tej opcji umożliwia skonfigurowanie zabezpieczeń, predykcyjnych pominięć TTFT i proaktywną kompresję rezerwową w celu zamiany wierności routing/request na mniejsze opóźnienia.
+Optymalizacje kombinacji z zerowym opóźnieniem są opcjonalne. Wyjechać** Optymalizacje z zerowym opóźnieniem** wyłączone, aby uniemożliwić tym funkcjom opóźnienia ściganie się z celami zastępczymi, pomijanie celów w oparciu o historię TTFT lub kompresowanie żądań zastępczych; włączenie tej opcji umożliwia skonfigurowanie zabezpieczeń, predykcyjnych pominięć TTFT i proaktywną kompresję awaryjną w celu zamiany wierności routing/request na mniejsze opóźnienia.
 
 Wyłączyć** Bufor tokenów rozumowania** gdy dostawcy wyższego szczebla wymagają ścisłych limitów `max_tokens` / `maxOutputTokens`. Po włączeniu routing kombinowany dodaje rezerwę modelu wnioskowania tylko dla modeli ze znanym limitem wyjściowym i pozostawia limit tokenów klienta niezmieniony, gdy wartość bezpiecznego buforowania przekroczy ten limit. Jeśli limit klienta jest już powyżej znanego limitu, OmniRoute ogranicza go do tego limitu przed wysłaniem żądania nadrzędnego.
 
@@ -1208,19 +1214,19 @@ Dostęp przez** Deska rozdzielcza → Health** . Przegląd stanu systemu w czasi
 
 ---
 
-## 🤖 Automatyczne trasowanie (bez konfiguracji)
+## 🤖 Auto-Routing (Zero-config)
 
-OmniRoute jest wyposażony w **automatyczny router oparty na punktacji**, który wybiera najlepszy model dla każdego żądania spośród wszystkich połączonych dostawców — bez konieczności utrzymywania kombinacji. Wystarczy wysłać żądanie z jednym z prefiksów `auto/*`, a OmniRoute na bieżąco utworzy wirtualną kombinację, oceniając kandydatów pod kątem opóźnienia, kosztu, współczynnika powodzenia, dopasowania do kontekstu, przydatności modelu do zadania, ostatnich awarii, limitów oraz stanu mechanizmu circuit breaker.
+OmniRoute jest dostarczana z a** automatyczny router oparty na wynikach** który wybiera najlepszy model dla każdego żądania u każdego podłączonego dostawcy. — nie ma combo do utrzymania. Wystarczy wysłać żądanie z jednym z prefiksów `auto/*`, a OmniRoute na bieżąco złoży wirtualną kombinację, oceniając kandydatów pod kątem opóźnień, kosztów, współczynnika powodzenia, dopasowania kontekstu, przydatności modelu do zadania, ostatnich awarii, limitu i stanu wyłącznika.
 
-| Prefiks        | Kryterium optymalizacji                                                                                                                              |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `auto`         | Zrównoważone ustawienie domyślne (opóźnienie × koszt × współczynnik powodzenia)                                                                      |
-| `auto/coding`  | Zadania programistyczne: preferuje Claude, GPT-5, GLM, Kimi, Qwen Coder i modele DeepSeek do kodowania                                               |
-| `auto/cheap`   | Najniższy koszt $/token, dopuszcza większe opóźnienie                                                                                                |
-| `auto/fast`    | Najniższe opóźnienie, ignoruje koszt                                                                                                                 |
-| `auto/offline` | Tylko lokalni dostawcy (Ollama, vLLM, llama.cpp) — przydatne w środowiskach odizolowanych od sieci                                                   |
-| `auto/smart`   | Najpierw jakość rozumowania (Opus, GPT-5 xhigh, R1, rozumowanie GLM 5.1)                                                                             |
-| `auto/lkgp`    | „Ostatni znany dobry dostawca” — przypina ostatniego dostawcę, którego wywołanie zakończyło się powodzeniem, a następnie korzysta z reguł awaryjnych |
+| Prefiks        | Optymalizuje dla                                                                                                                       |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `auto`         | Zrównoważone ustawienie domyślne (koszt opóźnienia × współczynnik powodzenia × )                                                       |
+| `auto/coding`  | Zadania kodowania: preferuje Claude, GPT-5, GLM, Kimi, Qwen Coder, DeepSeek coders                                                     |
+| `auto/cheap`   | Najniższy $/token, akceptuje większe opóźnienia                                                                                        |
+| `auto/fast`    | Najniższe opóźnienie, ignoruje koszty                                                                                                  |
+| `auto/offline` | Preferuje rezerwę kwotową i stawkową (pakiet `offline-friendly` ). Nie tylko lokalnie: żądania nadal trafiają do połączonych dostawców |
+| `auto/smart`   | Najpierw jakość rozumowania (rozumowanie Opus, GPT-5 xhigh, R1, GLM 5.1)                                                               |
+| `auto/lkgp`    | „Ostatni znany dobry dostawca” — przypina ostatniego odnoszącego sukcesy dostawcę, a następnie powraca do zasad                        |
 
 Przykład:
 
@@ -1235,7 +1241,7 @@ curl -X POST http://localhost:20128/v1/chat/completions \
   }'
 ```
 
-Pełny opis automatycznego routera znajduje się w pliku [AUTO-COMBO.md](../routing/AUTO-COMBO.md) — obejmuje on dostrajanie wag punktacji, dodawanie dostawców do czarnej listy oraz analizowanie decyzji dotyczących trasowania w sekcji **Panel → Auto Combo**.
+Auto-router jest w pełni opisany w [AUTO-COMBO.md](../routing/AUTO-COMBO.md) — włączając w to sposób dostrajania wag punktacji, czarnej listy dostawców i sprawdzania decyzji o routingu w** Deska rozdzielcza → Auto Combo** .
 
 ---
 

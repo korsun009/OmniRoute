@@ -14,15 +14,15 @@ Estas cifras describen cuentas de terceros independientes y condiciones de elegi
 
 **Revisado el 8 de octubre de 2026:** [Cerebras](https://www.cerebras.ai/pricing) ofrece un crédito promocional único de $5 que requiere un método de pago y vence después de 30 días. [Gemini](https://ai.google.dev/gemini-api/docs/rate-limits) publica los límites de tasas project/model/tier ; queda fuera del titular mensual cuantificado.
 
-| Métrico                                            | Fichas / mes       | Significado                                                                                                                                                                                                                                                                      |
-| -------------------------------------------------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Subvención recurrente documentada (constante)**  | **~ 111M**         | nivel libre** quinielas** (catálogo por modelo), cada grupo compartido contado** una vez** . La fuente en vivo detrás `/api/free-tier/summary` y la página de Presupuesto de nivel gratuito del panel.** Utilice este número.**                                                  |
-| **+ primer mes con créditos de registro**          | **~ 111M**         | Créditos de registro únicos + constantes, deduplicados por cuenta.** Solo el primer mes** — no se repite.** Hoy es igual a la cifra constante:** Ningún crédito de registro en el catálogo tiene una cantidad de token público, por lo que no se agrega ninguno.                 |
-| **+ permanentemente gratis, sin límite publicado** | _no-cuantificable_ | `glm-cn` (GLM-4-Flash), `tencent`, `baidu`, `kilo-gateway`, `opencode-zen`, `gemini` — acceso recurrente real, rate/concurrency-limited,** no hay límite de tokens para contar** . Listados, nunca sumados (contarlos en `RPM×24/7` es la inflación que rechazamos).             |
-| **impulso de desbloqueo de depósitos +**           | **+~ 24M**         | Una sola vez** $10** La recarga OpenRouter aumenta su fondo gratuito de 50 → a 1000 req/day. Se informa por separado, por lo que nunca infla el número constante.                                                                                                                |
-| **+ detrás de un control de identidad regional**   | **+~ 7M**          | `modelscope` (Alibaba Cloud vinculante + verificación de nombre real de China continental). Cuota recurrente real, expuesta como `gatedRecurringTokens` / `gatedProviders` y en el tablero. Nunca resumido en el titular: +~ 7M detrás de la verificación de identidad regional. |
+| Métrico                                            | Fichas / mes       | Significado                                                                                                                                                                                                                                                                               |
+| -------------------------------------------------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Subvención recurrente documentada (constante)**  | **~ 135M**         | nivel libre** quinielas** (catálogo por modelo), cada grupo compartido contado** una vez** . La fuente en vivo detrás `/api/free-tier/summary` y la página de Presupuesto de nivel gratuito del panel.** Utilice este número.**                                                           |
+| **+ primer mes con créditos de registro**          | **~ 266M**         | Créditos de registro únicos + constantes, deduplicados por cuenta.** Solo el primer mes** — no se repite.** Hoy es igual a la cifra constante:** Ningún crédito de registro en el catálogo tiene una cantidad de token público, por lo que no se agrega ninguno.                          |
+| **+ permanentemente gratis, sin límite publicado** | _no-cuantificable_ | `glm-cn` (GLM-4-Flash), `tencent`, `baidu`, `kilo-gateway`, `opencode-zen`, `gemini` — acceso recurrente real, rate/concurrency-limited,** no hay límite de tokens para contar** . Listados, nunca sumados (contarlos en `RPM×24/7` es la inflación que rechazamos).                      |
+| **impulso de desbloqueo de depósitos +**           | **+~ 24M**         | Una sola vez** $10** La recarga OpenRouter aumenta su fondo gratuito de 50 → a 1000 req/day. Se informa por separado, por lo que nunca infla el número constante.                                                                                                                         |
+| **+ detrás de un control de identidad regional**   | **+~ 12M**         | `modelscope` (Alibaba Cloud vinculante + verificación de nombre real de China continental). Cuota recurrente real, expuesta como `gatedRecurringTokens` / `gatedProviders` y en el tablero. Nunca resumido en el titular: 12 millones +~ detrás de la verificación de identidad regional. |
 
-**Titular honesto:** _Catálogos OmniRoute**~ 111 millones de tokens gratis** un mes que realmente puedes usar, de 26 grupos con una cuota publicada, además de una larga cola de proveedores permanentemente gratuitos y sin límite. La compresión RTK + Caveman (ahorro de tokens del 15% al 95%) va aún más allá.
+**Titular honesto:** _Catálogos OmniRoute**~ 135 millones de tokens gratis** un mes que realmente puedes usar, de 34 grupos con una cuota publicada, además de una larga cola de proveedores permanentemente gratuitos y sin límite. La compresión RTK + Caveman (ahorro de tokens del 15% al 95%) va aún más allá.
 
 > _Notas históricas. Las figuras siguientes describen el catálogo en ese momento; no son los números de hoy._
 >
@@ -44,7 +44,7 @@ Más grande** documentado** contribuyentes a la cifra real actual: `groq` 24 mil
 
 ## Corrección, noviembre de 2026
 
-Hasta este lanzamiento, esta página y README decían 1,620 millones de tokens gratis al mes. Eso estuvo mal. Cuatro grupos tenían el 93% y los cuatro habían cambiado de proveedor, mientras que nuestro catálogo seguía siendo el mismo. La cifra real hoy es de 111 millones ~ de tokens gratis al mes. La tabla muestra lo que cambió en cada proveedor junto a lo que hicimos mal.
+Hasta este lanzamiento, esta página y README decían 1,620 millones de tokens gratis al mes. Eso estuvo mal. Cuatro grupos tenían el 93% y los cuatro habían cambiado de proveedor, mientras que nuestro catálogo seguía siendo el mismo. La cifra real hoy es de 135 millones ~ de tokens gratis al mes. La tabla muestra lo que cambió en cada proveedor junto a lo que hicimos mal.
 
 | Qué cambió en el proveedor (fecha, fuente)                                                                                          | En qué nos equivocamos (qué, desde cuándo)                                                                                        |
 | ----------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
@@ -73,7 +73,7 @@ Una fila cuenta para las figuras libres cuando todo esto se cumple:
 
 Qué significa cada recuento público:
 
-- **Proveedores con acceso gratuito** (50 hoy: 47 con clave API, 2 sin clave, 1 a través de una cuenta de herramienta): proveedores con al menos una fila de catálogo que da acceso gratuito, según cómo se llega a ella.
+- **Proveedores con acceso gratuito** (79 hoy: 76 con clave API, 1 sin clave, 2 a través de una cuenta de herramienta): proveedores con al menos una fila de catálogo que brinda acceso gratuito, según cómo se llega a ella.
 - **Filas del catálogo con acceso gratuito.** (214 hoy): una fila por proveedor y modelo.
 - **Pools con cuota publicada** (12 hoy): las cuotas compartidas detrás de la cifra real, cada una contabilizada una vez.
 - **Distintos modelos gratuitos** (185 hoy): las filas agrupadas por modelo ID.
@@ -85,9 +85,9 @@ Cada recuento se cataloga, no se prueba por llamada: dice lo que enumera el cat�
 
 Del mismo catálogo proceden tres figuras, auditadas el 23-11-2026:
 
-- **La cifra real, ~ 111 millones de tokens gratis al mes.** Cada cuota compartida se cuenta una vez, por lo que cinco modelos detrás de una asignación diaria son una asignación. Esto es lo que realmente puede utilizar una cuenta de cada proveedor. Los créditos de registro no añaden nada hoy.
-- **La gran cifra, ~ 11.7B resumida fila por fila** , ofertas finalizadas incluidas. Así cuentan otros catálogos. Casi todo es historia: el 94,5% de ofertas que ya no existen. El README marca esta cifra con un asterisco. Su nota a pie de página proporciona la etiqueta de suma de filas, la cifra real y un enlace a esta sección.
-- **El catálogo en vivo, ~ 650M sumado por fila en vivo** : la misma suma fila por fila sin las ofertas finalizadas.
+- **La cifra real, ~ 135 millones de tokens gratis al mes.** Cada cuota compartida se cuenta una vez, por lo que cinco modelos detrás de una asignación diaria son una asignación. Esto es lo que realmente puede utilizar una cuenta de cada proveedor. Los créditos de registro no añaden nada hoy.
+- **La gran cifra, ~ 11.8B resumida fila por fila** , ofertas finalizadas incluidas. Así cuentan otros catálogos. Casi todo es historia: el 94,2% de ofertas que ya no existen. El README marca esta cifra con un asterisco. Su nota al pie proporciona la etiqueta de la suma de las filas, la cifra real y un enlace a esta sección.
+- **El catálogo en vivo, ~ 680M sumado por fila en vivo** : la misma suma fila por fila sin las ofertas finalizadas.
 
 El método fila por fila (`row-sum-v1`) sigue cuatro reglas:
 
@@ -204,7 +204,7 @@ deliberadamente.
 ## Metodología y advertencias
 
 - Los números son** estimaciones de límite superior** de los límites de nivel gratuito documentados de cada proveedor, verificados por última vez el** 2026-11-23** para cada fila con una cuota. Los niveles gratuitos cambian constantemente — a verificar antes de confiar en una cifra.
-- **Lo que realmente avala una entrada.** Ninguna entrada tiene una calificación de confianza por fila, y API no sirve a ninguno — trata cada cifra anterior como una estimación de la misma calidad no declarada. Dos hechos son diferentes, porque están seleccionados a mano en lugar de inferidos: 89 entradas llevan una parada estricta documentada de forma independiente (39 de ellas las filas xKiro, que comparten una asignación diaria), y 41 entradas llevan una divulgación de entrenamiento rápido. `hardStopGuaranteed` se establece solo cuando los propios términos del proveedor dicen que exceder la asignación gratuita rechaza la solicitud en lugar de comenzar a facturarle silenciosamente, con la fuente en un comentario al lado de la entrada; nunca se establece de forma predeterminada `true` y una entrada que nadie ha verificado permanece sin configurar. Por lo tanto, una bandera de parada brusca que falta significa "no establecido", no "se sabe que le facturará".** modo STRICT** (el guardia de enrutamiento `freeAccessPolicy=strict` optativo) solo confía en las entradas que llevan la bandera; todos los demás niveles gratuitos se excluyen como `no-hard-stop` (consulte `open-sse/services/autoCombo/strictZeroCostFilter.ts`). Cuando el guardia filtra un grupo, el registro visible para el operador informa tanto el recuento de exclusión como su participación `no-hard-stop`.
+- **Lo que realmente avala una entrada.** Ninguna entrada tiene una calificación de confianza por fila, y API no sirve a ninguno — trata cada cifra anterior como una estimación de la misma calidad no declarada. Dos hechos son diferentes, porque están seleccionados a mano en lugar de inferidos: 89 entradas llevan una parada estricta documentada de forma independiente (39 de ellas las filas xKiro, que comparten una asignación diaria), y 64 entradas llevan una divulgación de entrenamiento rápido. `hardStopGuaranteed` se establece solo cuando los propios términos del proveedor dicen que exceder la asignación gratuita rechaza la solicitud en lugar de comenzar a facturarle silenciosamente, con la fuente en un comentario al lado de la entrada; nunca está predeterminado en `true` y una entrada que nadie ha verificado permanece sin configurar. Por lo tanto, si falta una bandera de parada brusca significa "no establecido", no "se sabe que le facturará".** modo STRICT** (el guardia de enrutamiento `freeAccessPolicy=strict` optativo) solo confía en las entradas que llevan la bandera; todos los demás niveles gratuitos se excluyen como `no-hard-stop` (consulte `open-sse/services/autoCombo/strictZeroCostFilter.ts`). Cuando el guardia filtra un grupo, el registro visible para el operador informa tanto el recuento de exclusión como su participación `no-hard-stop`.
 - `estMonthlyFreeTokens` = tokens mensuales recurrentes únicamente.** Los créditos de registro únicos no se repiten** y cuentan como 0. Los niveles descontinuados también son 0.
 - Límite de token diario → `monthly = daily × 30`. Sólo RPD documenta → `RPD × ~800 output tokens × 30`. Solo RPM/TPM (sin límite diario) →** destapado** (vea abajo).
 - **Acceso gratuito, pero sin límite de tokens publicado** (`glm-cn`, `tencent`, `baidu`, `kilo-gateway`, `opencode-zen`, `gemini`, `nvidia`): estos son rate/concurrency-limited. Los clasificamos `recurring-uncapped` y** nunca los sumes** — multiplicando `RPM × 24/7 × 30d` produciría un techo de fantasía (la inflación que rechazamos). NVIDIA's API es sólo para uso de prueba; vea su advertencia ToS a continuación.
@@ -220,7 +220,7 @@ La mayoría de las cifras de "tokens gratis por mes" en este espacio son sumas d
 
 - **Cada grupo compartido se cuenta una vez.** Cinco modelos detrás de un subsidio son un subsidio, no cinco. La lectura fila por fila del mismo catálogo y por qué lo imprimimos se encuentra en [Cómo contamos](#how-we-count).
 - **Los límites diarios se convierten, las tasas no.** Un límite tokens/day documentado se convierte en `× 30`; un límite requests/day documentado se convierte en `RPD × ~800 tokens × 30`; un proveedor que solo publica solicitudes por minuto tiene** No** cifra mensual y aparece como _sin tope_, nunca sumada. Multiplicar un tipo límite por 24/7 es la inflación que rechazamos.
-- **Las cuotas detrás de un control de identidad regional se muestran separadas** (`+~7M behind regional identity verification`), porque la mayoría de los lectores no pueden utilizarlos.
+- **Las cuotas detrás de un control de identidad regional se muestran separadas** (+~ 12M detrás de la verificación de identidad regional), porque la mayoría de los lectores no pueden usarlos.
 - **Los créditos de registro son solo para el primer mes** y reportado como una segunda cifra, nunca mezclada con el número constante.
 - **Lo que hace la verificación de los documentos.** `npm run check:docs-counts` (modo de lanzamiento) vuelve a calcular la cifra real, la cifra del primer mes y las dos sumas fila por fila del catálogo, y falla cuando README, esta página o la Guía de niveles gratuitos imprimen un valor diferente o imprimen la cifra grande sin su etiqueta y la real. La tarjeta presupuestaria se vuelve a elaborar a partir de los mismos hechos en el momento de su publicación.
 
@@ -331,14 +331,15 @@ La mayoría de las cifras de "tokens gratis por mes" en este espacio son sumas d
 
 ---
 
-## Nivel gratuito por proveedor (catálogo auditado el 4 de diciembre de 2026)
+## Nivel gratuito por proveedor (catálogo auditado el 16 de diciembre de 2026)
 
-> Generado a partir del catálogo por modelo (`open-sse/config/freeModelCatalog.data.ts`) mediante la actualización derivada. Para cambiar una fila, cambie el catálogo; Las ediciones aquí se sobrescriben. Las filas con un total de token mensual público aparecen primero, y el total más alto primero. Luego vienen las ofertas sin límite según el crédito más alto del primer mes, las ofertas recurrentes sin un total mensual público del proveedor ID, las ofertas de crédito recurrente del proveedor ID, los créditos de registro según el crédito más alto del primer mes y las ofertas sin llave del proveedor ID. El proveedor ID solicita cantidades iguales, siendo los créditos faltantes los últimos. `uncapped*` significa acceso gratuito recurrente sin un límite de token publicado y no aporta tokens mensuales al total público. `not counted` significa que una oferta recurrente no tiene una cuota mensual pública positiva en el catálogo. `not counted` seguido de (`avoid`) marca cuotas recurrentes excluidas por su veredicto ToS. `behind a … check` significa que cada registro gratuito para el proveedor está cerrado, mostrándose el primer registro aplicable. `—` significa que el catálogo no tiene una cantidad de token público para esa celda. Los proveedores cuya oferta finalizó se encuentran en el [nivel Eliminado/sin nivel gratuito](#removed--no-free-tier).
+> Generado a partir del catálogo por modelo (`open-sse/config/freeModelCatalog.data.ts`) mediante la actualización derivada. Para cambiar una fila, cambie el catálogo; Las ediciones aquí se sobrescriben. Las filas con un total de token mensual público aparecen primero, y el total más alto primero. Luego vienen las ofertas sin límite según el crédito más alto del primer mes, las ofertas recurrentes sin un total mensual público del proveedor ID, las ofertas de crédito recurrente del proveedor ID, los créditos de registro según el crédito más alto del primer mes y las ofertas sin llave del proveedor ID. El proveedor ID solicita cantidades iguales y los créditos faltantes son los últimos. `uncapped*` significa acceso gratuito recurrente sin un límite de token publicado y no aporta tokens mensuales al total público. `not counted` significa que una oferta recurrente no tiene una cuota mensual pública positiva en el catálogo. `not counted` seguido de (`avoid`) marca cuotas recurrentes excluidas por su veredicto ToS. `behind a … check` significa que cada registro gratuito para el proveedor está cerrado, mostrándose el primer registro aplicable. `—` significa que el catálogo no tiene una cantidad de token público para esa celda. Los proveedores cuya oferta finalizó se encuentran en el [nivel Eliminado/sin nivel gratuito](#removed--no-free-tier).
 
 | Proveedor        | tipo libre          | tokens/mo real                             | Crédito del primer mes | ToS         | Modelos |
 | ---------------- | ------------------- | ------------------------------------------ | ---------------------- | ----------- | ------- |
 | `groq`           | periódico           | ~ 24M (4 tapas por modelo)                 | —                      | precaución  | 4       |
 | `cloudflare-ai`  | periódico           | ~ 23M                                      | —                      | precaución  | 6       |
+| `dreamprompting` | periódico           | ~ 15M                                      | —                      | precaución  | 1       |
 | `xkiro`          | periódico           | ~ 15M                                      | —                      | precaución  | 38      |
 | `plugsky`        | periódico           | ~ 7.5M                                     | —                      | precaución  | 2       |
 | `zylo-api`       | periódico           | ~ 6M                                       | —                      | precaución  | 10      |
@@ -346,11 +347,16 @@ La mayoría de las cifras de "tokens gratis por mes" en este espacio son sumas d
 | `routeway`       | periódico           | ~ 4.8M                                     | —                      | precaución  | 7       |
 | `gitlawb`        | periódico           | ~ 3.6M                                     | —                      | OK          | 1       |
 | `onomeo`         | periódico           | ~ 3.5M                                     | —                      | precaución  | 6       |
+| `jamaibase`      | periódico           | ~ 3M                                       | —                      | ambiguo     | 1       |
 | `meldport`       | periódico           | ~ 3M                                       | —                      | precaución  | 6       |
 | `dgrid`          | periódico           | ~ 2.4M                                     | —                      | precaución  | 1       |
 | `naga-ac`        | periódico           | ~ 2.4M                                     | —                      | precaución  | 13      |
+| `bee-heossi`     | periódico           | ~ 2M                                       | —                      | precaución  | 1       |
 | `lucidity`       | periódico           | ~ 1.9M                                     | —                      | precaución  | 8       |
+| `synap`          | periódico           | ~ 1.5M                                     | —                      | precaución  | 1       |
 | `bazaarlink`     | periódico           | ~ 1.4M                                     | —                      | precaución  | 1       |
+| `hanzo`          | periódico           | ~ 1.2M                                     | —                      | precaución  | 1       |
+| `inferbase`      | periódico           | ~ 1.2M                                     | —                      | precaución  | 1       |
 | `kenari`         | periódico           | ~ 1.2M                                     | —                      | precaución  | 15      |
 | `kiosapi`        | periódico           | ~ 1.2M                                     | —                      | precaución  | 3       |
 | `meganova-ai`    | periódico           | ~ 1.2M                                     | —                      | precaución  | 8       |
@@ -360,28 +366,53 @@ La mayoría de las cifras de "tokens gratis por mes" en este espacio son sumas d
 | `free-ai`        | periódico           | ~ 800K                                     | —                      | OK          | 10      |
 | `sambanova`      | periódico           | ~ 480K                                     | —                      | precaución  | 2       |
 | `morph`          | periódico           | ~ 160K                                     | —                      | OK          | 2       |
+| `rewind`         | periódico           | ~ 150K                                     | —                      | precaución  | 1       |
+| `miapi`          | periódico           | ~                                          | —                      | precaución  | 1       |
+| `agy`            | destapado           | destapado\*                                | —                      | evitar      | 4       |
+| `aihubmix`       | destapado           | destapado\*                                | —                      | precaución  | 1       |
+| `anyapi`         | destapado           | destapado\*                                | —                      | precaución  | 3       |
+| `bigmodel`       | destapado           | detrás de un control telefónico            | —                      | precaución  | 6       |
+| `empiriolabs`    | destapado           | destapado\*                                | —                      | precaución  | 3       |
 | `gemini`         | destapado           | destapado\*                                | —                      | precaución  | 4       |
 | `gizmo`          | destapado           | detrás de un control de región             | —                      | precaución  | 6       |
-| `glm`            | destapado           | destapado\*                                | —                      | OK          | 2       |
 | `iflytek`        | destapado           | destapado\*                                | —                      | evitar      | 1       |
+| `infron`         | destapado           | destapado\*                                | —                      | precaución  | 1       |
 | `kilo-gateway`   | destapado           | destapado\*                                | —                      | precaución  | 4       |
+| `kilocode`       | destapado           | destapado\*                                | —                      | precaución  | 12      |
+| `llm-kiwi`       | destapado           | destapado\*                                | —                      | precaución  | 1       |
+| `merkium`        | destapado           | destapado\*                                | —                      | OK          | 7       |
+| `mixlayer`       | destapado           | destapado\*                                | —                      | OK          | 1       |
 | `nlpcloud`       | destapado           | destapado\*                                | —                      | evitar      | 1       |
-| `nvidia`         | destapado           | destapado\*                                | —                      | precaución  | 1       |
+| `nvidia`         | destapado           | destapado\*                                | —                      | precaución  | 7       |
+| `opper`          | destapado           | destapado\*                                | —                      | OK          | 4       |
 | `sealion`        | destapado           | destapado\*                                | —                      | OK          | 5       |
+| `siliconflow-cn` | destapado           | detrás de un cheque KYC                    | —                      | precaución  | 2       |
 | `sparkdesk`      | destapado           | destapado\*                                | —                      | precaución  | 1       |
 | `tokenharbor`    | destapado           | destapado\*                                | —                      | precaución  | 2       |
+| `typhoon`        | destapado           | destapado\*                                | —                      | precaución  | 1       |
+| `zai`            | destapado           | destapado\*                                | —                      | precaución  | 3       |
+| `zro`            | destapado           | destapado\*                                | —                      | OK          | 1       |
 | `aion`           | periódico           | detrás de un cheque de tarjeta             | —                      | OK          | 6       |
+| `gigachat`       | periódico           | detrás de un control telefónico            | —                      | precaución  | 2       |
+| `gonka-broker`   | periódico           | detrás de un control telefónico            | —                      | OK          | 3       |
 | `kiro`           | periódico           | no contado (`avoid`)                       | —                      | evitar      | 7       |
+| `logfare`        | periódico           | detrás de un cheque Discord                | —                      | precaución  | 4       |
 | `modelscope`     | periódico           | detrás de un control de identidad regional | —                      | precaución  | 2       |
+| `nabh-cloud`     | periódico           | no contado                                 | —                      | precaución  | 1       |
 | `nara`           | periódico           | detrás de un cheque Telegram               | —                      | precaución  | 1       |
 | `navy`           | periódico           | detrás de un cheque Discord                | —                      | precaución  | 5       |
 | `t3-web`         | periódico           | no contado (`avoid`)                       | —                      | evitar      | 23      |
 | `bytez`          | crédito (rec.)      | —                                          | —                      | ambiguo     | 1       |
+| `dahl`           | crédito de registro | —                                          | 100M                   | precaución  | 3       |
+| `regolo`         | crédito de registro | —                                          | 30M                    | OK          | 1       |
+| `gonkarouter`    | crédito de registro | —                                          | 1M                     | precaución  | 3       |
 | `agentrouter`    | crédito de registro | —                                          | —                      | precaución  | 1       |
 | `ai21`           | crédito de registro | —                                          | —                      | evitar      | 2       |
-| `baichuan`       | crédito de registro | —                                          | —                      | ambiguo     | 1       |
+| `alibaba`        | crédito de registro | —                                          | —                      | precaución  | 2       |
+| `alibaba-cn`     | crédito de registro | —                                          | —                      | precaución  | 3       |
 | `byteplus`       | crédito de registro | —                                          | —                      | precaución  | 14      |
 | `cerebras`       | crédito de registro | —                                          | —                      | precaución  | 1       |
+| `crazyrouter`    | crédito de registro | —                                          | —                      | precaución  | 1       |
 | `doubao`         | crédito de registro | —                                          | —                      | ambiguo     | 3       |
 | `freemodel-dev`  | crédito de registro | —                                          | —                      | desconocido | 4       |
 | `monsterapi`     | crédito de registro | —                                          | —                      | ambiguo     | 1       |
@@ -390,11 +421,9 @@ La mayoría de las cifras de "tokens gratis por mes" en este espacio son sumas d
 | `scaleway`       | crédito de registro | —                                          | —                      | OK          | 3       |
 | `sensenova`      | crédito de registro | —                                          | —                      | precaución  | 1       |
 | `vertex`         | crédito de registro | —                                          | —                      | precaución  | 5       |
-| `agy`            | sin claves          | —                                          | —                      | evitar      | 3       |
-| `aihorde`        | sin claves          | —                                          | —                      | OK          | 3       |
+| `aihorde`        | sin claves          | —                                          | —                      | OK          | 2       |
 | `duckduckgo-web` | sin claves          | —                                          | —                      | evitar      | 6       |
 | `muse-spark-web` | sin claves          | —                                          | —                      | evitar      | 3       |
-| `ovhcloud`       | sin claves          | —                                          | —                      | OK          | 5       |
 
 ---
 
@@ -449,7 +478,7 @@ La mayoría de las cifras de "tokens gratis por mes" en este espacio son sumas d
 - **`muse-spark-web`** — El freeNote enviado ("Gratis con inicio de sesión en la plataforma — Meta AI con modelos Llama ") es bastante preciso en cuanto a los requisitos de inicio de sesión y el acceso al modelo Llama. No se detectó ningún ajuste del nivel gratuito; es…
 - **`nlpcloud`** — El freeNote enviado dice "Créditos de prueba para cuentas nuevas", lo que implica una prueba única. En realidad, el nivel gratuito de NLP Cloud es un plan gratuito mensual recurrente (10,000 requests/month), no crédito de prueba...
 - **`nomic`** — Nuestro freeNote enviado dice "Free Nomic Embed API" sin calificación, lo que implica acceso gratuito continuo. La realidad es un crédito de prueba único de 1 millón de tokens — después de que se consuma el presupuesto del token, se paguen las suscripciones...
-- **`nous-research`** — Revisado nuevamente el 15-10-2026: el [plan Free de Nous Portal](https://portal.nousresearch.com/) ofrece modelos gratuitos con créditos mensuales de $0, pero no establece acceso gratuito para Hermes-4-405B o Hermes-4-70B. Ambas entradas no verificadas están excluidas del catálogo gratuito enviado. Esto no establece que Nous no tenga modelos libres.
+- **`nous-research`** — Revisado nuevamente el 15-10-2026: el [plan Free de Nous Portal](https://portal.nousresearch.com/) ofrece modelos gratuitos con créditos mensuales de $0, pero no establece acceso gratuito para Hermes-4-405B o Hermes-4-70B. Ambas entradas no verificadas están excluidas del catálogo gratuito enviado. Esto no establece que Nous no tenga modelos libres. Dado que #19562 la importación solo gratuita lee la lista de modelos en vivo de Nous de la misma manera que la de SiliconFlow(#17028): un modelo cuya identificación en vivo termina en `:free` se importa como gratuito, y una bandera pagada explícita o un precio positivo en la misma entrada lo veta. Hermes-4 es gratuito sólo si la propia lista de modelos de Nous así lo marca.
 - **`nvidia`** — Los dos puntos finales activos del catálogo gratuito (Gemma 4 31B y Nemotron 3.5 Super VL) se clasifican como `recurring-uncapped`: [NVIDIA de FAQ](https://docs.api.nvidia.com/nim/docs/product) otorga a los miembros del Programa de Desarrolladores acceso gratuito API para la creación de prototipos, y sus páginas de modelos anuncian puntos finales gratuitos. Se requieren una cuenta y una clave API. El [aviso de límite de tarifas del catálogo](https://build.nvidia.com/search) publica hasta 40 RPM y 10 000 requests/day, sujeto al modelo y a la limitación del tráfico; no publica ninguna asignación de tokens numéricos. Cantidades de cero token/credit significan acceso no cuantificado, no rendimiento ilimitado ni garantía de facturación. Se mantienen las restricciones de uso de prueba (`tos: caution`); los términos de la prueba pueden permitir créditos. La fila heredada de `openai/gpt-oss-120b` retirada se maneja por separado en [#18443](https://github.com/cheaper-inference/OmniRoute/pull/18443) y se excluye de los dos modelos activos anteriores.
 - **`ollama-cloud`** — Reauditado el 9 de noviembre de 2026 (#19334): Ollama finalizó su nivel gratuito y realizó la transición de todos los modelos de nube al pago por uso por token (https://ollama.com/pricing). Eliminado del catálogo de nivel gratuito.
 - **`openrouter`** — RPD se redujo de 200 a 50 para cuentas sin crédito (RPM sin cambios en 20). La nota del catálogo era precisa en RPM, pero exageró el RPD en 4 veces para el nivel de referencia sin créditos.** Seguimiento del tiempo de ejecución (#6842)** : esto ya no es solo una nota estática — `open-sse/services/openrouterQuotaFetcher.ts` encuesta `/api/v1/key` + `/api/v1/credits` para el gasto de crédito por clave cap/remaining/reset y daily/weekly/monthly USD, y `open-sse/services/openrouterFreeWindow.ts` rastrea localmente las ventanas `:free` -model de 50 o 1000 + 20 RPM por día descritas anteriormente (corregidas a partir de encabezados de respuesta `X-RateLimit-*` en 429), que aparecen en Dashboard → Provider Quota.
@@ -459,7 +488,7 @@ La mayoría de las cifras de "tokens gratis por mes" en este espacio son sumas d
 - **`publicai`** — El freeNote ("nivel de inferencia de comunidad gratuita") enviado es en términos generales preciso, pero subestima la especificidad: el límite de tasa de 20 RPM ahora está documentado. No se encontró ningún ajuste importante; el servicio sigue siendo gratuito…
 - **`puter`** —** Completamente eliminado** del catálogo (registro, ejecutor, catálogo de modelo libre y entrada de clave API) a solicitud del propietario de Puter (Nariman Jelveh) — consulte el precedente de eliminación de servicio inactivo anterior (`phind`).
 - **`qoder`** — Nuestro catálogo incluye freeNote "(ninguno)", pero Qoder tiene un nivel gratuito: una edición comunitaria con finalizaciones ilimitadas de modelos básicos (límite diario sin especificar) más un 14-day/300-credit Pr...
-- **`sambanova`** — Nuestra nota de envío solo describía el crédito único de $5 (validez de 30 días). La realidad actual incluye un nivel gratuito permanente recurrente con límites de tasas documentados (20 RPM, 20 RPD, 200k TPD) que pers...
+- **`sambanova`** — Nuestra nota de envío solo describía el crédito único de $5 (validez de 30 días). La realidad actual incluye un nivel gratuito permanente recurrente con límites de tasas documentados (20 RPM, 20 RPD, 200k TPD) que pers…
 - **`sensenova`** — Nuestro freeNote enviado dice "Modelos SenseTime gratuitos", lo cual es vago pero direccionalmente correcto, existe acceso gratuito —. Sin embargo, la realidad tiene más matices: el acceso gratuito es una beta pública por tiempo limitado (Token…
 - **`serper-search`** — El freeNote enviado dice "(ninguno)", lo cual es parcialmente exacto — no hay un plan gratuito recurrente — pero Serper ofrece 2500 créditos de prueba únicos al registrarse. La nota del catálogo podría ser más precisa…
 - **`siliconflow`** — Actualizado el 18 de octubre de 2026 (#17028): el crédito de registro es una prueba única, no un plan gratuito recurrente. Se han eliminado diez identificaciones emblemáticas facturables del catálogo estático gratuito. Es posible que algunos modelos aún estén marcados como gratuitos en el catálogo activo por modelo de SiliconFlow; la importación y la insignia Libre requieren esa evidencia (y cualquier precio positivo la veta). No se reclama ninguna cuota gratuita estática sin límites.

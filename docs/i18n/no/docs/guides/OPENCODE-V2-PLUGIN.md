@@ -126,6 +126,12 @@ Angi `"geminiSanitization": false` for å slå det av.
 
 Miljøvariabler må nå åpenkode-serverprosessen: når verten kjører som en tjeneste, er skallet som kjører `opencode models` og servermiljøet forskjellige, så eksporter nøkkelen der serveren leser den.
 
+### PDF vedlegg på Codex OAuth modeller
+
+OpenCode v2 bruker inndatamodalitetene som annonseres av OmniRoute gatewayen din. En direkte OpenAI tilkobling har sin egen katalog, så det samme modellnavnet kan vise forskjellige funksjoner. `cx/` prefikset velger OmniRoute sin Codex OAuth leverandør, ikke den direkte OpenAI API.
+
+Hvis en `cx/` oppføring i gatewayens `GET /v1/models` bare viser `text` og `image` i `input_modalities`, annonserer ikke plugin-en PDF inngang for den oppføringen. Et bildevedleggsflagg innebærer ikke PDF støtte. Hvis gatewayen allerede viser `pdf`, men OpenCode ikke gjør det, la plugin-en oppdatere sin bufrede katalog og start deretter OpenCode på nytt hvis velgeren fortsatt er foreldet. En endring av inndatamodaliteter alene kan oppdatere den hurtigbufrede katalogen uten å utløse en reload i den kjørende verten. Hvis gatewayen ikke viser `pdf`, vil verken en oppdatering eller en omstart legge den til. Bruk en rute som eksplisitt annonserer PDF inndata når du trenger PDF vedlegg.
+
 ## Se også
 
 - [CLI-INTEGRATIONS.md](CLI-INTEGRATIONS.md) — alle `setup-*`-CLI-integrasjoner, inkludert det

@@ -665,7 +665,7 @@ Täydellinen ympäristömuuttujaviittaus on kohdassa [README](../README.md).
 
 **xAI (`xai/`)** — Grok natiivi: `xai/grok-4.3`, `xai/grok-4.20-multi-agent-0309`, `xai/grok-4.20-0309-reasoning`, `xai/grok-4.20-0309-non-reasoning`
 
-**Mistral (`mistral/`)** — EU-isännöity: `mistral/mistral-large-latest`, `mistral/mistral-medium-3-5`, `mistral/mistral-small-latest`, `mistral/codestral-latest` (Mistral lopettaa Codestralin 31.12.2026; OmniRoute hylkää sen 410:llä kyseisestä päivämäärästä)
+**Mistral (`mistral/`)** — EU:n isännöimä: `mistral/mistral-large-latest`, `mistral/mistral-medium-3-5` (jää eläkkeelle 30.4.2027; käytä `mistral/mistral-large-4`), `mistral/mistral-small-latest`, `mistral/codestral-latest` (Mistral lopettaa Codestralin 31.12.2026; OmniRoute hylkää sen 410:llä kyseisestä päivämäärästä)
 
 **hämmennys (`pplx/`)** — Lisätty haku: `pplx/sonar-deep-research`, `pplx/sonar-reasoning-pro`, `pplx/sonar-pro`, `pplx/sonar`
 
@@ -683,7 +683,7 @@ Täydellinen ympäristömuuttujaviittaus on kohdassa [README](../README.md).
 
 **Ollama Cloud (`ollama-cloud/`)** : `ollama-cloud/deepseek-v4-pro`, `ollama-cloud/deepseek-v4-flash`, `ollama-cloud/kimi-k2.6`, `ollama-cloud/glm-5.1`, `ollama-cloud/minimax-m2.7`, `ollama-cloud/gemma4:31b`, `ollama-cloud/qwen3.5:397b`
 
-**Gemini (Google Cloud `gemini/`)** : Synkronoitu livenä API -näppäimellä Google — stä, ei staattista luetteloa. Liitä avain sisään** Kojelaudan → palveluntarjoajat** käytä sitten** Saatavilla olevat mallit** tuodaksesi nykyisen luettelon (esim. `gemini/gemini-3-pro`, `gemini/gemini-3-flash`).
+**Gemini (Google Cloud `gemini/`)** : Synkronoitu livenä API -näppäimellä Google — ei staattista luetteloa. Liitä avain sisään** Kojelaudan → palveluntarjoajat** käytä sitten** Saatavilla olevat mallit** tuodaksesi nykyisen luettelon (esim. `gemini/gemini-3-pro`, `gemini/gemini-3-flash`).
 
 #### Vertex AI sovelluksen oletustunnistetiedoilla
 
@@ -730,8 +730,14 @@ Tai käytä Dashboardia:** Palveluntarjoajat → [Provider] → Mukautetut malli
 
 Huomautuksia:
 
-- OpenRouter ja OpenAI/Anthropic-compatible -palveluntarjoajia hallitaan** Saatavilla olevat mallit** vain. Manuaalinen lisääminen, tuonti ja automaattinen synkronointi ovat kaikki samassa käytettävissä olevien mallien luettelossa, joten näille tarjoajille ei ole erillistä mukautetut mallit -osiota.
+- OpenRouter ja OpenAI/Anthropic-compatible -palveluntarjoajia hallitaan** Saatavilla olevat mallit** vain. Manuaalinen lisääminen, tuonti ja automaattinen synkronointi ovat kaikki samassa käytettävissä olevien mallien luettelossa, joten näille palveluntarjoajille ei ole erillistä mukautetut mallit -osiota.
 - The** Mukautetut mallit** -osio on tarkoitettu palveluntarjoajille, jotka eivät paljasta hallittujen käytettävissä olevien mallien tuontia.
+
+### Sisäänrakennettu Anthropic mukautetulla Messages-päätepisteellä
+
+Voit lähettää sisäänrakennetun**Anthropic** API-avainyhteys yhdyskäytävän kautta, muokkaa yhteyttä, valitse** Lisäasetukset: Ohita perus- URL** , ja kirjoita yhdyskäytävän täydellinen Viestit-päätepiste, esimerkiksi `https://gateway.example/v1/messages?deployment=blue`. OmniRoute käyttää tätä URL pyyntöihin ja yhteyden tarkistamiseen. Se lisää `beta=true` vain, kun kyselyssä ei ole `beta` parametria ja jättää loput kyselystä kirjoitetuksi, joten allekirjoitettu URL jatkaa toimintaansa. URL, joka ei jäsennä tai joka ei ole `http` tai `https`, epäonnistuu pyynnössä sen sijaan, että se palaisi `api.anthropic.com` ään.
+
+Päätepiste koskee vain API -näppäimiä. Tässä yhteydessä oleva Claude OAuth -tunnus (`sk-ant-oat…`) säilyttää Anthropic oman päätepisteen. Asennustunnukset kuuluvat Claude -koodin toimittajaan, katso [Claude koodi `claude setup-token` tunnuksella](../providers/CLAUDE_CODE_SETUP_TOKEN.md).
 
 ### Mukautetut OpenAI-yhteensopivat palveluntarjoajat
 
@@ -739,7 +745,7 @@ Mikä tahansa yhdyskäytävä, joka puhuu OpenAI API (itseisännöity välityspa
 
 1. **Tarjoajat → Lisää OpenAI Yhteensopiva** .
 2. **Nimi** : solmun näyttötunniste.
-3. **Etuliite** : reitityksen nimi. Asiakkaat kutsuvat malleja nimellä `<prefix>/<model>`, joten solmu etuliitteellä `mygw` palvelee `mygw/gpt-4o-mini`. Pakollinen; ei ole merkkirajoitusta.
+3. **Etuliite** : reitityksen nimi. Asiakkaat kutsuvat malleja nimellä `<prefix>/<model>`, joten solmu, jossa on etuliite `mygw` palvelee `mygw/gpt-4o-mini`. Pakollinen; ei ole merkkirajoitusta.
 4. **API tyyppi** : päätepisteperhe, jota yhdyskäytävä palvelee (keskustelut, vastaukset, upotukset, ääni, kuvat).
 5. **Pohja URL** : API -juuri `/v1` :hen asti (esimerkiksi `https://gateway.example.com/v1`), ei koko `/chat/completions` polkua. Yhdyskäytävät, joissa on epätyypilliset polut, asettavat ne alle** Lisäasetukset** (chat-polku, mallipolku).
 6. The**API -avain (sekkiin)** kenttä vain testaa yhteyttä. Kun olet luonut solmun, avaa se ja käytä** Lisää yhteys** tallentaaksesi avaimen, jota pyynnöt käyttävät.
@@ -748,7 +754,7 @@ Solmu saa sisäisen tunnuksen muodossa `openai-compatible-<apiType>-<uuid>`; sin
 
 #### Varatut etuliitteet
 
-Etuliite ei voi olla sisäänrakennetun palveluntarjoajan tunnus tai alias (esimerkiksi `openai`, `cf`), eikä eläkkeellä olevan palveluntarjoajan tunnus. Mallinratkaisu tarkistaa sisäänrakennetut tunnukset ja aliakset ennen mukautettuja solmuja, joten jotakin näistä etuliitteistä käyttävä solmu ei koskaan vastaanottaisi liikennettä: `<prefix>/model` siirtyisi sen sijaan sisäänrakennetulle palveluntarjoajalle tai epäonnistuisi sulkeutumaan, jos palveluntarjoaja poistuisi käytöstä. Solmun luominen tai muokkaaminen tällaisella etuliitteellä hylätään seuraavalla:
+Etuliite ei voi olla sisäänrakennetun palveluntarjoajan tunnus tai alias (esim. `openai`, `cf`), eikä eläkkeellä olevan palveluntarjoajan tunnus. Mallinratkaisu tarkistaa sisäänrakennetut tunnukset ja aliakset ennen mukautettuja solmuja, joten jotakin näistä etuliitteistä käyttävä solmu ei koskaan vastaanottaisi liikennettä: `<prefix>/model` siirtyisi sen sijaan sisäänrakennetulle palveluntarjoajalle tai epäonnistuisi sulkeutumaan, jos palveluntarjoaja poistuisi käytöstä. Solmun luominen tai muokkaaminen tällaisella etuliitteellä hylätään seuraavalla:
 
 ```text
 prefix: "<prefix>" is a reserved provider prefix — choose a different prefix (reserved ids/aliases cannot be used for custom nodes because requests like <prefix>/model route to a built-in provider or fail closed when retired)
@@ -778,7 +784,7 @@ Nämä näppäimet menevät yhteyden `providerSpecificData` (esimerkiksi `PUT /a
 
 ### OmniRoute Peersin ketjuttaminen
 
-Toinen OmniRoute yhdyskäytävä voidaan lisätä a** Mukautettu OpenAI-yhteensopiva** tarjoaja. Käytä vertaiskumppanin `/v1` perustaista URL ja kyseisen kumppanin myöntämää API avainta, jolla on vähiten etuoikeus.
+Toinen OmniRoute yhdyskäytävä voidaan lisätä a** Mukautettu OpenAI-yhteensopiva** tarjoaja. Käytä vertaiskumppanin `/v1` perustaista URL ja kyseisen kumppanin myöntämää, vähiten etuoikeutettua API avainta.
 
 Ota käänteis- tai monihyppyketjuissa käyttöön opt-in-silmukan suoja jokaisessa yhdyskäytävässä:
 
@@ -796,9 +802,9 @@ OMNIROUTE_PEER_URLS=http://gateway-a:20128/v1
 OMNIROUTE_PEER_MAX_HOPS=4
 ```
 
-Vain sellaiset pyynnöt, jotka on lähetetty nimenomaisesti sallittujen luetteloon lisätylle URL vertaisyritykselle, saavat `X-OmniRoute-Peer-Trace` otsikon. Yhdyskäytävä hylkää toistuvan ilmentymän ID tai käytetyn hyppybudjetin komennolla HTTP `508 Loop Detected`; tavalliset palveluntarjoajat eivät saa vertaismetatietoja.
+Vain sellaiset pyynnöt, jotka on lähetetty nimenomaisesti sallittujen luetteloon merkitylle vertaisryhmälle URL saavat `X-OmniRoute-Peer-Trace` otsikon. Yhdyskäytävä hylkää toistuvan ilmentymän ID tai käytetyn hyppybudjetin komennolla HTTP `508 Loop Detected`; tavalliset palveluntarjoajat eivät saa vertaismetatietoja.
 
-Vertaisketjutus ei ole tietokannan replikointia tai isäntävirheenvaihtoa. Jokainen yhdyskäytävä säilyttää itsenäisen SQLite tilan, välimuistit, nopeuslaskurit ja istunnot. Käytä active/passive tai active/active käytettävyyttä varten tarkistettua käänteistä välityspalvelinta tai asiakkaan vikasietoa, äläkä koskaan liitä yhtä SQLite tietokantaa useisiin käynnissä oleviin OmniRoute esiintymiin.
+Vertaisketjutus ei ole tietokannan replikointia tai isäntävirheenvaihtoa. Jokainen yhdyskäytävä säilyttää itsenäisen SQLite tilan, välimuistit, hintalaskurit ja istunnot. Käytä active/passive tai active/active käytettävyyttä varten tarkistettua käänteistä välityspalvelinta tai asiakkaan vikasietoa, äläkä koskaan liitä yhtä SQLite tietokantaa useisiin käynnissä oleviin OmniRoute esiintymiin.
 
 ### Palveluntarjoajan reitit
 
@@ -907,13 +913,13 @@ Määritä kautta** Dashboard → Asetukset → Reititys** . Kojelauta näyttä�
 - `p2c` (Kahden valinnan voima)
 - `least-used` ja `cost-optimized`
 - `auto` — tulosperusteinen kaikkien ehdokkaiden osalta
-- `lkgp` (Last Known Good Provider) — kiinnittää viimeiseen onnistuneeseen tarjoajaan ja palaa sitten sääntöihin
+- `lkgp` (Last Known Good Provider) — kiinnittää viimeiseen onnistuneeseen palveluntarjoajaan ja palaa sitten sääntöihin
 - `context-optimized` — yrittää ensin mallia, jossa on suurin tunnettu kontekstiikkuna
 - `context-relay` — prioriteettijärjestys sekä yhteysvastuun yhteenveto, kun keskustelu siirtyy toiselle tilille
 
 #### Ulkoinen Sticky Session Header
 
-Ulkoisten istuntojen affiniteettia varten (esimerkiksi Claude Code/Codex -agentit käänteisten välityspalvelinten takana) lähetä:
+Jos haluat ulkoisen istunnon affiniteettia (esimerkiksi Claude Code/Codex -agentit käänteisten välityspalvelinten takana), lähetä:
 
 ```http
 X-Session-Id: your-session-key
@@ -955,9 +961,9 @@ Chain: production-fallback
 
 Tässä on esimerkkejä useiden palveluntarjoajien yhdistämisestä ja niiden välisestä reitityksestä OmniRoute ssa:
 
-#### 1. Koodausagenttiyhdistelmä: Huippuluokan päättely Cost/Speed Fallbackin kanssa
+#### 1. Koodausagentin yhdistelmä: Huippuluokan päättely ja Cost/Speed Fallback
 
-Ihanteellinen koodaaville aineille (OpenCode, Claude Code, Cursor, Cline). Reitit alunperin rajapäättelymalleihin, palaten nopeisiin koodausmalleihin kiintiöiden loppuun kulumisen tai virheiden vuoksi.
+Ihanteellinen koodaaville aineille (OpenCode, Claude Code, Cursor, Cline). Reitit alunperin rajapäättelymalleihin, palaten nopeisiin koodausmalleihin kiintiön loppuun kulumisen tai virheiden vuoksi.
 
 - **Kojelauta** : Combos → Uusi Combo → Nimi: `agent-coding` → Strategia: `Priority`
 - **Mallit** :
@@ -1087,7 +1093,7 @@ Asetussivu on järjestetty** 7 välilehteä** navigoinnin helpottamiseksi:
 
 | Tab              | Sisällys                                                                                                                                                                                  |
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Kenraali**     | Järjestelmän tallennustyökalut, oletuskäyttäytyminen, päätepistetunnelin näkyvyys                                                                                                         |
+| **Kenraali**     | Järjestelmän tallennustyökalut, oletuskäyttäytyminen, päätepisteen tunnelin näkyvyys                                                                                                      |
 | **Ulkonäkö**     | Teeman säätimet (light/dark/system), sivupalkin näkyvyys, paneelikytkimet Cloudflare/Tailscale/ngrok tunnelikorteille                                                                     |
 | **AI**           | Ajatteleva budjetti (läpivienti / automaattinen poisto / mukautettu / mukautuva —, katso [THINKING_BUDGET.md](./THINKING_BUDGET.md) ), yleinen järjestelmäkehote, välimuistitilastot      |
 | **Turvallisuus** | Login/Password -asetukset, IP Access Control, API -todennus `/models`, palveluntarjoajan esto, pikaruiskutuksen suoja                                                                     |
@@ -1103,10 +1109,10 @@ Yleiset eivät enää kopioi vain luku -lokia ja välimuistin muistiinpanoja. Ti
 
 Pääsy kautta** Kojelaudan → kustannukset** .
 
-| Tab             | Tarkoitus                                                                                                        |
-| --------------- | ---------------------------------------------------------------------------------------------------------------- |
-| **Budjetti**    | Aseta kulutusrajat API -avainta kohti daily/weekly/monthly -budjeteilla ja reaaliaikaisella seurannalla          |
-| **Hinnoittelu** | Tarkastele ja muokkaa mallin hinnoittelumerkintöjä: — hinta 1 000 input/output -tunnusta palveluntarjoajaa kohti |
+| Tab             | Tarkoitus                                                                                                      |
+| --------------- | -------------------------------------------------------------------------------------------------------------- |
+| **Budjetti**    | Aseta kulutusrajat API -avainta kohti daily/weekly/monthly -budjeteilla ja reaaliaikaisella seurannalla        |
+| **Hinnoittelu** | Tarkastele ja muokkaa mallin hinnoittelumerkintöjä — hinta 1 000 input/output -tunnusta kohden tarjoajaa kohti |
 
 ```bash
 # API: Set a budget
@@ -1186,9 +1192,9 @@ Määritä yhdistelmätasapainotus** Dashboard → Combos → Create/Edit → St
 
 Yleiset yhdistelmäoletukset voidaan asettaa** Dashboard → Settings → Routing → Combo Oletukset** . Yhdistelmäkohteen aikakatkaisut perivät oletuksena nykyisen pyynnön aikakatkaisun. Käyttää** Tavoitteen aikakatkaisu (sekuntia)** yhdistelmä-oletusasetuksissa tai yksittäisessä yhdistelmässä vain silloin, kun lyhyemmän kohdekohtaisen rajan pitäisi käynnistää nopeampi palautus.
 
-Nollaviiveen yhdistelmäoptimoinnit ovat valinnaisia. Lähde** Nollalatenssioptimointi** poistettu käytöstä estämään näitä latenssiominaisuuksia kilpailemasta varatavoitteista, ohittamasta TTFT historiaan perustuvia kohteita tai pakkaamasta varapyyntöjä; Sen ottaminen käyttöön mahdollistaa määritetyn suojauksen, ennakoivan TTFT ohitukset ja ennakoivan varapakkauksen routing/request -tarkkuuden vaihtamiseksi pienempään hännän latenssiin.
+Nollaviiveen yhdistelmäoptimoinnit ovat valinnaisia. Lähde** Nollalatenssioptimointi** poistettu käytöstä estämään näitä latenssiominaisuuksia kilpailemasta varatavoitteista, ohittamasta TTFT historiaan perustuvia kohteita tai pakkaamasta varapyyntöjä; Sen ottaminen käyttöön mahdollistaa määritetyn suojauksen, ennakoivan TTFT ohitukset ja ennakoivan varapakkauksen routing/request -tarkkuuden vaihtamiseksi pienempään loppuviiveeseen.
 
-Poista käytöstä** Päättelytunnistepuskuri** kun alkupään palveluntarjoajat vaativat tiukkoja `max_tokens` / `maxOutputTokens` rajoja. Kun yhdistelmäreititys on käytössä, se lisää päättelymallin liikkumavaraa vain malleille, joiden lähtöraja on tunnettu, ja jättää asiakastunnisteen rajan ennalleen, kun turvallinen puskuroitu arvo ylittää tämän rajan. Jos asiakasraja on jo tunnetun ylärajan yläpuolella, OmniRoute kiinnittää sen kyseiseen rajaan ennen ylävirran pyynnön lähettämistä.
+Poista käytöstä** Päättelytunnistepuskuri** kun alkupään palveluntarjoajat vaativat tiukkoja `max_tokens` / `maxOutputTokens` -rajoja. Kun yhdistelmäreititys on käytössä, se lisää päättelymallin liikkumavaraa vain malleille, joiden lähtöraja on tunnettu, ja jättää asiakastunnisteen rajan ennalleen, kun turvallinen puskuroitu arvo ylittää tämän rajan. Jos asiakasraja on jo tunnetun ylärajan yläpuolella, OmniRoute kiinnittää sen kyseiseen rajaan ennen ylävirran pyynnön lähettämistä.
 
 ---
 
@@ -1209,19 +1215,19 @@ Pääsy kautta** Kojelauta → Health** . Reaaliaikainen järjestelmän kunnon y
 
 ---
 
-## 🤖 Automaattinen reititys (ei määrityksiä)
+## 🤖 Auto-Routing (Zero-config)
 
-OmniRoute sisältää **pisteytykseen perustuvan automaattisen reitittimen**, joka valitsee kullekin pyynnölle parhaan mallin kaikista yhdistetyistä palveluntarjoajista — ylläpidettävää yhdistelmää ei tarvita. Lähetä pyyntö jollakin `auto/*`-etuliitteellä, niin OmniRoute kokoaa virtuaalisen yhdistelmän lennossa ja pisteyttää ehdokkaat viiveen, kustannusten, onnistumisprosentin, kontekstiin sopivuuden, mallin tehtäväkohtaisen soveltuvuuden, viimeaikaisten virheiden, kiintiön ja katkaisijan tilan perusteella.
+OmniRoute toimittaa a** pisteisiin perustuva automaattinen reititin** joka valitsee parhaan mallin jokaiselle pyynnölle kaikilta yhdistetyiltä palveluntarjoajilta. — ei yhdistelmää ylläpidettäväksi. Lähetä pyyntö yhdellä `auto/*` -etuliitteistä, ja OmniRoute kokoaa virtuaalisen yhdistelmän lennossa, pisteyttää ehdokkaat viiveen, kustannusten, onnistumisprosentin, kontekstin sopivuuden, mallin sopivuuden tehtävään, viimeaikaiset viat, kiintiön ja katkaisijan tilan perusteella.
 
-| Etuliite       | Optimointikohde                                                                                                                 |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `auto`         | Tasapainotettu oletus (viive × kustannukset × onnistumisprosentti)                                                              |
-| `auto/coding`  | Ohjelmointitehtävät: suosii Claudea, GPT-5:tä, GLM:ää, Kimiä, Qwen Coderia ja DeepSeek-koodausmalleja                           |
-| `auto/cheap`   | Pienin $/token, hyväksyy suuremman viiveen                                                                                      |
-| `auto/fast`    | Pienin viive, jättää kustannukset huomiotta                                                                                     |
-| `auto/offline` | Vain paikalliset palveluntarjoajat (Ollama, vLLM, llama.cpp) — hyödyllinen eristetyissä ympäristöissä                           |
-| `auto/smart`   | Päättelyn laatu etusijalla (Opus, GPT-5 xhigh, R1, GLM 5.1 reasoning)                                                           |
-| `auto/lkgp`    | "Viimeksi toimivaksi todettu palveluntarjoaja" — käyttää viimeksi onnistunutta palveluntarjoajaa ja turvautuu sitten sääntöihin |
+| Etuliite       | Optimoi varten                                                                                                                                         |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `auto`         | Tasapainotettu oletus (latenssi × kustannus × onnistumisprosentti)                                                                                     |
+| `auto/coding`  | Koodaustehtävät: mieluummin Claude, GPT-5, GLM, Kimi, Qwen Coder, DeepSeek kooderit                                                                    |
+| `auto/cheap`   | Pienin $/tunnus, hyväksyy korkeamman latenssin                                                                                                         |
+| `auto/fast`    | Pienin latenssi, ei huomioi kustannuksia                                                                                                               |
+| `auto/offline` | Suosii kiintiötä ja korkorajoitusta (`offline-friendly` paketti). Ei vain paikallinen: pyynnöt lähetetään edelleen yhdistetyille palveluntarjoajillesi |
+| `auto/smart`   | Päättelyn laatu ensin (Opus, GPT-5 xhigh, R1, GLM 5.1 päättely)                                                                                        |
+| `auto/lkgp`    | "Last Known Good Provider" — kiinnittää viimeiseen onnistuneeseen tarjoajaan ja palaa sitten sääntöihin                                                |
 
 Esimerkki:
 
@@ -1236,7 +1242,7 @@ curl -X POST http://localhost:20128/v1/chat/completions \
   }'
 ```
 
-Automaattinen reititin kuvataan kattavasti tiedostossa [AUTO-COMBO.md](../routing/AUTO-COMBO.md) — mukaan lukien pisteytyspainojen säätäminen, palveluntarjoajien lisääminen estolistalle ja reitityspäätösten tarkastelu kohdassa **Koontinäyttö → Auto Combo**.
+Automaattinen reititin on kuvattu täydellisesti [AUTO-COMBO.md](../routing/AUTO-COMBO.md) — ssä, mukaan lukien kuinka pisteytyspainot säädetään, mustan listan tarjoajat ja tarkastetaan reitityspäätökset** Kojelauta → Auto Combo** .
 
 ---
 

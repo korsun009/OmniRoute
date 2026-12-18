@@ -642,7 +642,7 @@ To'liq muhit o'zgaruvchisi ma'lumoti uchun [README](../README.md) qarang.
 <details>
 <summary><b>Barcha mavjud modellarni ko'ring</b></summary>
 
-> Quyidagi roʻyxat `open-sse/config/providerRegistry.ts` dan v3.8.0 uchun tuzilgan. Bulutli kataloglar (Gemini, OpenRouter va boshqalar) toʻliq jonli katalogni ochish uchun dinamik ravishda — sinxronlashtiriladi.** Boshqaruv paneli → Provayderlar → [provayder] → Mavjud modellar** yoki `GET /api/models/catalog` ga qo'ng'iroq qiling.
+> Quyidagi ro'yxat v3.8.0 uchun `open-sse/config/providerRegistry.ts` tuzilgan. Bulutli kataloglar (Gemini, OpenRouter va boshqalar) toʻliq jonli katalogni ochish uchun dinamik ravishda — sinxronlashtiriladi.** Boshqaruv paneli → Provayderlar → [provayder] → Mavjud modellar** yoki `GET /api/models/catalog` ga qo'ng'iroq qiling.
 >
 > Agar provayderning o'rnatilgan ro'yxati o'zgargan bo'lsa, foydalaning** /modellardan import qiling** o'sha sahifada (yoki yoqing** Avtomatik sinxronlash** ) jonli yuqoridagi katalogni tortib olish uchun. Bu LLM7.io (`gemini-3.1-flash-lite`) va UncloseAI (`solidrust/Hermes-3-Llama-3.1-8B-AWQ`) uchun v3.8.50 da tasdiqlangan; Changlanishlarga anonim kirish bir xil sinovdan o'tish vaqtida yuqori oqim bilan cheklangan bo'lib qoldi.
 
@@ -668,7 +668,7 @@ To'liq muhit o'zgaruvchisi ma'lumoti uchun [README](../README.md) qarang.
 
 **xAI (`xai/`)** — Grok mahalliy: `xai/grok-4.3`, `xai/grok-4.20-multi-agent-0309`, `xai/grok-4.20-0309-reasoning`, `xai/grok-4.20-0309-non-reasoning`
 
-**Mistral (`mistral/`)** — Yevropa Ittifoqida joylashgan: `mistral/mistral-large-latest`, `mistral/mistral-medium-3-5`, `mistral/mistral-small-latest`, `mistral/codestral-latest` (Mistral Codestralni 2026-12-31 da tugatadi; OmniRoute uni shu sanadan boshlab 410 bilan rad etadi)
+**Mistral (`mistral/`)** — Yevropa Ittifoqida joylashgan: `mistral/mistral-large-latest`, `mistral/mistral-medium-3-5` (nafaqaga chiqqan 2027-04-30; `mistral/mistral-large-4` dan foydalaning), `mistral/mistral-small-latest`, `mistral/codestral-latest` (Mistral Codestral-dan 2026-12-31 da nafaqaga chiqadi; OmniRoute shu sanadan boshlab 410 bilan rad etadi)
 
 **Chalkashlik (`pplx/`)** — kengaytirilgan qidiruv: `pplx/sonar-deep-research`, `pplx/sonar-reasoning-pro`, `pplx/sonar-pro`, `pplx/sonar`
 
@@ -736,6 +736,12 @@ Eslatmalar:
 - OpenRouter va OpenAI/Anthropic-compatible provayderlari tomonidan boshqariladi** Mavjud modellar** faqat. Bir xil mavjud modellar ro'yxatidagi barcha erlarni qo'lda qo'shish, import qilish va avtomatik sinxronlash, shuning uchun ushbu provayderlar uchun alohida Maxsus Modellar bo'limi mavjud emas.
 - The** Maxsus modellar** bo'lim boshqariladigan mavjud model importlarini oshkor qilmaydigan provayderlar uchun mo'ljallangan.
 
+### Maxsus Xabarlar so‘nggi nuqtasi bilan o‘rnatilgan Anthropic
+
+O'rnatilgan yuborish uchun**Anthropic** API-kalit shlyuz orqali ulanish, ulanishni tahrirlash, tanlash** Kengaytirilgan: URL bazasini bekor qilish** , va shlyuzning to'liq Xabarlar so'nggi nuqtasini kiriting, masalan `https://gateway.example/v1/messages?deployment=blue`. OmniRoute so'rovlar va ulanishni tekshirish uchun ushbu URL foydalanadi. U `beta=true` faqat so'rovda `beta` parametri bo'lmaganda qo'shadi va so'rovning qolgan qismini yozilganidek qoldiradi, shuning uchun imzolangan URL ishlashda davom etadi. Tahlil qilmaydigan yoki `http` yoki `https` bo'lmagan URL `api.anthropic.com` ga qaytish o'rniga so'rovni bajara olmaydi.
+
+Yakuniy nuqta faqat API kalitlari uchun amal qiladi. Ushbu ulanishdagi Claude OAuth tokeni (`sk-ant-oat…`) Anthropic ning o'z so'nggi nuqtasini saqlaydi. Sozlash tokenlari Claude Code provayderiga tegishli, [`claude setup-token` tokenli Claude Code ga](../providers/CLAUDE_CODE_SETUP_TOKEN.md) qarang.
+
 ### Maxsus OpenAI-mos provayderlar
 
 OpenAI API (o'z-o'zidan joylashtirilgan proksi-server, vLLM, uchinchi tomon agregatori) tilida gapiradigan har qanday shlyuzni o'zining provayder tuguniga qo'shish mumkin:
@@ -751,7 +757,7 @@ Tugun `openai-compatible-<apiType>-<uuid>` shaklining ichki identifikatorini ola
 
 #### Zaxiralangan prefikslar
 
-Prefiks o'rnatilgan provayderning identifikatori yoki taxalluslari (masalan `openai`, `cf`) yoki iste'fodagi provayderning identifikatori bo'lishi mumkin emas. Modelni hal qiluvchi maxsus tugunlardan oldin o'rnatilgan identifikatorlar va taxalluslarni tekshiradi, shuning uchun bu prefikslardan birini ishlatadigan tugun hech qachon trafikni qabul qilmaydi: `<prefix>/model` uning o'rniga o'rnatilgan provayderga o'tadi yoki agar provayder iste'foga chiqqan bo'lsa, yopilmaydi. Bunday prefiksli tugun yaratish yoki tahrirlash quyidagi hollarda rad etiladi:
+Prefiks o'rnatilgan provayderning identifikatori yoki taxalluslari (masalan `openai`, `cf`) yoki iste'fodagi provayderning identifikatori bo'lishi mumkin emas. Modelni hal qiluvchi maxsus tugunlardan oldin o'rnatilgan identifikatorlar va taxalluslarni tekshiradi, shuning uchun bu prefikslardan birini ishlatadigan tugun hech qachon trafikni qabul qilmaydi: `<prefix>/model` uning o'rniga o'rnatilgan provayderga o'tadi yoki agar provayder iste'foga chiqqan bo'lsa, yopilmaydi. Bunday prefiksli tugunni yaratish yoki tahrirlash quyidagi hollarda rad etiladi:
 
 ```text
 prefix: "<prefix>" is a reserved provider prefix — choose a different prefix (reserved ids/aliases cannot be used for custom nodes because requests like <prefix>/model route to a built-in provider or fail closed when retired)
@@ -1057,8 +1063,8 @@ Ma'lumotlar bazasi zahiralarini boshqarish** Boshqaruv paneli → sozlamalari �
 | Harakat                                 | Tavsif                                                                                                                                                                              |
 | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Ma'lumotlar bazasini eksport qilish** | Joriy SQLite ma'lumotlar bazasini `.sqlite` fayli sifatida yuklaydi                                                                                                                 |
-| **Hammasini eksport qilish (.tar.gz)**  | Toʻliq zaxira arxivini yuklab oladi, jumladan: maʼlumotlar bazasi, sozlamalar, kombinatsiyalar, provayder ulanishlari (hisob maʼlumotlari yoʻq), API kalit metadata                 |
-| **Import ma'lumotlar bazasi**           | Joriy ma'lumotlar bazasini almashtirish uchun `.sqlite` faylini yuklang. Importdan oldingi zaxira nusxasi `DISABLE_SQLITE_AUTO_BACKUP=true` bo'lmasa, avtomatik ravishda yaratiladi |
+| **Hammasini eksport qilish (.tar.gz)**  | To'liq zaxira arxivini yuklab oladi, jumladan: ma'lumotlar bazasi, sozlamalar, kombinatsiyalar, provayder ulanishlari (hisob ma'lumotlari yo'q), API kalit metadata                 |
+| **Import ma'lumotlar bazasi**           | Joriy ma'lumotlar bazasini almashtirish uchun `.sqlite` faylini yuklang. Importdan oldingi zahira nusxasi `DISABLE_SQLITE_AUTO_BACKUP=true` bo'lmasa, avtomatik ravishda yaratiladi |
 
 ```bash
 # API: Export database
@@ -1189,7 +1195,7 @@ Har bir kombinatsiya balansini sozlang** Boshqaruv paneli → Combos → Create/
 
 Global birlashtirilgan standart sozlamalarni o'rnatish mumkin** Boshqaruv paneli → sozlamalari → Marshrutlash → Combo Standart sozlamalar** . Kombo maqsadli vaqt tugashlari sukut bo'yicha joriy so'rovni kutish vaqtini meros qilib oladi. Foydalanish** Maqsadli vaqt tugashi (sekundlar)** Kombo standartlarida yoki individual kombinatsiyada faqat har bir maqsad uchun qisqaroq chegara tezroq qaytishni boshlashi kerak.
 
-Nol kechikishli kombinatsiyalangan optimallashtirishlar qo'shiladi. Ketish** Nol kechikish optimallashtirish** bu kechikish funksiyalarining zaxira maqsadlarga erishish, TTFT tarixiga asoslangan maqsadlarni o‘tkazib yuborish yoki zaxira so‘rovlarini siqishni oldini olish uchun o‘chirib qo‘yilgan; routing/request yoqish sozlangan xedjlash, bashoratli TTFT oʻtkazib yuborish va proaktiv qayta siqish imkonini beradi.
+Nol kechikishli kombinatsiyalangan optimallashtirishlar qo'shiladi. Tashlab ket** Nol kechikish optimallashtirish** bu kechikish funksiyalarining zaxira maqsadlarga erishish, TTFT tarixiga asoslangan maqsadlarni o‘tkazib yuborish yoki zaxira so‘rovlarini siqishni oldini olish uchun o‘chirib qo‘yilgan; routing/request yoqish sozlangan xedjlash, bashoratli TTFT oʻtkazib yuborish va proaktiv qayta siqish imkonini beradi.
 
 Oʻchirish** Fikrlash tokeni buferi** yuqori oqim provayderlari qattiq `max_tokens` / `maxOutputTokens` chegaralarini talab qilganda. Yoqilganda, kombinatsiyalangan marshrutlash faqat ma'lum chiqish qopqog'i bo'lgan modellar uchun mantiqiy model bo'sh joyini qo'shadi va xavfsiz buferlangan qiymat ushbu chegaradan oshib ketganda mijoz token chegarasini o'zgarishsiz qoldiradi. Agar mijoz chegarasi allaqachon ma'lum chegaradan yuqori bo'lsa, OmniRoute yuqori oqim so'rovini yuborishdan oldin uni o'sha chegaraga qisqartiradi.
 
@@ -1212,19 +1218,19 @@ orqali kirish** Boshqarish paneli → Health** . 6 ta karta bilan real vaqtda ti
 
 ---
 
-## 🤖 Avtomatik yoʻnaltirish (sozlash talab qilinmaydi)
+## 🤖 Avtomatik marshrutlash (nol konfiguratsiya)
 
-OmniRoute har bir ulangan provayder boʻylab har bir soʻrov uchun eng yaxshi modelni tanlaydigan **ballarga asoslangan avtomatik yoʻnaltirgich** bilan birga keladi — kombinatsiyalarni qoʻlda yuritish shart emas. Soʻrovni `auto/*` prefikslaridan biri bilan yuboring, OmniRoute esa kechikish, xarajat, muvaffaqiyat darajasi, kontekstga moslik, modelning vazifaga yaroqliligi, soʻnggi xatolar, kvota va avtomatik uzgich holati asosida nomzodlarni baholab, virtual kombinatsiyani tezkor ravishda tuzadi.
+OmniRoute a bilan birga yuboriladi** ballga asoslangan avtomatik router** u har bir ulangan provayderda har bir so'rov uchun eng yaxshi modelni tanlaydi — qo'llab-quvvatlamaydi. So‘rovni `auto/*` prefikslaridan biri bilan yuboring va OmniRoute virtual kombinatni tezda yig‘adi, nomzodlarni kechikish, xarajat, muvaffaqiyat darajasi, kontekstga mosligi, topshiriq uchun model mosligi, so‘nggi nosozliklar, kvota va o‘chirgich holati bo‘yicha baholaydi.
 
-| Prefiks        | Optimallashtirish maqsadi                                                                                       |
-| -------------- | --------------------------------------------------------------------------------------------------------------- |
-| `auto`         | Muvozanatli standart rejim (kechikish × xarajat × muvaffaqiyat darajasi)                                        |
-| `auto/coding`  | Dasturlash vazifalari: Claude, GPT-5, GLM, Kimi, Qwen Coder va DeepSeek kod yozish modellarini afzal koʻradi    |
-| `auto/cheap`   | Eng past $/token, yuqoriroq kechikishga yoʻl qoʻyadi                                                            |
-| `auto/fast`    | Eng past kechikish, xarajatni hisobga olmaydi                                                                   |
-| `auto/offline` | Faqat mahalliy provayderlar (Ollama, vLLM, llama.cpp) — tarmoqdan ajratilgan muhitlar uchun foydali             |
-| `auto/smart`   | Avvalo mulohaza yuritish sifati (Opus, GPT-5 xhigh, R1, GLM 5.1 reasoning)                                      |
-| `auto/lkgp`    | “Oxirgi maʼlum ishlaydigan provayder” — oxirgi muvaffaqiyatli provayderga biriktiradi, keyin qoidalarga qaytadi |
+| Prefiks        | uchun optimallashtiradi                                                                                                                                       |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `auto`         | Balanslangan sukut (kechikish × narxi × muvaffaqiyat darajasi)                                                                                                |
+| `auto/coding`  | Kodlash vazifalari: Claude, GPT-5, GLM, Kimi, Qwen Coder, DeepSeek koderlarini afzal ko'radi                                                                  |
+| `auto/cheap`   | Eng past $/token, yuqori kechikishni qabul qiladi                                                                                                             |
+| `auto/fast`    | Eng past kechikish, xarajatlarni hisobga olmaydi                                                                                                              |
+| `auto/offline` | Kvota va tarif chegarasi bo'yicha ruxsat beradi (`offline-friendly` to'plami). Faqat mahalliy emas: so‘rovlar hali ham ulangan provayderlaringizga yuboriladi |
+| `auto/smart`   | Avval fikrlash sifati (Opus, GPT-5 xhigh, R1, GLM 5.1 fikrlash)                                                                                               |
+| `auto/lkgp`    | "Oxirgi ma'lum bo'lgan yaxshi provayder" — oxirgi muvaffaqiyatli provayderga bog'lanadi, keyin esa qoidalarga qaytadi                                         |
 
 Misol:
 
@@ -1239,7 +1245,7 @@ curl -X POST http://localhost:20128/v1/chat/completions \
   }'
 ```
 
-Avtomatik yoʻnaltirgich [AUTO-COMBO.md](../routing/AUTO-COMBO.md) hujjatida toʻliq tavsiflangan — jumladan, baholash vaznlarini sozlash, provayderlarni qora roʻyxatga kiritish va **Boshqaruv paneli → Auto Combo** boʻlimida yoʻnaltirish qarorlarini koʻrib chiqish usullari.
+Avtomatik marshrutizator [AUTO-COMBO.md](../routing/AUTO-COMBO.md) — -da to'liq tavsiflangan, shu jumladan ballar og'irliklarini sozlash, provayderlarning qora ro'yxati va marshrutlash qarorlarini tekshirish.** Dashboard → Auto Combo** .
 
 ---
 

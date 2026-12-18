@@ -114,11 +114,11 @@ activedefrag yes                     # auto‑defragment when fragmentation >10%
 
 ### 3. Docker Rubuta Saituna
 
-Ƙirƙirar samfurin (`docker-compose.prod.yml`) tana amfani da `redis:8.6.2-alpine`. Ƙara:
+Ƙirƙirar samfurin (`docker-compose.prod.yml`) tana amfani da `redis:8.8.5-alpine`. Ƙara:
 
 ```yaml
 redis:
-  image: redis:8.6.2-alpine
+  image: redis:8.8.5-alpine
   command:
     [
       "redis-server",
@@ -168,7 +168,7 @@ Mabuɗin ma'auni don kallo:
 
 Duk wani uwar garken da aka yi amfani da shi anan dole ne ya gudanar da rubutun Lua: madaidaicin ƙimar `EVAL` ɗaya ce. A kan uwar garken ba tare da Lua ba, `checkRateLimit()` yana yin rajistar `[RATE_LIMITER] Redis eval failed, falling back to in-memory rate limiting` kuma yana ƙirga kowane tsari, don haka kowane kwafi yana tilasta iyaka da kansa. Store-in shared session-affinity Store (`OMNIROUTE_SESSION_AFFINITY_STORE=redis`) yana karantawa kuma yana sabunta fil tare da `EVAL`; ba tare da Lua ba yana yin rajistar `[SESSION_AFFINITY] Redis error; falling back to SQLite.` kuma kowane kwafi yana riƙe fil ɗinsa. Sauran kayan aikin suna amfani da umarni a sarari (`SET ... EX`, `GET`, `DEL`, `MGET`, `EXPIRE`, `INCRBYFLOAT`, hashes da saiti ), kuma madaidaicin cache na Redis baya aika babu umarnin `FT.*`.
 
-An gwada da OmniRoute 3.8.52: KiviDB 1.2.0 tare da hoton Lua (`kividb/kividb:v1.2.0-lua`). Ƙididdigar ƙima (gami da tsari na biyu na raba masu ƙididdiga), cache na auth, kantin keɓaɓɓu, mai kashe wutar lantarki, kantin ma'ajin ma'ana, da buƙatun `/v1/chat/completions` ta wurin mai kula da taɗi sun wuce 18 daga cikin cak 19 waɗanda suka wuce Redis 8.10.3. Wanda ya bambanta: `INCRBYFLOAT` yana adana `0.1 + 0.2` a matsayin `0.30000000000000004` inda Redis ke ajiyar `0.3` ( [kividbio/kividb#387](https://github.com/kividbio/kividb/issues/387) ). Kantin sayar da keɓaɓɓun yana rarraba duka biyu tare da `parseFloat`, amma lambobi biyu sun bambanta a cikin lambobi na ƙarshe, don haka kwatancen da ya faɗi daidai akan iyakar keɓe zai iya fitowa daban. Kantin sayar da zaman-dangin ba ya cikin wannan gudu. ( [saitin](https://github.com/kividbio/kividb/blob/master/docs/integrations/omniroute.md), [sakamako](https://github.com/kividbio/kividb/tree/master/benchmarks/omniroute-compat) )
+An gwada da OmniRoute 3.8.52: KiviDB 1.2.0 tare da hoton Lua (`kividb/kividb:v1.2.0-lua`). Ƙididdigar ƙima (ciki har da tsari na biyu na raba masu ƙididdiga), cache na auth, kantin keɓaɓɓu, mai kashe wutar lantarki, kantin ma'auni, da buƙatun `/v1/chat/completions` ta wurin mai sarrafa taɗi ya wuce 18 daga cikin cak 19 waɗanda suka wuce Redis 8.10.3. Wanda ya bambanta: `INCRBYFLOAT` yana adana `0.1 + 0.2` a matsayin `0.30000000000000004` inda Redis ke ajiyar `0.3` ( [kividbio/kividb#387](https://github.com/kividbio/kividb/issues/387) ). Kantin sayar da keɓaɓɓun yana rarraba duka biyu tare da `parseFloat`, amma lambobi biyu sun bambanta a cikin lambobi na ƙarshe, don haka kwatancen da ya faɗi daidai akan iyakar keɓe zai iya fitowa daban. Kantin sayar da zaman-dangin ba ya cikin wannan gudu. ( [saitin](https://github.com/kividbio/kividb/blob/master/docs/integrations/omniroute.md), [sakamako](https://github.com/kividbio/kividb/tree/master/benchmarks/omniroute-compat) )
 
 ---
 
@@ -189,7 +189,7 @@ flowchart LR
 
 ---
 
-## Magana
+## Nassoshi
 
 | Fayil                              | Manufar                                                                              |
 | ---------------------------------- | ------------------------------------------------------------------------------------ |
@@ -197,7 +197,7 @@ flowchart LR
 | `src/lib/db/apiKeys.ts`            | Amintaccen cache — Redis→SQLite fallback                                             |
 | `src/lib/quota/redisQuotaStore.ts` | Ware abokin ciniki Redis don kantin keɓaɓɓen zaɓi                                    |
 | `src/lib/quota/storeFactory.ts`    | Canza tsakanin `sqlite` da direbobin keɓaɓɓun `redis`                                |
-| `docker-compose.prod.yml`          | Prod Redis kwandon (hoton `redis:8.6.2-alpine`)                                      |
+| `docker-compose.prod.yml`          | Prod Redis kwandon (hoton `redis:8.8.5-alpine`)                                      |
 | `.env.example`                     | Redis shaida                                                                         |
 | `src/app/api/local/redis/`         | hanyoyin API don kade-kaden kwantena                                                 |
 | `bin/cli/commands/redis.mjs`       | CLI umarni don dev gandun daji orchestration                                         |

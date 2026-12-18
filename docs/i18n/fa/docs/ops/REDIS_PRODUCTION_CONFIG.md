@@ -102,15 +102,15 @@ hz 10                                # default; 100 for latency‑sensitive
 activedefrag yes                     # auto‑defragment when fragmentation >10%
 ```
 
-**معاوضه برای `maxmemory-policy allkeys-lru`:** ورودیهای حافظه پنهان ممکن است تحت فشار حافظه حذف شوند. این ایمن است — `setCachedApiKey` همیشه در هنگام از دست دادن مجدداً پر می شود و نسخه بازگشتی SQLite معتبر است. اسکریپت محدود کننده نرخ Lua کلیدهای کوچکی را ایجاد می کند که با طراحی کوتاه مدت هستند.
+**مبادله برای `maxmemory-policy allkeys-lru`:** ورودیهای حافظه پنهان ممکن است تحت فشار حافظه حذف شوند. این ایمن است — `setCachedApiKey` همیشه در هنگام از دست دادن مجدداً پر می شود و نسخه بازگشتی SQLite معتبر است. اسکریپت محدود کننده نرخ Lua کلیدهای کوچکی را ایجاد می کند که با طراحی کوتاه مدت هستند.
 
 ### 3. Docker Compose Settings
 
-prod compose (`docker-compose.prod.yml`) از `redis:8.6.2-alpine` استفاده می کند. اضافه کردن:
+prod compose (`docker-compose.prod.yml`) از `redis:8.8.5-alpine` استفاده می کند. اضافه کردن:
 
 ```yaml
 redis:
-  image: redis:8.6.2-alpine
+  image: redis:8.8.5-alpine
   command:
     [
       "redis-server",
@@ -189,7 +189,7 @@ flowchart LR
 | `src/lib/db/apiKeys.ts`            | Auth cache — Redis→SQLite backback                            |
 | `src/lib/quota/redisQuotaStore.ts` | مشتری Redis را برای فروشگاه سهمیه اختیاری جدا کنید            |
 | `src/lib/quota/storeFactory.ts`    | بین درایورهای سهمیه `sqlite` و `redis` سوئیچ می کند           |
-| `docker-compose.prod.yml`          | ظرف Prod Redis (تصویر `redis:8.6.2-alpine`)                   |
+| `docker-compose.prod.yml`          | ظرف Prod Redis (تصویر `redis:8.8.5-alpine`)                   |
 | `.env.example`                     | مستندات Redis env vars                                        |
 | `src/app/api/local/redis/`         | مسیرهای API برای ارکستراسیون کانتینر توسعه دهنده              |
 | `bin/cli/commands/redis.mjs`       | دستورات CLI برای ارکستراسیون کانتینر توسعه دهنده              |

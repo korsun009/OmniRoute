@@ -360,6 +360,12 @@ Cache-bevisst komprimering er** alltid på** — ingen konfigurasjon nødvendig.
 
 OpenRouter teller som en hurtigbufferleverandør bare for `anthropic/*` modeller: Claude -kodeforespørsler beholder sine `cache_control` bruddpunkter (maks. 4) og guarden beskytter prefikset, mens annenhver OpenRouter familie (`openai/`, `google/`, `qwen/`, ...) forblir strippet og ubevoktet.
 
+#### Prefiksstabilitet (rullende bruddpunkter)
+
+En leverandør matcher et bufret prefiks etter innhold, ikke etter hvor bruddpunktet sitter —, men bruddpunktet bestemmer hvilket prefiks som er bufret** i det hele tatt** . Når en klient flytter bruddpunktet hver tur (Claude koden markerer den nest siste meldingen), produserer en transformasjon som oppfører seg annerledes på en markert blokk en kropp hvis tidlige meldinger endres etter hvert som markøren beveger seg. Tilbyderen matcher da bare opp til det siste bruddpunktet som fortsatt samsvarer — vanligvis blir systemet bedt om — og fakturerer alt etter det på nytt.
+
+Kompresjonen må derfor forbli en** ren funksjon av innholdet** : `cache_control` er metadata som føres gjennom urørt, aldri en grunn til å hoppe over en blokkering. Den regelen binder motorene per melding; `session-dedup` (innhold som allerede er sendt denne økten), `read-lifecycle` (bare etter at en senere read/write berører samme bane) og progressiv aldring (svingdistanse) er ikke funksjoner for meldingen alene, og det er derfor disse ID-ene er utenfor den deterministiske notathvitelisten (`open-sse/services/compression/resultMemo.ts:59`). `open-sse/services/compression/engines/rtk/index.ts` komprimerer en markert `tool_result` nøyaktig som en umerket av denne grunn (regresjon: `tests/unit/compression/rtk-cache-control-preserve.test.ts`), og live-sonen (`liveZone.ts`) håndhever den samme regelen ett nivå opp ved å gjenbruke et frosset, bytestabilt prefiks og overlegge kun gjeldende forespørsels markører.
+
 ### Progressiv aldring
 
 Lange samtaler samler mange meldingsvendinger, men eldre svinger blir mindre relevante. `progressiveAging.ts` -modulen** forringer meldinger etter svingavstand** (avstand målt fra slutten av samtalen). Med de leverte standardinnstillingene (`verbatim: 2, light: 2, moderate: 3`):
@@ -401,7 +407,7 @@ Progressiv aldring er** alltid på** for `aggressive` modus — er det trinn 2 a
 
 ### Caveman utgangsmodus
 
-Caveman utgangsmodus legger til** instruksjoner for systemet** som ber selve modellen om kortfattet utgang — `lite` nivået ber om kortfattede svar som beholder hele setninger, `full` ber den om å "svare kortfattet som smart hulemann", og `ultra` ber om telegrafisk utdata; instruksjoner bare spør, de kan ikke garantere det. Forespørsler mottar dem gjennom `applyOutputStyles()` (`open-sse/services/compression/outputStyles/apply.ts`): `open-sse/handlers/chatCore.ts` løser først valget med back-compat shim (`resolveOutputStyleSelection()` in `open-sse/services/compression/outputStyles/backCompat.ts`), som, mens `outputStyles` er tom, tilordner en aktivert `cavemanOutputMode` til `terse-prose` -utdatastilen ved `cavemanOutputMode.intensity` (se Back-compat nedenfor); et ikke-tomt `outputStyles` -valg brukes som det er, og `cavemanOutputMode.enabled` og `intensity` har da ingen effekt, mens `autoClarity` vekslingen fortsatt gjelder. `outputMode.ts` inneholder instruksjonstekstene (`CAVEMAN_INSTRUCTION_BY_LANGUAGE`), innholdsforløpet og plasseringshjelperen som injeksjonen bruker; sin egen `applyCavemanOutputMode()` injektor har ingen produksjonsanrop.
+Caveman utgangsmodus legger til** instruksjoner for systemet** som ber selve modellen om kortfattet utgang — `lite` nivået ber om kortfattede svar som beholder hele setninger, `full` ber den om å "svare kortfattet som smart hulemann", og `ultra` ber om telegrafisk utdata; instruksjoner bare spør, de kan ikke garantere det. Forespørsler mottar dem gjennom `applyOutputStyles()` (`open-sse/services/compression/outputStyles/apply.ts`): `open-sse/handlers/chatCore.ts` løser først valget med back-compat shim (`resolveOutputStyleSelection()` in `open-sse/services/compression/outputStyles/backCompat.ts`), som, mens `outputStyles` er tom, tilordner en aktivert `cavemanOutputMode` til `terse-prose` -utdatastilen ved `cavemanOutputMode.intensity` (se Back-compat nedenfor); et ikke-tomt `outputStyles` -valg brukes som det er, og `cavemanOutputMode.enabled` og `intensity` har da ingen effekt, mens `autoClarity` vekslingen fortsatt gjelder. `outputMode.ts` inneholder instruksjonstekstene (`CAVEMAN_INSTRUCTION_BY_LANGUAGE`), innholdsforløpet og plasseringshjelperen som injeksjon bruker; sin egen `applyCavemanOutputMode()` injektor har ingen produksjonsanrop.
 
 #### Hvordan det fungerer
 
@@ -458,11 +464,11 @@ On a body with a non-empty `messages` array, the idempotency check runs before t
 Når bypass slipper svingen gjennom, plasserer `placeSystemInstruction()` (samme fil), som aldri lager en ny `messages[0]`, blokken i den første av disse den finner:
 
 1. En ledende systemmelding med strenginnhold: blokken legges til etter teksten.
-2. `system` feltet på øverste nivå: blokken legges til etter teksten til en streng, eller legges til som en ny tekstblokk i en innholdsblokk-array.
+2. `system` feltet på øverste nivå: blokken legges til etter teksten i en streng, eller legges til som en ny tekstblokk i en innholdsblokk-array.
 3. Den første senere systemmeldingen med strenginnhold: blokken legges til etter teksten.
 4. Ingen av de ovennevnte: blokken går inn i en ny systemmelding på slutten av `messages`.
 
-På en body uten en `messages` matrise (eller med en tom en), kjører ingen innholdsforbikoblinger, og et `system` -felt på toppnivå blir ikke konsultert. Blokken legges til etter teksten i et streng `instructions` felt, med mindre det feltet allerede inneholder `[OmniRoute Output Styles]` markøren, i hvilket tilfelle kroppen forblir uendret som `already_applied`. Når kroppen ikke har noe streng `instructions` felt, men bærer `input` (en streng eller en matrise), blir blokken `instructions`, og erstatter enhver ikke-strengverdi som feltet hadde. En kropp med verken et streng `instructions` felt eller en streng eller matrise `input` blir stående uendret og hoppet over som `no_messages`.
+På en kropp uten en `messages` matrise (eller med en tom en), kjører ingen innholdsomkobling, og et `system` -felt på toppnivå blir ikke konsultert. Blokken legges til etter teksten i et streng `instructions` felt, med mindre det feltet allerede inneholder `[OmniRoute Output Styles]` markøren, i hvilket tilfelle kroppen forblir uendret som `already_applied`. Når kroppen ikke har noe streng `instructions` felt, men bærer `input` (en streng eller en matrise), blir blokken `instructions`, og erstatter enhver ikke-strengverdi som feltet hadde. En kropp med verken et streng `instructions` felt eller en streng eller matrise `input` blir stående uendret og hoppet over som `no_messages`.
 
 #### Hvordan aktivere
 

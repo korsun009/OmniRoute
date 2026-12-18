@@ -661,7 +661,7 @@ Untuk rujukan pembolehubah persekitaran penuh, lihat [README](../README.md).
 
 **xAI (`xai/`)** — Grok asli: `xai/grok-4.3`, `xai/grok-4.20-multi-agent-0309`, `xai/grok-4.20-0309-reasoning`, `xai/grok-4.20-0309-non-reasoning`
 
-**Mistral (`mistral/`)** — EU-hosted: `mistral/mistral-large-latest`, `mistral/mistral-medium-3-5`, `mistral/mistral-small-latest`, `mistral/codestral-latest` (Mistral memberhentikan Codestral pada 2026-12-31; OmniRoute menolaknya dengan 410 dari tarikh itu)
+**Mistral (`mistral/`)** — EU-hosted: `mistral/mistral-large-latest`, `mistral/mistral-medium-3-5` (bersara 2027-04-30; gunakan `mistral/mistral-large-4`), `mistral/mistral-small-latest`, `mistral/codestral-latest` (Mistral bersara Codestral pada 2026-12-31; OmniRoute menolaknya dengan 410 dari tarikh itu)
 
 **Kebingungan (`pplx/`)** — Carian-ditambah: `pplx/sonar-deep-research`, `pplx/sonar-reasoning-pro`, `pplx/sonar-pro`, `pplx/sonar`
 
@@ -692,7 +692,7 @@ gcloud auth application-default login
 export GOOGLE_CLOUD_PROJECT=my-vertex-project
 ```
 
-Mulakan OmniRoute dengan persekitaran itu. Dalam** Pembekal → papan pemuka** , tambah a** Puncak AI** atau** Rakan Kongsi Vertex AI** sambungan. Biarkan medan kelayakan kosong, masukkan projek Awan Google ID jika anda ingin mengatasi projek pelayan dan pilih rantau. Rantau lalai ialah `us-central1`. guna** Semak** untuk mengesahkan pelayan boleh mendapatkan token sebelum menyimpan.
+Mulakan OmniRoute dengan persekitaran itu. Dalam** Pembekal → papan pemuka** , tambah a** Puncak AI** atau** Rakan Kongsi Vertex AI** sambungan. Biarkan medan bukti kelayakan kosong, masukkan Google Cloud project ID jika anda ingin mengatasi projek pelayan dan pilih rantau. Rantau lalai ialah `us-central1`. guna** Semak** untuk mengesahkan pelayan boleh mendapatkan token sebelum menyimpan.
 
 Kunci API yang dibekalkan atau bukti kelayakan akaun perkhidmatan diutamakan. Apabila medan kosong, OmniRoute menyemak `GOOGLE_APPLICATION_CREDENTIALS` untuk akaun perkhidmatan atau fail JSON pengguna yang dibenarkan, kemudian fail ADC setempat dibuat oleh gcloud, kemudian akaun perkhidmatan yang dilampirkan pada Google Cloud. Jalankan gcloud di mana proses OmniRoute boleh membaca fail ADC. Untuk pelayan atau bekas jauh, berikan bukti kelayakan dalam persekitaran itu.
 
@@ -728,6 +728,12 @@ Nota:
 
 - pembekal OpenRouter dan OpenAI/Anthropic-compatible diuruskan daripada** Model Tersedia** sahaja. Tambah, import dan autosegerakkan secara manual semua mendarat dalam senarai model tersedia yang sama, jadi tiada bahagian Model Tersuai yang berasingan untuk pembekal tersebut.
 - The** Model Tersuai** bahagian bertujuan untuk pembekal yang tidak mendedahkan import model tersedia terurus.
+
+### Anthropic terbina dalam dengan titik akhir Mesej tersuai
+
+Untuk menghantar terbina dalam**Anthropic** Sambungan kunci API melalui get laluan, edit sambungan, pilih** Lanjutan: mengatasi URL asas** , dan masukkan titik akhir Mesej yang lengkap get laluan, contohnya `https://gateway.example/v1/messages?deployment=blue`. OmniRoute menggunakan URL itu untuk permintaan dan untuk pemeriksaan sambungan. Ia menambah `beta=true` hanya apabila pertanyaan tidak mempunyai parameter `beta` dan meninggalkan pertanyaan yang lain seperti yang ditulis, jadi URL yang ditandatangani terus berfungsi. URL yang tidak menghuraikan, atau yang bukan `http` atau `https`, gagal permintaan dan bukannya kembali ke `api.anthropic.com`.
+
+Titik akhir digunakan untuk kekunci API sahaja. Token OAuth Claude (`sk-ant-oat…`) pada sambungan ini mengekalkan titik akhir Anthropic sendiri. Token persediaan tergolong dalam pembekal Kod Claude, lihat [Kod Claude dengan token `claude setup-token`](../providers/CLAUDE_CODE_SETUP_TOKEN.md).
 
 ### Penyedia Serasi OpenAI Tersuai
 
@@ -792,9 +798,9 @@ OMNIROUTE_PEER_URLS=http://gateway-a:20128/v1
 OMNIROUTE_PEER_MAX_HOPS=4
 ```
 
-Hanya permintaan yang dihantar kepada URL rakan setara yang dibenarkan secara eksplisit menerima pengepala `X-OmniRoute-Peer-Trace`. Gerbang menolak ID contoh berulang atau belanjawan hop yang habis dengan HTTP `508 Loop Detected`; pembekal huluan biasa tidak menerima metadata rakan sebaya.
+Hanya permintaan yang dihantar kepada URL rakan setara yang dibenarkan secara eksplisit menerima pengepala `X-OmniRoute-Peer-Trace`. Gerbang menolak ID instance berulang atau belanjawan hop yang habis dengan HTTP `508 Loop Detected`; pembekal huluan biasa tidak menerima metadata rakan sebaya.
 
-Peer chaining bukanlah replikasi pangkalan data atau failover hos. Setiap gerbang menyimpan keadaan SQLite bebas, cache, kaunter kadar dan sesi. Gunakan proksi terbalik yang disemak kesihatan atau failover klien untuk ketersediaan active/passive atau active/active, dan jangan sekali-kali memasang satu pangkalan data SQLite ke dalam berbilang tika OmniRoute yang sedang berjalan.
+Peer chaining bukanlah replikasi pangkalan data atau failover hos. Setiap gerbang menyimpan keadaan SQLite bebas, cache, kaunter kadar dan sesi. Gunakan proksi terbalik atau failover pelanggan yang disemak kesihatan untuk ketersediaan active/passive atau active/active, dan jangan sekali-kali memasang satu pangkalan data SQLite ke dalam berbilang tika OmniRoute yang sedang berjalan.
 
 ### Laluan Penyedia Khusus
 
@@ -885,14 +891,14 @@ Konfigurasikan melalui** Papan pemuka → Tetapan → Penghalaan** . Papan pemuk
 
 **Strategi yang boleh dilihat papan pemuka (penghalaan peringkat akaun):**
 
-| Strategi                    | Penerangan                                                                                                     |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| **Isi dahulu**              | Menggunakan akaun dalam susunan keutamaan akaun utama — mengendalikan semua permintaan sehingga tidak tersedia |
-| **Round Robin**             | Kitaran melalui semua akaun dengan had melekat boleh dikonfigurasikan (lalai: 3 panggilan setiap akaun)        |
-| **P2C (Kuasa Dua Pilihan)** | Pilih 2 akaun rawak dan laluan ke yang lebih sihat — balances memuatkan dengan kesedaran tentang kesihatan     |
-| **rawak**                   | Memilih akaun secara rawak untuk setiap permintaan menggunakan Fisher-Yates shuffle                            |
-| **Paling Kurang Digunakan** | Laluan ke akaun dengan cap waktu `lastUsedAt` tertua, mengagihkan trafik secara sama rata                      |
-| **Kos Dioptimumkan**        | Laluan ke akaun dengan nilai keutamaan terendah, mengoptimumkan untuk penyedia kos terendah                    |
+| Strategi                    | Penerangan                                                                                                    |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| **Isi dahulu**              | Menggunakan akaun dalam urutan keutamaan akaun utama — mengendalikan semua permintaan sehingga tidak tersedia |
+| **Round Robin**             | Kitaran melalui semua akaun dengan had melekat boleh dikonfigurasikan (lalai: 3 panggilan setiap akaun)       |
+| **P2C (Kuasa Dua Pilihan)** | Pilih 2 akaun rawak dan laluan ke yang lebih sihat — balances memuatkan dengan kesedaran tentang kesihatan    |
+| **rawak**                   | Memilih akaun secara rawak untuk setiap permintaan menggunakan Fisher-Yates shuffle                           |
+| **Paling Kurang Digunakan** | Laluan ke akaun dengan cap waktu `lastUsedAt` tertua, mengagihkan trafik secara sama rata                     |
+| **Kos Dioptimumkan**        | Laluan ke akaun dengan nilai keutamaan terendah, mengoptimumkan untuk penyedia kos terendah                   |
 
 **Strategi kombo dan auto lanjutan** (boleh dikonfigurasikan setiap kombo atau melalui awalan `auto/*` — lihat [AUTO-COMBO.md](../routing/AUTO-COMBO.md) ):
 
@@ -1035,7 +1041,7 @@ OmniRoute melaksanakan daya tahan peringkat pembekal dengan lima komponen:
 
    Keadaan masa jalan pemutus pembekal ditunjukkan pada** Papan pemuka → Kesihatan** sahaja.
 
-4. **Tunggu Cooldown** — Jika setiap sambungan calon sudah reda, OmniRoute boleh menunggu cooldown terawal dan mencuba semula permintaan pelanggan yang sama secara automatik.
+4. **Tunggu Cooldown** — Jika setiap sambungan calon sudah reda, OmniRoute boleh menunggu tempoh bertenang yang paling awal dan mencuba semula permintaan pelanggan yang sama secara automatik.
 
 5. **Pengesanan Auto Had Kadar** — Apabila penyedia huluan mengembalikan tetingkap tunggu eksplisit, pembayang tersebut mengatasi tempoh akhir sambungan tempatan apabila tetapan didayakan.
 
@@ -1081,7 +1087,7 @@ curl -X POST http://localhost:20128/api/db-backups/import \
 
 Halaman tetapan disusun ke dalam** 7 tab** untuk navigasi mudah:
 
-| Tab             | Kandungan                                                                                                                                                             |
+| Tab             | kandungan                                                                                                                                                             |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Umum**        | Alat storan sistem, tingkah laku lalai, keterlihatan terowong Endpoint                                                                                                |
 | **Penampilan**  | Kawalan tema (light/dark/system), keterlihatan bar sisi, togol panel untuk kad terowong Cloudflare/Tailscale/ngrok                                                    |
@@ -1091,7 +1097,7 @@ Halaman tetapan disusun ke dalam** 7 tab** untuk navigasi mudah:
 | **Ketahanan**   | Minta baris gilir, penyejukan sambungan, konfigurasi pemutus penyedia dan gelagat tunggu untuk penyejukan                                                             |
 | **Maju**        | Konfigurasi proksi global (HTTP/SOCKS5), penggantian proksi setiap pembekal                                                                                           |
 
-Umum tidak lagi menduplikasi pengelogan baca sahaja dan nota cache. Pengekalan pangkalan data dan tetapan pengoptimuman diteruskan melalui `/api/settings/database`; pembersihan cache manual menggunakan `DELETE /api/cache`. Had baris log permintaan dan proksi dikawal oleh `CALL_LOGS_TABLE_MAX_ROWS` dan `PROXY_LOGS_TABLE_MAX_ROWS`.
+Umum tidak lagi menduplikasi pengelogan baca sahaja dan nota cache. Tetapan pengekalan dan pengoptimuman pangkalan data diteruskan melalui `/api/settings/database`; pembersihan cache manual menggunakan `DELETE /api/cache`. Had baris log permintaan dan proksi dikawal oleh `CALL_LOGS_TABLE_MAX_ROWS` dan `PROXY_LOGS_TABLE_MAX_ROWS`.
 
 ---
 
@@ -1102,7 +1108,7 @@ Akses melalui** Kos → papan pemuka** .
 | Tab                 | Tujuan                                                                                                           |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | **Bajet**           | Tetapkan had perbelanjaan bagi setiap kunci API dengan belanjawan daily/weekly/monthly dan penjejakan masa nyata |
-| **penetapan harga** | Lihat dan edit masukan harga model kos — setiap token input/output 1K setiap pembekal                            |
+| **penentuan harga** | Lihat dan edit masukan harga model kos — setiap token input/output 1K setiap pembekal                            |
 
 ```bash
 # API: Set a budget
@@ -1182,7 +1188,7 @@ Konfigurasikan pengimbangan setiap kombo dalam** Papan pemuka → Kombo → Crea
 
 Lalai kombo global boleh ditetapkan** Papan pemuka → Tetapan → Penghalaan → Combo Lalai** . Tamat masa sasaran kombo mewarisi tamat masa permintaan semasa secara lalai. guna** Tamat masa sasaran (saat)** pada kombo lalai atau kombo individu hanya apabila had setiap sasaran yang lebih pendek seharusnya mencetuskan sandaran yang lebih pantas.
 
-Pengoptimuman kombo kependaman sifar adalah ikut serta. cuti** Pengoptimuman kependaman sifar** dilumpuhkan untuk menghalang ciri kependaman ini daripada berlumba dengan sasaran sandaran, melangkau sasaran berdasarkan sejarah TTFT atau memampatkan permintaan sandaran; membolehkannya membenarkan lindung nilai yang dikonfigurasikan, langkauan TTFT ramalan dan mampatan sandar proaktif untuk menukar kesetiaan routing/request untuk kependaman ekor yang lebih rendah.
+Pengoptimuman kombo kependaman sifar adalah ikut serta. tinggalkan** Pengoptimuman kependaman sifar** dilumpuhkan untuk menghalang ciri kependaman ini daripada berlumba dengan sasaran sandaran, melangkau sasaran berdasarkan sejarah TTFT atau memampatkan permintaan sandaran; membolehkannya membenarkan lindung nilai yang dikonfigurasikan, langkauan TTFT ramalan dan mampatan sandar proaktif untuk menukar kesetiaan routing/request untuk kependaman ekor yang lebih rendah.
 
 Lumpuhkan** Penaakulan token penimbal** apabila penyedia huluan memerlukan had `max_tokens` / `maxOutputTokens` yang ketat. Apabila didayakan, penghalaan kombo hanya menambah ruang kepala model penaakulan untuk model dengan had keluaran yang diketahui dan membiarkan had token klien tidak berubah apabila nilai penimbal selamat akan melebihi had tersebut. Jika had pelanggan sudah melebihi had yang diketahui, OmniRoute mengepitnya ke had tersebut sebelum menghantar permintaan huluan.
 
@@ -1205,19 +1211,19 @@ Akses melalui** Papan pemuka → Kesihatan** . Gambaran keseluruhan kesihatan si
 
 ---
 
-## 🤖 Penghalaan Automatik (Konfigurasi sifar)
+## 🤖 Auto-Penghalaan (Sifar-konfigurasi)
 
-OmniRoute disertakan dengan **penghala automatik berasaskan skor** yang memilih model terbaik untuk setiap permintaan merentas semua penyedia yang disambungkan — tiada gabungan yang perlu diselenggarakan. Hanya hantar permintaan menggunakan salah satu awalan `auto/*` dan OmniRoute akan membentuk gabungan maya secara dinamik dengan memberikan skor kepada calon berdasarkan kependaman, kos, kadar kejayaan, kesesuaian konteks, kesesuaian model untuk tugasan, kegagalan terkini, kuota dan keadaan pemutus litar.
+OmniRoute menghantar dengan a** penghala automatik dipacu skor** yang memilih model terbaik untuk setiap permintaan merentas setiap pembekal yang disambungkan — tiada kombo untuk dikekalkan. Hanya hantar permintaan dengan salah satu awalan `auto/*` dan OmniRoute akan memasang kombo maya dengan pantas, menjaringkan calon berdasarkan kependaman, kos, kadar kejayaan, kesesuaian konteks, kesesuaian model untuk tugasan, kegagalan baru-baru ini, kuota dan keadaan pemutus litar.
 
-| Awalan         | Dioptimumkan untuk                                                                                                    |
-| -------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `auto`         | Lalai seimbang (kependaman × kos × kadar kejayaan)                                                                    |
-| `auto/coding`  | Tugas pengekodan: mengutamakan Claude, GPT-5, GLM, Kimi, Qwen Coder, pengekod DeepSeek                                |
-| `auto/cheap`   | $/token terendah, menerima kependaman lebih tinggi                                                                    |
-| `auto/fast`    | Kependaman terendah, mengabaikan kos                                                                                  |
-| `auto/offline` | Penyedia setempat sahaja (Ollama, vLLM, llama.cpp) — berguna untuk persediaan terasing                                |
-| `auto/smart`   | Mengutamakan kualiti penaakulan (Opus, GPT-5 xhigh, R1, penaakulan GLM 5.1)                                           |
-| `auto/lkgp`    | "Penyedia Baik Terakhir Diketahui" — dikunci kepada penyedia terakhir yang berjaya, kemudian kembali kepada peraturan |
+| Awalan         | Mengoptimumkan untuk                                                                                                                                              |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `auto`         | Lalai seimbang (kadar kejayaan × kos kependaman × )                                                                                                               |
+| `auto/coding`  | Tugas pengekodan: lebih suka Claude, GPT-5, GLM, Kimi, Qwen Coder, DeepSeek coders                                                                                |
+| `auto/cheap`   | $/token terendah, menerima kependaman yang lebih tinggi                                                                                                           |
+| `auto/fast`    | Kependaman terendah, mengabaikan kos                                                                                                                              |
+| `auto/offline` | Mengutamakan kuota dan ruang kepala had kadar ( pek `offline-friendly` ). Bukan setempat sahaja: permintaan masih dihantar kepada pembekal anda yang disambungkan |
+| `auto/smart`   | Kualiti penaakulan dahulu (Opus, GPT-5 xhigh, R1, GLM 5.1 penaakulan)                                                                                             |
+| `auto/lkgp`    | "Penyedia Baik Terakhir Diketahui" — pin kepada penyedia terakhir yang berjaya, kemudian kembali kepada peraturan                                                 |
 
 Contoh:
 
@@ -1227,12 +1233,12 @@ curl -X POST http://localhost:20128/v1/chat/completions \
   -H "Content-Type: application/json" \
   -d '{
     "model": "auto/coding",
-    "messages": [{ "role": "user", "content": "Faktorkan semula fungsi Python ini" }],
+    "messages": [{ "role": "user", "content": "Refactor this Python function" }],
     "stream": true
   }'
 ```
 
-Penghala automatik diterangkan sepenuhnya dalam [AUTO-COMBO.md](../routing/AUTO-COMBO.md) — termasuk cara melaraskan pemberat skor, menyenaraihitamkan penyedia dan memeriksa keputusan penghalaan dalam **Papan Pemuka → Gabungan Automatik**.
+Penghala automatik diterangkan sepenuhnya dalam [AUTO-COMBO.md](../routing/AUTO-COMBO.md) — termasuk cara menala pemberat pemarkahan, penyedia senarai hitam dan memeriksa keputusan penghalaan dalam** Papan pemuka → Auto Combo** .
 
 ---
 
@@ -1356,7 +1362,7 @@ Lihat [API_REFERENCE.md](../reference/API_REFERENCE.md) untuk katalog titik akhi
 
 ## 💻 Dalaman CLI
 
-OmniRoute menghantar CLI dalaman (`omniroute …`) untuk persediaan, diagnostik dan kawalan masa jalan. Ini adalah** berasingan daripada halaman "CLI Tools" dalam papan pemuka** , yang mengkonfigurasi CLIs pihak ketiga (Claude Code, Cursor, Codex, Cline, …) supaya mereka boleh bercakap dengan OmniRoute.
+OmniRoute menghantar CLI dalaman (`omniroute …`) untuk persediaan, diagnostik dan kawalan masa jalan. ini adalah** berasingan daripada halaman "CLI Tools" dalam papan pemuka** , yang mengkonfigurasi CLIs pihak ketiga (Claude Code, Cursor, Codex, Cline, …) supaya mereka boleh bercakap dengan OmniRoute.
 
 ```bash
 omniroute setup                    # Interactive wizard (password, providers, combos)

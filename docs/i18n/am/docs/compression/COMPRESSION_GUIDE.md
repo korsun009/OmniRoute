@@ -369,6 +369,12 @@ const strategy = getCacheAwareStrategy("aggressive", ctx);
 
 OpenRouter እንደ መሸጎጫ አቅራቢ የሚቆጠረው ለ `anthropic/*` ሞዴሎች ብቻ ነው Claude ኮድ ጥያቄዎች `cache_control` መግቻ ነጥቦቻቸውን (ቢበዛ 4) ይጠብቃሉ እና ጠባቂው ቅድመ ቅጥያውን ይጠብቃል፣ ሁሉም ሌሎች OpenRouter ቤተሰብ (`openai/`፣ `google/`፣ `qwen/`፣ …) ተራቁተው እና ሳይጠበቁ ይቆያሉ።
 
+#### ቅድመ ቅጥያ መረጋጋት (የሚሽከረከሩ ክፍተቶች)
+
+አቅራቢው የተሸጎጠ ቅድመ ቅጥያ በይዘት ይመሳሰላል፣ መግቻ ነጥቡ በተቀመጠበት — ሳይሆን መግቻ ነጥቡ የትኛው ቅድመ ቅጥያ እንደተሸጎጠ ይወስናል።** ፈጽሞ** . አንድ ደንበኛ በየማዞሪያው መቋረጫ ነጥቡን ሲያንቀሳቅስ (Claude ኮድ ከሁለተኛ ወደ መጨረሻው መልእክት ይጠቁማል) ምልክት በተደረገበት ብሎክ ላይ የተለየ ባህሪ ያለው ለውጥ ጠቋሚው እየገፋ ሲሄድ ቀደምት መልእክቶቹ የሚለወጡ አካልን ይፈጥራል። አቅራቢው የሚዛመደው እስከ መጨረሻው መግቻ ነጥብ ድረስ ብቻ ነው አሁንም — ጋር የሚዛመደው ብዙውን ጊዜ ስርዓቱ — ይጠይቃል እና ከዚያ በኋላ ሁሉንም ነገር እንደገና ያስከፍላል።
+
+መጨናነቅ ስለዚህ መቆየት አለበት ሀ** የይዘቱ ንጹህ ተግባር** `cache_control` ባልተዳሰሰው በኩል የሚወሰድ ሜታዳታ ነው፣ ብሎክን ለመዝለል በፍፁም አይደለም። ያ ደንብ የመልእክት ሞተሮችን ያገናኛል; `session-dedup` (ይህ ክፍለ ጊዜ አስቀድሞ የተላከ ይዘት)፣ `read-lifecycle` (ከቆይታ በኋላ read/write ያንኑ መንገድ ከነካ በኋላ) እና ተራማጅ እርጅና (የመዞር ርቀት) የመልእክቱ ተግባራት ብቻ አይደሉም፣ ለዚህም ነው እነዚያ መታወቂያዎች ከመወሰኛ ማስታወሻ ደብተር (`open-sse/services/compression/resultMemo.ts:59`) ውጭ የሆኑት። `open-sse/services/compression/engines/rtk/index.ts` ምልክት የተደረገበትን `tool_result` በዚህ ምክንያት ልክ እንደሌላ ምልክት ጨምቆ (regression: `tests/unit/compression/rtk-cache-control-preserve.test.ts`)፣ እና የቀጥታ ዞን (`liveZone.ts`) የቀዘቀዘ፣ ባይት-መረጋጋት ቅድመ ቅጥያ እንደገና በመጠቀም እና የአሁኑን የጥያቄ አመልካቾችን ብቻ በመደራረብ አንድ ደረጃ ላይ ያስፈጽማል።
+
 ### ፕሮግረሲቭ እርጅና
 
 ረጅም ንግግሮች ብዙ የመልእክት ማዞሪያዎችን ይሰበስባሉ፣ ነገር ግን የቆዩ ተራዎች ብዙም ተዛማጅ ይሆናሉ። የ `progressiveAging.ts` ሞጁል** መልእክቶችን በተራ ርቀት ዝቅ ያደርጋል** (ከንግግሩ መጨረሻ የሚለካው ርቀት)። በተላኩ ነባሪዎች (`verbatim: 2, light: 2, moderate: 3`):
@@ -464,7 +470,7 @@ Caveman ውፅዓት ሁነታ ነው** መርጦ መግባት** . ከታመቀ 
 
 On a body with a non-empty `messages` array, the idempotency check runs before the content bypass: when the `[OmniRoute Output Styles]` marker is already in the top-level `system` field (a string or a content-block array) or in a system message with string content, the body is left unchanged as `already_applied` and no keyword check runs. Otherwise a content bypass (`shouldBypassCavemanOutputMode()` in `open-sse/services/compression/outputMode.ts`) checks the text of the last three messages, whatever their role, and skips the styles for the whole turn when that text matches its security, irreversible-action or clarification keywords, or an order-sensitive sequence: `first`, `then`, `after that`, `before`, `rollback` or `backup` followed within 240 characters by `delete`, `drop`, `migrate`, `deploy` or `release`. The bypass runs while the **Auto-Clarity Bypass** toggle (`cavemanOutputMode.autoClarity`, on by default) is on; turning the toggle off skips the keyword check.
 
-ማለፊያው መዞሪያው እንዲያልፍ ሲፈቅድ፣ `placeSystemInstruction()` (ተመሳሳይ ፋይል)፣ አዲስ `messages[0]` ፈጽሞ የማይፈጥር፣ እገዳውን በመጀመሪያዎቹ ውስጥ ያስቀምጣቸዋል፡-
+ማለፊያው መዞሪያው እንዲያልፍ ሲፈቅድ `placeSystemInstruction()` (ተመሳሳይ ፋይል)፣ አዲስ `messages[0]` ፈጽሞ የማይፈጥር፣ እገዳውን በመጀመሪያዎቹ ውስጥ ያስቀምጣቸዋል፡-
 
 1. የሕብረቁምፊ ይዘት ያለው መሪ የስርዓት መልእክት፡ እገዳው ከጽሑፉ በኋላ ተያይዟል።
 2. ከፍተኛ-ደረጃ `system` መስክ፡ እገዳው ከሕብረቁምፊ ጽሑፍ በኋላ ተያይዟል ወይም እንደ አዲስ የጽሑፍ እገዳ ወደ የይዘት ማገድ ድርድር ታክሏል።

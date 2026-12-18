@@ -53,7 +53,7 @@ Sinusuportahan ng naka-pin na package ang mga profile, ngunit maaaring magbago a
 
 ## Claude Code Stealth Bundle
 
-Kapag naka-on `cliCompatMode`, muling hinuhubog OmniRoute ang mga papalabas na kahilingan Claude upang hindi makilala ang mga ito sa trapiko `claude-cli`. Tatlong module ang nagtutulungan:
+Kapag naka-on `cliCompatMode`, muling hinuhubog OmniRoute ang mga papalabas na kahilingan Claude upang hindi makilala ang mga ito sa trapiko `claude-cli`. Nagtutulungan ang tatlong module:
 
 ### `claudeCodeFingerprint.ts`
 
@@ -99,9 +99,9 @@ Inilapat sa: `system` block, lahat ng `messages[].content`, at `tools[].descript
 
 Para sa mga third-party Anthropic relay na tumatanggap lamang ng "real Claude Code" na trapiko:
 
-- `CLAUDE_CODE_COMPATIBLE_USER_AGENT = "claude-cli/2.1.280 (external, sdk-cli)"`
-- `CLAUDE_CODE_COMPATIBLE_STAINLESS_PACKAGE_VERSION = "0.112.1"`
-- `CLAUDE_CODE_COMPATIBLE_STAINLESS_RUNTIME_VERSION = "v26.3.0"`
+- `CLAUDE_CODE_COMPATIBLE_USER_AGENT = "claude-cli/2.1.347 (external, sdk-cli)"`
+- `CLAUDE_CODE_COMPATIBLE_STAINLESS_PACKAGE_VERSION = "0.128.0"`
+- `CLAUDE_CODE_COMPATIBLE_STAINLESS_RUNTIME_VERSION = "v26.12.1"`
 - `anthropic-beta = "claude-code-20250219,interleaved-thinking-2025-05-14,effort-2025-11-24"` bilang default
 - Ang per-connection na "Enable redact-thinking beta" toggle ay nagdaragdag ng `redact-thinking-2026-02-12` kapag ang isang CC Compatible upstream ay partikular na nangangailangan ng mga redacted thinking stream.
 - Ang bawat koneksyon na "I-enable ang summarized thinking display" toggle stores `providerSpecificData.requestDefaults.summarizeThinking` and add `display: "summarized"` to CC Compatible thinking requests na hindi pa nagtakda ng display mode
@@ -241,18 +241,20 @@ Nangangailangan ang lahat ng MITM endpoint ng management auth (`requireCliToolsA
 
 ---
 
-## Ino-override ng User-Agent — env vars (`.env.example` seksyon 12)
+## Ino-override ng User-Agent — env vars (`.env.example` section 12)
 
 | Variable            | Default                                       |
 | ------------------- | --------------------------------------------- |
-| `CLAUDE_USER_AGENT` | `claude-cli/2.1.280 (external, cli)`          |
-| `CODEX_USER_AGENT`  | `codex-cli/0.155.0 (Windows 10.0.26200; x64)` |
-| `GITHUB_USER_AGENT` | `GitHubCopilotChat/0.54.0`                    |
-| `KIRO_USER_AGENT`   | `AWS-SDK-JS/3.0.0 kiro-ide/1.0.0`             |
+| `CLAUDE_USER_AGENT` | `claude-cli/2.1.347 (external, cli)`          |
+| `CODEX_USER_AGENT`  | `codex-cli/0.177.4 (Windows 10.0.26200; x64)` |
+| `GITHUB_USER_AGENT` | `GitHubCopilotChat/1.0.126`                   |
+| `KIRO_USER_AGENT`   | _(unset; tingnan ang tala sa ibaba)_          |
 | `QODER_USER_AGENT`  | `Qoder-Cli`                                   |
-| `CURSOR_USER_AGENT` | `Cursor/3.4`                                  |
+| `CURSOR_USER_AGENT` | `Cursor/3.34.23`                              |
 
 Naubos ng `open-sse/executors/base.ts::buildHeaders()` sa pamamagitan ng dynamic na paghahanap.** Bump ito kapag naglabas ang mga provider ng mga bagong bersyon CLI** — stale UA string ay nagsisimula nang tanggihan bilang mga hindi napapanahong kliyente.
+
+Binubuo Kiro ang pagkakakilanlan nito sa `open-sse/shared/kiroIdentity.ts` (`KiroIDE-<version>-<machineId>`, ang machineId ay hash ng identifier ng account) at inilalapat lang `KIRO_USER_AGENT` sa `open-sse/executors/kiro.ts` kapag pinangalanan nito ang isang Kiro IDE na bersyon na mas bago kaysa sa pin. Upang sundan ang isang Kiro version-floor bump, itakda `KIRO_IDE_VERSION` sa halip.
 
 ## Mga Toggle ng CLI Compatibility Mode (`.env.example` seksyon 13)
 

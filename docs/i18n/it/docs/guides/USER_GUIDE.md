@@ -664,7 +664,7 @@ Per il riferimento completo alle variabili di ambiente, vedere [README](../READM
 
 **xAI (`xai/`)** — Grok nativo: `xai/grok-4.3`, `xai/grok-4.20-multi-agent-0309`, `xai/grok-4.20-0309-reasoning`, `xai/grok-4.20-0309-non-reasoning`
 
-**Mistral (`mistral/`)** — Ospitato nell'UE: `mistral/mistral-large-latest`, `mistral/mistral-medium-3-5`, `mistral/mistral-small-latest`, `mistral/codestral-latest` (Mistral ritirerà Codestral il 31-12-2026; OmniRoute lo rifiuta con 410 da quella data)
+**Mistral (`mistral/`)** — Ospitato nell'UE: `mistral/mistral-large-latest`, `mistral/mistral-medium-3-5` (va in pensione il 30-04-2027; usa `mistral/mistral-large-4`), `mistral/mistral-small-latest`, `mistral/codestral-latest` (Mistral va in pensione Codestral il 31-12-2026; OmniRoute lo rifiuta con 410 da quella data)
 
 **Perplessità (`pplx/`)** — Ricerca potenziata: `pplx/sonar-deep-research`, `pplx/sonar-reasoning-pro`, `pplx/sonar-pro`, `pplx/sonar`
 
@@ -731,6 +731,12 @@ Note:
 
 - I fornitori OpenRouter e OpenAI/Anthropic-compatible sono gestiti da** Modelli disponibili** soltanto. L'aggiunta manuale, l'importazione e la sincronizzazione automatica rientrano tutti nello stesso elenco di modelli disponibili, quindi non esiste una sezione Modelli personalizzati separata per tali fornitori.
 - IL** Modelli personalizzati** La sezione è destinata ai fornitori che non espongono le importazioni gestite di modelli disponibili.
+
+### Anthropic integrato con un endpoint Messaggi personalizzato
+
+Per inviare un file built-in**Anthropic** Connessione chiave API tramite gateway, modifica la connessione, scegli** Avanzato: sovrascrive base URL** e inserisci l'endpoint Messaggi completo del gateway, ad esempio `https://gateway.example/v1/messages?deployment=blue`. OmniRoute usa quello URL per le richieste e per il controllo della connessione. Aggiunge `beta=true` solo quando la query non ha parametri `beta` e lascia il resto della query così com'è scritto, quindi URL firmato continua a funzionare. Uno URL che non analizza, o che non è `http` o `https`, fallisce la richiesta invece di ricorrere a `api.anthropic.com`.
+
+L'endpoint si applica solo alle chiavi API. Un token Claude OAuth `sk-ant-oat…`) su questa connessione mantiene l'endpoint di Anthropic. I token di installazione appartengono al provider del codice Claude, vedere [Codice Claude con un token `claude setup-token`](../providers/CLAUDE_CODE_SETUP_TOKEN.md).
 
 ### Provider personalizzati compatibili con OpenAI
 
@@ -1038,7 +1044,7 @@ OmniRoute implementa la resilienza a livello di fornitore con cinque componenti:
 
    Lo stato di runtime dell'interruttore del provider viene visualizzato su** Cruscotto → Salute** soltanto.
 
-4. **Attendi il raffreddamento** — Se ogni connessione candidata si sta già raffreddando, OmniRoute può attendere il primo raffreddamento e ritentare automaticamente la stessa richiesta del client.
+4. **Attendi il raffreddamento** — Se ogni connessione candidata si sta già raffreddando, OmniRoute può attendere il primo raffreddamento e riprovare automaticamente la stessa richiesta del client.
 
 5. **Rilevamento automatico del limite di velocità** — Quando i provider upstream restituiscono finestre di attesa esplicite, tali suggerimenti sovrascrivono il tempo di attesa della connessione locale quando l'impostazione è abilitata.
 
@@ -1187,7 +1193,7 @@ Configura il bilanciamento per combo in** Dashboard → Combo → Create/Edit �
 
 Le ottimizzazioni combinate a latenza zero sono attivabili. Partire** Ottimizzazioni a latenza zero** disabilitato per impedire a queste funzionalità di latenza di eseguire target di fallback, saltare target in base alla cronologia TTFT o comprimere richieste di fallback; abilitandolo consente la copertura configurata, i salti TTFT predittivi e la compressione fallback proattiva per scambiare la fedeltà routing/request con una latenza della coda inferiore.
 
-Disabilita** Buffer del token di ragionamento** quando i fornitori a monte richiedono limiti `max_tokens` / `maxOutputTokens` rigorosi. Quando abilitato, il routing combinato aggiunge margine del modello di ragionamento solo per i modelli con un limite di output noto e lascia invariato il limite del token client quando il valore bufferizzato sicuro supera tale limite. Se il limite del client è già superiore a un limite noto, OmniRoute lo fissa a quel limite prima di inviare la richiesta upstream.
+Disabilita** Buffer del token di ragionamento** quando i fornitori a monte richiedono rigidi limiti `max_tokens` / `maxOutputTokens`. Quando abilitato, il routing combinato aggiunge margine al modello di ragionamento solo per i modelli con un limite di output noto e lascia invariato il limite del token client quando il valore bufferizzato sicuro supera tale limite. Se il limite del client è già superiore a un limite noto, OmniRoute lo fissa a quel limite prima di inviare la richiesta upstream.
 
 ---
 
@@ -1208,19 +1214,19 @@ Accesso tramite** Cruscotto → Salute** . Panoramica sullo stato del sistema in
 
 ---
 
-## 🤖 Instradamento automatico (configurazione zero)
+## 🤖 Routing automatico (Zero-config)
 
-OmniRoute include un **router automatico basato su punteggi** che seleziona il modello migliore per ogni richiesta tra tutti i provider connessi, senza alcuna combinazione da gestire. Basta inviare la richiesta con uno dei prefissi `auto/*` e OmniRoute creerà al volo una combinazione virtuale, assegnando punteggi ai candidati in base a latenza, costo, tasso di successo, compatibilità con il contesto, idoneità del modello per l'attività, errori recenti, quota e stato del circuit breaker.
+OmniRoute viene spedito con a** router automatico basato sul punteggio** che sceglie il modello migliore per ogni richiesta su ogni provider connesso — nessuna combinazione da mantenere. Basta inviare la richiesta con uno dei prefissi `auto/*` e OmniRoute assemblerà al volo una combinazione virtuale, assegnando un punteggio ai candidati in base a latenza, costo, tasso di successo, adattamento al contesto, idoneità del modello per l'attività, fallimenti recenti, quota e stato dell'interruttore.
 
-| Prefisso       | Ottimizza per                                                                                                      |
-| -------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `auto`         | Impostazione predefinita bilanciata (latenza × costo × tasso di successo)                                          |
-| `auto/coding`  | Attività di programmazione: preferisce Claude, GPT-5, GLM, Kimi, Qwen Coder e i modelli di programmazione DeepSeek |
-| `auto/cheap`   | Costo per token più basso, accetta una latenza maggiore                                                            |
-| `auto/fast`    | Latenza più bassa, ignora il costo                                                                                 |
-| `auto/offline` | Solo provider locali (Ollama, vLLM, llama.cpp), utile per configurazioni isolate dalla rete                        |
-| `auto/smart`   | Priorità alla qualità del ragionamento (Opus, GPT-5 xhigh, R1, ragionamento GLM 5.1)                               |
-| `auto/lkgp`    | "Ultimo provider noto funzionante": mantiene l'ultimo provider che ha avuto successo, quindi ricorre alle regole   |
+| Prefisso       | Ottimizza per                                                                                                                           |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `auto`         | Impostazione predefinita bilanciata (latenza × costo × tasso di successo)                                                               |
+| `auto/coding`  | Attività di codifica: preferisce Claude, GPT-5, GLM, Kimi, Qwen Coder, DeepSeek coder                                                   |
+| `auto/cheap`   | $/token più basso, accetta una latenza più elevata                                                                                      |
+| `auto/fast`    | Latenza più bassa, ignora i costi                                                                                                       |
+| `auto/offline` | Favorisce quote e limiti di tariffa (`offline-friendly` pack). Non solo locale: le richieste vanno comunque ai tuoi fornitori collegati |
+| `auto/smart`   | Prima la qualità del ragionamento (ragionamento Opus, GPT-5 xhigh, R1, GLM 5.1)                                                         |
+| `auto/lkgp`    | "Ultimo fornitore valido conosciuto" — si fissa all'ultimo fornitore di successo, quindi ritorna alle regole                            |
 
 Esempio:
 
@@ -1230,12 +1236,12 @@ curl -X POST http://localhost:20128/v1/chat/completions \
   -H "Content-Type: application/json" \
   -d '{
     "model": "auto/coding",
-    "messages": [{ "role": "user", "content": "Esegui il refactoring di questa funzione Python" }],
+    "messages": [{ "role": "user", "content": "Refactor this Python function" }],
     "stream": true
   }'
 ```
 
-Il router automatico è descritto in dettaglio in [AUTO-COMBO.md](../routing/AUTO-COMBO.md), incluse le modalità per regolare i pesi dei punteggi, aggiungere provider alla lista nera e ispezionare le decisioni di instradamento in **Dashboard → Auto Combo**.
+Il router automatico è completamente descritto in [AUTO-COMBO.md](../routing/AUTO-COMBO.md) — incluso come ottimizzare i pesi dei punteggi, i fornitori della lista nera e ispezionare le decisioni di routing in** Cruscotto → Auto Combo** .
 
 ---
 

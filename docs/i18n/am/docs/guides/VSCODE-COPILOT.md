@@ -11,8 +11,8 @@
 | **ጫን (VS ኮድ)**    | [የገበያ ቦታ → `diegosouzapw.omnicopilot`](https://marketplace.visualstudio.com/items?itemName=diegosouzapw.omnicopilot) |
 | **ጫን ( VSX ክፈት)** | [VSX](https://open-vsx.org/extension/diegosouzapw/omnicopilot) — ክፈት ተኳሃኝ የቋንቋ-ሞዴል አቅራቢ እና APIs ቻት ይፈልጋል             |
 | **ምንጭ / ጉዳዮች**    | [github.com/cheaper-inference/OmniCopilot](https://github.com/cheaper-inference/OmniCopilot) (MIT)                   |
-| **ይፈልጋል**         | VS ኮድ 1.104 + (1.122 + ያለ GitHub መግቢያ ወይም Copilot እቅድ ለመጠቀም)                                                         |
-| **የአሁኑ ልቀት**      | OmniCopilot v1.5.3 በሁለቱም መደብሮች (የተለቀቀው 2026-11-29)                                                                   |
+| **ይጠይቃል**         | VS ኮድ 1.104 + (1.122 + ያለ GitHub መግቢያ ወይም Copilot እቅድ ለመጠቀም)                                                         |
+| **የአሁኑ ልቀት**      | OmniCopilot v1.5.5 በሁለቱም መደብሮች (የተለቀቀው 2026-12-13)                                                                   |
 
 ቅጽበታዊ ገጽ እይታን ያከማቹ** 2026-12-02 (13:25 UTC)** አሁን የተለቀቀው** 54,469 የገበያ ቦታ ተጭኗል** እና** 23,856 VSX ውርዶችን ክፈት** . እነዚህ የተለያዩ የመደብር መለኪያዎች እንጂ የተዋሃዱ የተጠቃሚ ብዛት አይደሉም። ምንጮች [፡ የገበያ ቦታ](https://marketplace.visualstudio.com/items?itemName=diegosouzapw.omnicopilot) እና [ክፍት VSX API](https://open-vsx.org/api/diegosouzapw/omnicopilot/latest).
 

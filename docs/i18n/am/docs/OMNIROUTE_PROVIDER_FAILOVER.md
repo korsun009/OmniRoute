@@ -20,6 +20,16 @@
   - በግንኙነት (`x-omniroute-connection`) ላይ የተለጠፈ ጥያቄ በእሱ ላይ ይቆያል።
   - ቅድመ ቅጥያ መታወቂያ (`provider/model`) በጭራሽ ወደ ሌላ አቅራቢ አይዛወርም።
 
+## ባዶ ሞዴል መታወቂያ አቅራቢውን እንዴት እንደሚመርጥ
+
+የሞዴል መታወቂያ ያለ `provider/` ቅድመ ቅጥያ ወደ ሞዴሉ የራሱ አቅራቢ ይሄዳል OmniRoute ወደሚችልበት። ህጎቹ በ `resolveModelByProviderInference` (`open-sse/services/model.ts`) ውስጥ ይኖራሉ፣ እና ስማቸው Codex፣ OpenAI፣ OpenCode Zen፣ Claude Code፣ Anthropic እና Gemini ብቻ ነው። ስፖንሰር ሰጪን የሚሰይም ህግ የለም፤ አንድ ሰው ካደረገ `tests/unit/services/neutrality/bare-claude-maker-preference.test.ts` አይሳካም.
+
+- እንደ `gpt-5.5` ያለ በ OpenAI ካታሎግ ውስጥ ያለ መታወቂያ ምንም OpenAI ግንኙነት ባይኖርዎትም ወደ OpenAI ይሄዳል። ልዩነቱ Codex ነው። የ Codex ግንኙነት ገባሪ ከሆነ Codex CLI ነባሪ ሞዴሎች፣እንደ `gpt-5.5`፣ OpenAI ሲገናኝም እንኳ ወደ Codex ይሂዱ፣ እና ሌሎች መታወቂያዎች ሁለቱም ካታሎጎች OpenAI በማይገናኝበት ጊዜ ወደ Codex ይሄዳሉ።
+- Claude ኮድ ባዶ `claude-*` መታወቂያዎችን ሲያበሩ ብቻ ያገኛል**Claude ኮድ ነባሪ** በ Claude ኮድ አቅራቢ ገጽ ላይ ቀይር። በነባሪነት ጠፍቷል።
+- እንደ `claude-sonnet-4-6` ያሉ Claude ኮድ የተሰረዙ መታወቂያዎች እንዲሁም ሌሎች ካታሎጎች ከሚጠቀሙት (`claude-sonnet-4.6`) ጋር ይዛመዳሉ። አንድ ንቁ አገልግሎት አቅራቢ ነጥብ ያለበትን ቅጽ የሚያገለግል ከሆነ ጥያቄውን ይቀበላል። ብዙ ቢሰሩ እና Anthropic ከነሱ አንዱ ከሆነ Anthropic ያገኛል። አለበለዚያ መታወቂያው አሻሚ ነው እና ቅድመ ቅጥያ ያስፈልገዋል።
+- ምንም ደንብ ተፈጻሚ በማይሆንበት ጊዜ የመጀመሪያው ገቢር አቅራቢ በካታሎግ ቅደም ተከተል መታወቂያውን ያቀርባል OmniRoute አብሮ የተሰራ የሞዴል ካታሎግ ቅደም ተከተል፣ ከዚያም የተመሳሰለ ሞዴል ዝርዝራቸው መታወቂያ ያለው አቅራቢዎች። እሱን የሚያገለግሉት ሌሎች ንቁ አቅራቢዎች ያልተሳካላቸው ኢላማዎች ይሆናሉ (ከላይ ይመልከቱ)። ከበርካታ እጩዎች ጋር እና አንዳቸውም ንቁ ካልሆኑ፣ ጥያቄው እንደ አሻሚ አይሆንም።
+- የ `provider/model` ቅድመ ቅጥያ ሁል ጊዜ ያሸንፋል።
+
 የወረዳ ግዛቶች `closed`፣ `open` እና `half_open` ናቸው። አንድ ማቀዝቀዣ የታሰሩ መጠይቅን መርሐግብር; የተሳካ መጠይቅ ወረዳውን ይዘጋዋል እና ያልተሳካለት ምርመራ እንደገና ይከፍታል.
 
 የአቅራቢው አለመሳካቱ በመግቢያው ውስጥ ይሮጣል። በመግቢያው መውጫ ጊዜ [OmniRoute እራሱ ለደንበኛው ባህሪ የማይደረስበትን ጊዜ](architecture/RESILIENCE_GUIDE.md#when-omniroute-itself-is-unreachable) ይመልከቱ።

@@ -20,6 +20,16 @@ Kebijakan lintas penyedia default mengizinkan hingga tiga upaya penyedia, mencob
   - Permintaan yang disematkan ke koneksi (`x-omniroute-connection`) tetap ada di sana.
   - Id awalan (`provider/model`) tidak pernah dialihkan ke penyedia lain.
 
+## Bagaimana id model telanjang memilih penyedianya
+
+Id model tanpa awalan `provider/` dikirim ke vendor model itu sendiri di mana OmniRoute dapat mengetahuinya. Aturannya ada di `resolveModelByProviderInference` (`open-sse/services/model.ts`), dan hanya menyebutkan Codex, OpenAI, OpenCode Zen, Claude Code, Anthropic dan Gemini. Tidak ada aturan yang menyebutkan penyedia sponsor; `tests/unit/services/neutrality/bare-claude-maker-preference.test.ts` gagal jika ada yang melakukannya.
+
+- Id dalam katalog OpenAI, seperti `gpt-5.5`, masuk ke OpenAI bahkan ketika Anda tidak memiliki koneksi OpenAI. Pengecualian adalah Codex. Dengan koneksi Codex aktif, model default Codex CLI, seperti `gpt-5.5`, masuk ke Codex bahkan ketika OpenAI juga terhubung, dan id lain yang dibagikan kedua katalog masuk ke Codex ketika OpenAI tidak terhubung.
+- Kode Claude mendapatkan id `claude-*` kosong hanya saat Anda menghidupkan**Claude Kode bawaan** aktifkan halaman penyedia Kode Claude. Ini dinonaktifkan secara default.
+- Id yang diberi tanda penghubung Claude Code, seperti `claude-sonnet-4-6`, juga cocok dengan bentuk titik-titik yang digunakan katalog lain (`claude-sonnet-4.6`). Jika salah satu penyedia aktif menyajikan formulir bertitik, ia akan menerima permintaan tersebut. Jika beberapa melakukan dan Anthropic adalah salah satunya, Anthropic mendapatkannya. Kalau tidak, idnya ambigu dan memerlukan awalan.
+- Jika tidak ada aturan yang berlaku, penyedia aktif pertama dalam pesanan katalog akan menyajikan id: urutan katalog model bawaan OmniRoute, kemudian penyedia yang daftar model tersinkronisasinya memiliki id. Penyedia aktif lainnya yang melayaninya menjadi target failover (lihat di atas). Dengan beberapa kandidat dan tidak ada yang aktif, permintaan tersebut gagal karena bersifat ambigu.
+- Awalan `provider/model` selalu menang.
+
 Status sirkuit adalah `closed`, `open`, dan `half_open`. Cooldown menjadwalkan penyelidikan terbatas; probe yang berhasil menutup sirkuit dan probe yang gagal membukanya kembali.
 
 Failover penyedia berjalan di dalam gateway. Lihat [Ketika OmniRoute sendiri tidak dapat dijangkau](architecture/RESILIENCE_GUIDE.md#when-omniroute-itself-is-unreachable) untuk mengetahui perilaku klien selama pemadaman gateway.

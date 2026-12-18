@@ -651,7 +651,7 @@ Ortam değişkeni referansının tamamı için [README](../README.md) bakın.
 
 **xAI (`xai/`)** — Grok yerel: `xai/grok-4.3`, `xai/grok-4.20-multi-agent-0309`, `xai/grok-4.20-0309-reasoning`, `xai/grok-4.20-0309-non-reasoning`
 
-**Mistral (`mistral/`)** — AB tarafından barındırılan: `mistral/mistral-large-latest`, `mistral/mistral-medium-3-5`, `mistral/mistral-small-latest`, `mistral/codestral-latest` (Mistral Codestral'ı 31.12.2026'da emekliye ayırdı; OmniRoute bu tarihten itibaren 410 ile reddediyor)
+**Mistral (`mistral/`)** — AB tarafından barındırılan: `mistral/mistral-large-latest`, `mistral/mistral-medium-3-5` (2027-04-30'da kullanımdan kaldırılır; `mistral/mistral-large-4` kullanın), `mistral/mistral-small-latest`, `mistral/codestral-latest` (Mistral Codestral'ı 2026-12-31'de kullanımdan kaldırır; OmniRoute bu tarihten itibaren 410 ile reddeder)
 
 **Şaşkınlık (`pplx/`)** — Aramayla zenginleştirilmiş: `pplx/sonar-deep-research`, `pplx/sonar-reasoning-pro`, `pplx/sonar-pro`, `pplx/sonar`
 
@@ -673,7 +673,7 @@ Ortam değişkeni referansının tamamı için [README](../README.md) bakın.
 
 #### Uygulama Varsayılan Kimlik Bilgilerine sahip Vertex AI
 
-ADC varsayılan olarak kapalıdır. Önce sunucuda `OMNIROUTE_VERTEX_ADC=true` ayarlayın: anahtarsız Vertex bağlantısının OmniRoute ana bilgisayarının kendi Google Cloud kimliğini kullanmasına olanak tanır.
+ADC varsayılan olarak kapalıdır. Önce sunucuda `OMNIROUTE_VERTEX_ADC=true` ayarlayın: anahtarsız Vertex bağlantısının OmniRoute ana bilgisayarının kendi Google Bulut kimliğini kullanmasına olanak tanır.
 
 Yerel OmniRoute sunucusu için, sunucuyu çalıştıran kullanıcı olarak şu komutları çalıştırın:
 
@@ -719,6 +719,12 @@ Notlar:
 - OpenRouter ve OpenAI/Anthropic-compatible sağlayıcıları şuradan yönetilir:** Mevcut Modeller** sadece. Tümü manuel olarak ekleme, içe aktarma ve otomatik senkronizasyon aynı mevcut model listesinde yer alır; dolayısıyla bu sağlayıcılar için ayrı bir Özel Modeller bölümü yoktur.
 - **Özel Modeller** bölüm, yönetilen kullanılabilir model içe aktarmalarını göstermeyen sağlayıcılara yöneliktir.
 
+### Özel Mesajlar uç noktasına sahip yerleşik Anthropic
+
+Yerleşik göndermek için**Anthropic** Bir ağ geçidi üzerinden API anahtarı bağlantısı, bağlantıyı düzenleyin, seçin** Gelişmiş: temel URL geçersiz kıl** ve ağ geçidinin tam Mesajlar uç noktasını girin (örneğin `https://gateway.example/v1/messages?deployment=blue`. OmniRoute bu URL istekler ve bağlantı kontrolü için kullanır. `beta=true` yalnızca sorguda `beta` parametresi olmadığında ekler ve sorgunun geri kalanını yazıldığı gibi bırakır, böylece imzalı bir URL çalışmaya devam eder. Ayrıştırılmayan veya `http` veya `https` olmayan bir URL, `api.anthropic.com` geri dönmek yerine isteği başarısız kılar.
+
+Uç nokta yalnızca API anahtarları için geçerlidir. Bu bağlantıdaki bir Claude OAuth belirteci (`sk-ant-oat…`), Anthropic kendi uç noktasını korur. Kurulum belirteçleri Claude Kodu sağlayıcısına aittir, bkz. [`claude setup-token` belirteciyle Claude Kodu](../providers/CLAUDE_CODE_SETUP_TOKEN.md).
+
 ### Özel OpenAI Uyumlu Sağlayıcılar
 
 OpenAI API (kendi kendine barındırılan bir proxy, vLLM, üçüncü taraf toplayıcı) konuşan herhangi bir ağ geçidi, kendi sağlayıcı düğümü olarak eklenebilir:
@@ -762,7 +768,7 @@ Bu anahtarlar bir bağlantının `providerSpecificData` gider (örneğin `PUT /a
 }
 ```
 
-### OmniRoute Akranlarını Zincirleme
+### OmniRoute Akranlarını Zincirlemek
 
 Başka bir OmniRoute ağ geçidi şu şekilde eklenebilir:** Özel OpenAI uyumlu** sağlayıcı. Eşin `/v1` tabanı URL ve bu eş tarafından verilen özel, en az ayrıcalıklı API anahtarını kullanın.
 
@@ -871,7 +877,7 @@ Sağlayıcıya göre türlerle (`chat`, `embedding`, `image`) gruplandırılmı�
 
 ### Yönlendirme Stratejileri
 
-Şununla yapılandır:** Kontrol Paneli → Ayarları → Yönlendirme** . Kontrol paneli en çok kullanılan altı stratejiyi gösterir; kombinasyonlar ve otomatik yönlendirici dahili olarak daha geniş bir seti destekler.
+Şununla yapılandır:** Kontrol Paneli → Ayarları → Yönlendirme** . Kontrol paneli en çok kullanılan altı stratejiyi ortaya koyuyor; kombinasyonlar ve otomatik yönlendirici dahili olarak daha geniş bir seti destekler.
 
 **Kontrol panelinde görülebilen stratejiler (hesap düzeyinde yönlendirme):**
 
@@ -905,7 +911,7 @@ Harici oturum benzeşimi için (örneğin, ters proxy'lerin arkasındaki Claude 
 X-Session-Id: your-session-key
 ```
 
-OmniRoute ayrıca `x_session_id` kabul eder ve etkin oturum anahtarını `X-OmniRoute-Session-Id` döndürür.
+OmniRoute ayrıca `x_session_id` kabul eder ve etkili oturum anahtarını `X-OmniRoute-Session-Id` döndürür.
 
 Nginx kullanıyorsanız ve alt çizgi biçiminde başlıklar gönderiyorsanız şunları etkinleştirin:
 
@@ -1089,10 +1095,10 @@ General artık salt okunur günlük kaydını ve önbellek notlarını çoğaltm
 
 Şununla erişim:** Kontrol Paneli → Maliyetleri** .
 
-| Sekme             | Amaç                                                                                                                |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------- |
-| **Bütçe**         | daily/weekly/monthly bütçeleri ve gerçek zamanlı izleme ile API anahtarı başına harcama sınırlarını belirleyin      |
-| **Fiyatlandırma** | Sağlayıcı başına 1K input/output token başına — maliyeti model fiyatlandırma girişlerini görüntüleyin ve düzenleyin |
+| Sekme             | Amaç                                                                                                                  |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------- |
+| **Bütçe**         | daily/weekly/monthly bütçeleri ve gerçek zamanlı izleme ile API anahtarı başına harcama sınırlarını belirleyin        |
+| **Fiyatlandırma** | Sağlayıcı başına 1K input/output token başına — maliyetini model fiyatlandırma girişlerini görüntüleyin ve düzenleyin |
 
 ```bash
 # API: Set a budget
@@ -1170,11 +1176,11 @@ Kombinasyon başına dengelemeyi yapılandırın** Kontrol Paneli → Kombinasyo
 | **En Az Kullanılan**         | En az yeni isteğin bulunduğu modele yönlendirir (birleşik metrikleri kullanır) |
 | **Maliyet Optimize Edilmiş** | Mevcut en ucuz modele giden rotalar (fiyat tablosunu kullanır)                 |
 
-Genel kombo varsayılanları şurada ayarlanabilir:** Kontrol Paneli → Ayarları → Yönlendirme → Birleşik Varsayılanlar** . Birleşik hedef zaman aşımları, varsayılan olarak geçerli istek zaman aşımını devralır. Kullanmak** Hedef zaman aşımı (saniye)** kombo varsayılanlarında veya bireysel komboda yalnızca hedef başına daha kısa bir limitin daha hızlı geri dönüşü tetiklemesi gerektiğinde.
+Genel kombo varsayılanları şurada ayarlanabilir:** Kontrol Paneli → Ayarları → Yönlendirme → Birleşik Varsayılanlar** . Birleşik hedef zaman aşımları, varsayılan olarak geçerli istek zaman aşımını devralır. Kullanmak** Hedef zaman aşımı (saniye)** kombo varsayılanlarında veya bireysel komboda yalnızca hedef başına daha kısa bir sınırın daha hızlı geri dönüşü tetiklemesi gerektiğinde.
 
-Sıfır gecikmeli birleşik optimizasyonlar isteğe bağlıdır. Ayrılmak** Sıfır gecikmeli optimizasyonlar** bu gecikme özelliklerinin geri dönüş hedefleriyle yarışmasını, TTFT geçmişine dayalı hedefleri atlamasını veya geri dönüş isteklerini sıkıştırmasını önlemek için devre dışı bırakıldı; etkinleştirilmesi, yapılandırılmış korunmaya, tahmine dayalı TTFT atlamalarına ve routing/request doğruluğunu daha düşük kuyruk gecikmesi karşılığında değiştirmek için proaktif geri dönüş sıkıştırmasına olanak tanır.
+Sıfır gecikmeli birleşik optimizasyonlar isteğe bağlıdır. Ayrılmak** Sıfır gecikmeli optimizasyonlar** bu gecikme özelliklerinin geri dönüş hedefleriyle yarışmasını, TTFT geçmişine dayalı hedefleri atlamasını veya geri dönüş isteklerini sıkıştırmasını önlemek için devre dışı bırakıldı; etkinleştirilmesi, yapılandırılmış riskten korunma, tahmine dayalı TTFT atlamaları ve routing/request doğruluğunu daha düşük kuyruk gecikmesi karşılığında değiştirmek için proaktif geri dönüş sıkıştırmasına olanak tanır.
 
-Devre dışı bırakmak** Akıl yürütme belirteci arabelleği** yukarı akış sağlayıcıları katı `max_tokens` / `maxOutputTokens` sınırlarına ihtiyaç duyduğunda. Etkinleştirildiğinde, birleşik yönlendirme yalnızca bilinen çıkış sınırına sahip modeller için akıl yürütme modeli boşluğunu ekler ve güvenli ara belleğe alınmış değer bu sınırı aştığında istemci belirteci sınırını değiştirmeden bırakır. İstemci limiti zaten bilinen bir limitin üzerindeyse OmniRoute, yukarı akış isteğini göndermeden önce limiti bu limite sıkıştırır.
+Devre dışı bırakmak** Akıl yürütme belirteci arabelleği** yukarı akış sağlayıcıları katı `max_tokens` / `maxOutputTokens` sınırlarına ihtiyaç duyduğunda. Etkinleştirildiğinde, birleşik yönlendirme yalnızca bilinen çıkış sınırına sahip modeller için akıl yürütme modeli boşluğunu ekler ve güvenli ara belleğe alınmış değer bu sınırı aştığında istemci belirteci sınırını değiştirmeden bırakır. İstemci sınırı zaten bilinen bir sınırın üzerindeyse OmniRoute, yukarı akış isteğini göndermeden önce bunu bu sınıra sıkıştırır.
 
 ---
 
@@ -1182,32 +1188,32 @@ Devre dışı bırakmak** Akıl yürütme belirteci arabelleği** yukarı akış
 
 Şununla erişim:** Kontrol Paneli → Sağlık** . 6 kartla gerçek zamanlı sistem sağlığına genel bakış:
 
-| Kart                    | Ne Gösteriyor?                                                         |
-| ----------------------- | ---------------------------------------------------------------------- |
-| **Sistem Durumu**       | Çalışma süresi, sürüm, bellek kullanımı, veri dizini                   |
-| **Sağlayıcı Sağlığı**   | Genel sağlayıcı devre kesici çalışma zamanı durumu                     |
-| **Hız Limitleri**       | Hesap başına aktif bağlantı bekleme süreleri ve kalan süre             |
-| **Aktif Kilitlemeler**  | Etkin model kapsamlı kilitlemeler ve geçici hariç tutmalar             |
-| **İmza Önbelleği**      | Tekilleştirme önbellek istatistikleri (etkin anahtarlar, isabet oranı) |
-| **Gecikme Telemetrisi** | Sağlayıcı başına p50/p95/p99 gecikme toplamı                           |
+| Kart                    | Ne Gösteriyor?                                                              |
+| ----------------------- | --------------------------------------------------------------------------- |
+| **Sistem Durumu**       | Çalışma süresi, sürüm, bellek kullanımı, veri dizini                        |
+| **Sağlayıcı Sağlığı**   | Genel sağlayıcı devre kesici çalışma zamanı durumu                          |
+| **Hız Limitleri**       | Hesap başına aktif bağlantı bekleme süreleri ve kalan süre                  |
+| **Aktif Kilitlemeler**  | Etkin model kapsamlı kilitlemeler ve geçici hariç tutmalar                  |
+| **İmza Önbelleği**      | Veri tekilleştirme önbellek istatistikleri (etkin anahtarlar, isabet oranı) |
+| **Gecikme Telemetrisi** | Sağlayıcı başına p50/p95/p99 gecikme toplamı                                |
 
 **Profesyonel İpucu:** Sağlık sayfası her 10 saniyede bir otomatik olarak yenilenir. Hangi sağlayıcıların sorun yaşadığını belirlemek için devre kesici kartını kullanın.
 
 ---
 
-## 🤖 Otomatik Yönlendirme (Sıfır yapılandırma)
+## 🤖 Otomatik Yönlendirme (Sıfır Yapılandırma)
 
-OmniRoute, bağlı tüm sağlayıcılar arasından her istek için en iyi modeli seçen **puan odaklı bir otomatik yönlendiriciyle** birlikte gelir — yönetilmesi gereken bir kombinasyon yoktur. İsteği `auto/*` öneklerinden biriyle göndermeniz yeterlidir; OmniRoute gecikme süresi, maliyet, başarı oranı, bağlam uyumu, modelin göreve uygunluğu, son hatalar, kota ve devre kesici durumuna göre adayları puanlayarak anında sanal bir kombinasyon oluşturur.
+OmniRoute şununla birlikte gönderilir:** puan odaklı otomatik yönlendirici** bu, her bağlı sağlayıcıdaki her istek için en iyi modeli seçer — sürdürülmesi gereken bir kombinasyon yoktur. İsteği `auto/*` öneklerinden biriyle göndermeniz yeterlidir; OmniRoute anında sanal bir kombinasyon oluşturarak adayları gecikme, maliyet, başarı oranı, bağlam uyumu, göreve göre model uygunluğu, son arızalar, kota ve devre kesici durumuna göre puanlayacaktır.
 
-| Önek           | Optimizasyon hedefi                                                                                    |
-| -------------- | ------------------------------------------------------------------------------------------------------ |
-| `auto`         | Dengeli varsayılan (gecikme × maliyet × başarı oranı)                                                  |
-| `auto/coding`  | Kodlama görevleri: Claude, GPT-5, GLM, Kimi, Qwen Coder ve DeepSeek kodlama modellerini tercih eder    |
-| `auto/cheap`   | En düşük $/token, daha yüksek gecikmeyi kabul eder                                                     |
-| `auto/fast`    | En düşük gecikme, maliyeti dikkate almaz                                                               |
-| `auto/offline` | Yalnızca yerel sağlayıcılar (Ollama, vLLM, llama.cpp) — ağdan yalıtılmış kurulumlar için kullanışlıdır |
-| `auto/smart`   | Öncelik akıl yürütme kalitesindedir (Opus, GPT-5 xhigh, R1, GLM 5.1 reasoning)                         |
-| `auto/lkgp`    | "Bilinen Son İyi Sağlayıcı" — son başarılı sağlayıcıya sabitlenir, ardından kurallara geri döner       |
+| Önek           | Şunun için optimize eder:                                                                                                                  |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `auto`         | Dengeli varsayılan (gecikme × maliyeti × başarı oranı)                                                                                     |
+| `auto/coding`  | Kodlama görevleri: Claude, GPT-5, GLM, Kimi, Qwen Coder, DeepSeek coder'ları tercih eder                                                   |
+| `auto/cheap`   | En düşük $/token, daha yüksek gecikmeyi kabul eder                                                                                         |
+| `auto/fast`    | En düşük gecikme süresi, maliyeti göz ardı eder                                                                                            |
+| `auto/offline` | Kotayı ve oran sınırı boşluğunu (`offline-friendly` paketi) destekler. Yalnızca yerel değil: istekler hâlâ bağlı sağlayıcılarınıza gidiyor |
+| `auto/smart`   | Önce muhakeme kalitesi (Opus, GPT-5 xhigh, R1, GLM 5.1 muhakeme)                                                                           |
+| `auto/lkgp`    | "Bilinen Son İyi Sağlayıcı" —, son başarılı sağlayıcıya sabitlenir ve ardından kurallara geri döner                                        |
 
 Örnek:
 
@@ -1222,7 +1228,7 @@ curl -X POST http://localhost:20128/v1/chat/completions \
   }'
 ```
 
-Otomatik yönlendirici; puanlama ağırlıklarının nasıl ayarlanacağı, sağlayıcıların nasıl kara listeye alınacağı ve yönlendirme kararlarının **Dashboard → Auto Combo** bölümünde nasıl inceleneceği dâhil olmak üzere [AUTO-COMBO.md](../routing/AUTO-COMBO.md) dosyasında ayrıntılı olarak açıklanmaktadır.
+Otomatik yönlendirici, puanlama ağırlıklarının nasıl ayarlanacağı, sağlayıcıların kara listeye alınması ve yönlendirme kararlarının nasıl denetleneceği dahil olmak üzere [AUTO-COMBO.md](../routing/AUTO-COMBO.md) — tam olarak açıklanmıştır.** Kontrol Paneli → Otomatik Kombinasyon** .
 
 ---
 

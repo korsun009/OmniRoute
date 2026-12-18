@@ -663,7 +663,7 @@ Fun itọkasi iyipada ayika ni kikun, wo [README](../README.md).
 
 **xAI (`xai/`)** — Grok abinibi: `xai/grok-4.3`, `xai/grok-4.20-multi-agent-0309`, `xai/grok-4.20-0309-reasoning`, `xai/grok-4.20-0309-non-reasoning`
 
-**Mistral (`mistral/`)** — EU ti gbalejo: `mistral/mistral-large-latest`, `mistral/mistral-medium-3-5`, `mistral/mistral-small-latest`, `mistral/codestral-latest` (Mistral feyinti Codestral ni 2026-12-31; OmniRoute kọ pẹlu 410 lati ọjọ yẹn)
+**Mistral (`mistral/`)** — EU ti gbalejo: `mistral/mistral-large-latest`, `mistral/mistral-medium-3-5` (awọn ifẹhinti 2027-04-30; lo `mistral/mistral-large-4`), `mistral/mistral-small-latest`, `mistral/codestral-latest` (Mistral retires Codestral ni 2026-12-31; OmniRoute kọ pẹlu 410 lati ọjọ yẹn)
 
 **Ìdàrúdàpọ̀ (`pplx/`)** — Ṣiṣawari-ti ṣe afikun: `pplx/sonar-deep-research`, `pplx/sonar-reasoning-pro`, `pplx/sonar-pro`, `pplx/sonar`
 
@@ -731,6 +731,12 @@ Awọn akọsilẹ:
 - OpenRouter ati awọn olupese OpenAI/Anthropic-compatible ni iṣakoso lati** Awọn awoṣe to wa** nikan. Ṣafikun afọwọṣe, gbe wọle, ati imuṣiṣẹpọ adaṣe gbogbo ilẹ ni atokọ awoṣe to wa kanna, nitorinaa ko si apakan Awọn awoṣe Aṣa ọtọtọ fun awọn olupese wọnyẹn.
 - Awọn** Awọn awoṣe aṣa** apakan ti pinnu fun awọn olupese ti ko ṣe afihan awọn agbewọle agbewọle ti o wa ti iṣakoso.
 
+### Anthropic ti a ṣe sinu pẹlu aaye ipari Awọn ifiranṣẹ aṣa
+
+Lati firanṣẹ ti a ṣe sinu**Anthropic** Asopọ bọtini API nipasẹ ẹnu-ọna kan, ṣatunkọ asopọ, yan** To ti ni ilọsiwaju: idojuk mimọ URL** , ki o si tẹ aaye ipari awọn ifiranṣẹ pipe ti ẹnu-ọna, fun apẹẹrẹ `https://gateway.example/v1/messages?deployment=blue`. OmniRoute nlo URL yẹn fun awọn ibeere ati fun ayẹwo asopọ. O ṣe afikun `beta=true` nikan nigbati ibeere naa ko ni paramita `beta` ti o fi iyokù ibeere silẹ bi a ti kọ, nitorinaa URL ti o fowo si n tẹsiwaju ṣiṣẹ. A URL ti ko ni itọka, tabi ti kii ṣe `http` tabi `https`, kuna ibeere naa dipo ti o ṣubu pada si `api.anthropic.com`.
+
+Ojuami ipari kan si awọn bọtini API nikan. Àmi Claude OAuth kan (`sk-ant-oat…`) lori asopọ yii ntọju aaye ipari ti Anthropic tirẹ. Awọn ami atunto wa lori olupese koodu Claude, wo [koodu Claude pẹlu ami `claude setup-token` kan](../providers/CLAUDE_CODE_SETUP_TOKEN.md).
+
 ### Aṣa OpenAI-ibaramu Awọn olupese
 
 Eyikeyi ẹnu-ọna ti o sọrọ OpenAI API (aṣoju ti ara ẹni ti gbalejo, vLLM, alaropo ẹni-kẹta) le ṣe afikun bi ipade olupese tirẹ:
@@ -796,7 +802,7 @@ OMNIROUTE_PEER_MAX_HOPS=4
 
 Awọn ibeere nikan ti a firanṣẹ si atokọ ti a gba laaye ni gbangba URL gba akọsori `X-OmniRoute-Peer-Trace` naa. Ẹnu-ọna kan kọ apẹẹrẹ ID ti o tun ṣe tabi isuna hop ti o rẹ pẹlu HTTP `508 Loop Detected`; awọn olupese oke lasan gba ko si metadata ẹlẹgbẹ.
 
-Pipin ẹlẹgbẹ kii ṣe ẹda data tabi ikuna agbalejo. Ẹnu-ọna kọọkan tọju ipo SQLite ominira, awọn caches, awọn iṣiro oṣuwọn, ati awọn akoko. Lo aṣoju iyipada ti ilera ti a ṣayẹwo tabi ikuna alabara fun active/passive tabi wiwa active/active, ati pe ko gbe data data SQLite kan sinu awọn apẹẹrẹ OmniRoute ṣiṣiṣẹ lọpọlọpọ.
+Pipin ẹlẹgbẹ kii ṣe ẹda data tabi ikuna agbalejo. Ẹnu-ọna kọọkan tọju ipo SQLite ominira, awọn caches, awọn iṣiro oṣuwọn, ati awọn akoko. Lo aṣoju iyipada ti ilera ti a ṣayẹwo tabi ikuna alabara fun active/passive tabi wiwa active/active, ati pe ko gbe ibi data SQLite kan sinu awọn apẹẹrẹ OmniRoute ṣiṣiṣẹ lọpọlọpọ.
 
 ### Awọn ipa ọna Olupese igbẹhin
 
@@ -852,7 +858,7 @@ Dapada awọn awoṣe akojọpọ nipasẹ olupese pẹlu awọn oriṣi (`chat`
 - Aiyipada Awọn Tunnel Iyara ti iṣakoso si gbigbe HTTP/2 lati yago fun awọn ikilọ ifipamọ QUIC UDP alariwo ni awọn apoti ti o ni ihamọ
 - Ṣeto `CLOUDFLARED_PROTOCOL=quic` tabi `auto` ti o ba fẹ lati bori yiyan irinna ti iṣakoso
 - Ṣeto `CLOUDFLARED_BIN` ti o ba fẹran lilo alakomeji `cloudflared` ti a ti fi sii tẹlẹ dipo igbasilẹ iṣakoso
-- Cloudflare Eefin iyara, Tailscale Funnel, ati awọn panẹli eefin ngrok le ṣe afihan tabi farapamọ sinu** Eto → Irisi** . Ìbòmọ́lẹ̀ pánẹ́ẹ̀lì kan kò dá eefin tí ń ṣiṣẹ́ dúró.
+- Cloudflare Eefin iyara, Tailscale Funnel, ati awọn panẹli eefin ngrok le ṣe afihan tabi farapamọ sinu** Eto → Irisi** . Ìbòmọ́lẹ̀ pánẹ́ẹ̀lì kan kò dá ojú eefin tí ń ṣiṣẹ́ dúró.
 
 ### Imọye Ẹnu-ọna LLM (Ipele 9)
 
@@ -864,7 +870,7 @@ Dapada awọn awoṣe akojọpọ nipasẹ olupese pẹlu awọn oriṣi (`chat`
 
 ### Ibi isereile onitumọ
 
-Wiwọle nipasẹ** Dasibodu → Onitumọ** . Ṣatunkọ ati wo bi OmniRoute ṣe tumọ awọn ibeere API laarin awọn olupese.
+Wiwọle nipasẹ** Dasibodu → onitumọ** . Ṣatunkọ ati wo bi OmniRoute ṣe tumọ awọn ibeere API laarin awọn olupese.
 
 | Ipo                   | Idi                                                                                         |
 | --------------------- | ------------------------------------------------------------------------------------------- |
@@ -876,7 +882,7 @@ Wiwọle nipasẹ** Dasibodu → Onitumọ** . Ṣatunkọ ati wo bi OmniRoute �
 **Lo awọn igba:**
 
 - Ṣatunkọ idi ti apapọ client/provider kan pato kuna
-- Daju pe awọn afi ero, awọn ipe irinṣẹ, ati awọn eto eto ti o tumọ ni deede
+- Daju pe awọn afi ero, awọn ipe irinṣẹ, ati awọn eto eto ni itumọ ti tọ
 - Ṣe afiwe awọn iyatọ ọna kika laarin OpenAI, Claude, Gemini, ati Awọn idahun awọn ọna kika API
 
 ---
@@ -927,7 +933,7 @@ underscores_in_headers on;
 
 #### Wildcard awoṣe Aliases
 
-Ṣẹda awọn awoṣe kaadi egan lati yi awọn orukọ awoṣe pada:
+Ṣẹda awọn awoṣe kaadi igbẹ lati yi awọn orukọ awoṣe pada:
 
 ```
 Pattern: claude-sonnet-*     →  Target: cc/claude-sonnet-4-6
@@ -1024,7 +1030,7 @@ OmniRoute ṣe imuse resilience ipele olupese pẹlu awọn paati marun:
    - **Lo Awọn Italolobo Tun gbiyanju ni oke** — Bọla fun `Retry-After` alaṣẹ tabi tun awọn amọran to nigba ti a pese
    - **Max Backoff Igbesẹ** — Ipele ifẹhinti ipari ti o pọju fun awọn ikuna leralera
 
-3. **Olupese Circuit Fifọ** — Tọpa awọn ikuna olupese lati opin-si-opin, samisi olupese ti o bajẹ ni iloro ikilọ ti a tunto, ati ṣi fifọ nigbati o ba ti de opin ikuna atunto:
+3. **Olupese Circuit Fifọ** — Tọpa awọn ikuna olupese lati opin-si-opin, samisi olupese ti o bajẹ ni iloro ikilọ ti iṣeto, o si ṣii fifọ nigbati o ba ti de opin ikuna atunto:
    - **Ibalẹ Ibalẹ** — Awọn ikuna olupese itẹlera ṣaaju titẹ `DEGRADED`
    - **Ipari Ikuna** — Awọn ikuna olupese itẹlera ṣaaju titẹ `OPEN`
    - **Tun Aago Iṣeto** — window akoko ṣaaju idanwo olupese lẹẹkansi
@@ -1037,9 +1043,9 @@ OmniRoute ṣe imuse resilience ipele olupese pẹlu awọn paati marun:
 
    Ipo asiko isise fifọ olupese yoo han lori** Dasibodu → Health** nikan.
 
-4. **Duro Fun Itutu** — Ti gbogbo asopọ oludije ti n tutu tẹlẹ, OmniRoute le duro fun itutu akọkọ ati tun gbiyanju ibeere alabara kanna ni adaṣe.
+4. **Duro Fun Itutu** — Ti gbogbo asopọ oludije ti n tutu tẹlẹ, OmniRoute le duro fun itutu agbaiye akọkọ ki o tun gbiyanju ibeere alabara kanna laifọwọyi.
 
-5. **Oṣuwọn Ifilelẹ Aifọwọyi-iwari** — ti awọn olupese oke ba pada awọn ferese iduro ti o fojuhan, awọn amọran wọnyẹn bori itutu asopọ agbegbe nigbati eto naa ba ṣiṣẹ.
+5. **Oṣuwọn Ifilelẹ Aifọwọyi-iwari** — ti awọn olupese oke ba pada awọn ferese iduro ti o han gbangba, awọn amọran wọnyẹn bori itutu asopọ agbegbe nigbati eto naa ba ṣiṣẹ.
 
 **Imọran Pro:** Lo awọn** Ilera** oju-iwe lati ṣayẹwo ati tunto awọn fifọ olupese laaye lẹhin ijade kan. Oju-iwe Resilience nikan yi iṣeto ni pada.
 
@@ -1069,7 +1075,7 @@ curl -X POST http://localhost:20128/api/db-backups/import \
 
 **Ifọwọsi agbewọle:** Faili ti a ko wọle jẹ ifọwọsi fun iduroṣinṣin (ṣayẹwo SQLite pragma), awọn tabili ti a beere (`provider_connections`, `provider_nodes`, `combos`, `api_keys`), ati iwọn (max 100MB).
 
-**Awọn bọtini API eto:** awọn igbasilẹ mejeeji kuro ni aṣiri ti awọn bọtini API ti eto-ini (awọn bọtini ti ẹya olupin ṣẹda ati lo inu olupin nikan). Faili `.sqlite` ati ibi ipamọ naa di ami isamisi ti kii ṣe asiri dipo, nitorinaa lẹhin gbigbe faili ti o gba wọle wọle awọn bọtini naa ko le ṣee lo mọ (`required_api_key_unavailable`) ati pe ẹya ti o ni wọn ni lati di bọtini tuntun kan. mimu-pada sipo afẹyinti olupin nipasẹ id (`POST /api/db-backups`) ntọju wọn. Awọn bọtini API deede jẹ okeere bi iṣaaju.
+**Awọn bọtini API eto:** awọn igbasilẹ mejeeji kuro ni aṣiri ti awọn bọtini API ti eto-ini (awọn bọtini ti ẹya olupin ṣẹda ati lilo nikan inu olupin). Faili `.sqlite` ati ibi ipamọ naa di ami isamisi ti kii ṣe asiri dipo, nitorinaa lẹhin gbigbe faili ti o gba wọle wọle awọn bọtini naa ko le ṣee lo mọ (`required_api_key_unavailable`) ati pe ẹya ti o ni wọn ni lati di bọtini tuntun kan. mimu-pada sipo afẹyinti olupin nipasẹ id (`POST /api/db-backups`) ntọju wọn. Awọn bọtini API deede jẹ okeere bi iṣaaju.
 
 **Lo Awọn ọran:**
 
@@ -1088,9 +1094,9 @@ Oju-iwe eto ti ṣeto sinu** 7 awọn taabu** fun irọrun lilọ kiri:
 | **Gbogboogbo**         | Awọn irinṣẹ ibi ipamọ eto, ihuwasi aiyipada, hihan oju eefin Endpoint                                                                                     |
 | **Ifarahan**           | Awọn idari akori (light/dark/system), hihan ẹgbẹ ẹgbẹ, awọn iyipada nronu fun awọn kaadi eefin Cloudflare/Tailscale/ngrok                                 |
 | **AI**                 | Isuna ero (passthrough / auto-strip / custom / adaptive — see [THINKING_BUDGET.md](./THINKING_BUDGET.md) ), eto eto agbaye, awọn iṣiro kaṣe kiakia        |
-| **Aabo**               | eto Login/Password, Iṣakoso Wiwọle IP, API auth fun `/models`, Dina olupese, oluso abẹrẹ kiakia                                                           |
+| **Aabo**               | awọn eto Login/Password, Iṣakoso Wiwọle IP, API auth fun `/models`, Idilọwọ Olupese, oluso abẹrẹ kiakia                                                   |
 | **Ipa ọna**            | Ilana ipa-ọna agbaye (Fikun akọkọ / Yika Robin / P2C / ID / Lilo ti o kere ju / Iṣapeye idiyele), inagijẹ awoṣe kaadi, awọn ẹwọn isubu, awọn abawọn konbo |
-| **Resilience**         | Beere isinyi, itutu asopọ asopọ, atunto fifọ olupese, ati ihuwasi iduro-fun-itutu                                                                         |
+| **Resilience**         | Beere isinyi, itutu asopọ asopọ, atunto fifọ olupese, ati ihuwasi idaduro-duro                                                                            |
 | **To ti ni ilọsiwaju** | Iṣeto-aṣoju agbaye (HTTP/SOCKS5), aṣoju aṣoju-olupese dojukọ                                                                                              |
 
 Gbogboogbo ko ṣe ẹda-iwe kika-nikan ati awọn akọsilẹ kaṣe mọ. Idaduro aaye data ati awọn eto iṣapeye ti wa ni idaduro nipasẹ `/api/settings/database`; imukuro kaṣe afọwọṣe nlo `DELETE /api/cache`. Ibeere ati awọn bọtini awọn ila iwe aṣoju jẹ iṣakoso nipasẹ `CALL_LOGS_TABLE_MAX_ROWS` ati `PROXY_LOGS_TABLE_MAX_ROWS`.
@@ -1180,7 +1186,7 @@ Awọn ọna kika ohun ti o ni atilẹyin fun kikọ silẹ: `mp3`, `wav`, `m4a`
 | **Laileto**           | Yiyan awoṣe laileto lati konbo fun ibeere kọọkan                          |
 | **Ti iwuwo**          | Awọn ipa-ọna ni iwọn ti o da lori awọn iwuwo ti a sọtọ fun awoṣe          |
 | **Ti o kere julọ-Lo** | Awọn ipa ọna si awoṣe pẹlu awọn ibeere aipẹ diẹ (nlo awọn metiriki konbo) |
-| **Iṣapeye iye owo**   | Awọn ipa ọna si awoṣe ti o wa lawin (nlo tabili idiyele)                  |
+| **Iṣapeye idiyele**   | Awọn ọna si awoṣe ti o wa lawin (nlo tabili idiyele)                      |
 
 Awọn aipe konbo agbaye le ṣeto sinu** Dasibodu → Eto → afisona → Konbo aiyipada** . Awọn akoko ibi-afẹde Konbo jogun akoko akoko ibeere lọwọlọwọ nipasẹ aiyipada. Lo** Akoko ibi-afẹde (awọn iṣẹju-aaya)** lori awọn aseku konbo tabi konbo kọọkan nikan nigbati opin ibi-afẹde kukuru kan yẹ ki o fa ipadabọ yiyara.
 
@@ -1207,21 +1213,21 @@ Wiwọle nipasẹ** Dasibodu → Health** . Akopọ ilera eto akoko gidi pẹlu 
 
 ---
 
-## 🤖 Ìdarí Aládàáṣiṣẹ́ (Àìní-àtúnṣe)
+## 🤖 -Ipa-ọna Aifọwọyi (iṣeto-odo)
 
-OmniRoute ní **olùdarí aládàáṣiṣẹ́ tí ìṣírò-ààmì ń darí**, èyí tí ń yan model tó dára jù fún ìbéèrè kọ̀ọ̀kan láàárín gbogbo provider tí a ti sopọ̀ — kò sí combo kankan láti máa bójú tó. Kàn fi ìbéèrè náà ránṣẹ́ pẹ̀lú ọ̀kan lára àwọn prefix `auto/*`, OmniRoute yóò sì ṣẹ̀dá combo àfojúrí lẹ́sẹ̀kẹsẹ̀, nípa fífún àwọn olùdíje ní ààmì lórí latency, iye owó, ìwọ̀n àṣeyọrí, bí context ṣe bá a mu, bí model ṣe yẹ fún iṣẹ́ náà, àwọn ìkùnà àìpẹ́, quota, àti ipò circuit-breaker.
+OmniRoute ọkọ pẹlu kan** Dimegilio-ìṣó laifọwọyi olulana** ti o mu awoṣe ti o dara julọ fun ibeere kọọkan kọja gbogbo olupese ti a ti sopọ — ko si konbo lati ṣetọju. Kan firanṣẹ ibeere naa pẹlu ọkan ninu awọn asọtẹlẹ `auto/*` ati OmniRoute yoo ṣe apejọ konbo foju kan lori fo, awọn oludije igbelewọn lori lairi, idiyele, oṣuwọn aṣeyọri, ibaramu ọrọ-ọrọ, amọdaju awoṣe fun iṣẹ-ṣiṣe, awọn ikuna aipẹ, ipin, ati ipo fifọ Circuit.
 
-| Prefix         | Ohun tí ó ń mú dára sí i                                                                          |
-| -------------- | ------------------------------------------------------------------------------------------------- |
-| `auto`         | Ìwọ̀ntúnwọ̀nsì àiyípadà (latency × iye owó × ìwọ̀n àṣeyọrí)                                          |
-| `auto/coding`  | Àwọn iṣẹ́ coding: ó fẹ́ràn Claude, GPT-5, GLM, Kimi, Qwen Coder, àwọn coder DeepSeek                |
-| `auto/cheap`   | $/token tó kéré jù, ó gba latency tó ga sí i                                                      |
-| `auto/fast`    | Latency tó kéré jù, kò ka iye owó sí                                                              |
-| `auto/offline` | Àwọn provider abẹ́lé nìkan (Ollama, vLLM, llama.cpp) — ó wúlò fún àwọn ètò air-gapped              |
-| `auto/smart`   | Didára ìrònú ló ṣe pàtàkì jù (Opus, GPT-5 xhigh, R1, ìrònú GLM 5.1)                               |
-| `auto/lkgp`    | "Provider Rere Tí A Mọ̀ Kẹ́yìn" — ó dì mọ́ provider tó ṣàṣeyọrí kẹ́yìn, lẹ́yìn náà ó padà sí àwọn òfin |
+| Apejuwe        | Iṣapeye fun                                                                                                                                |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `auto`         | Aiyipada iwọntunwọnsi (airi × iye owo aṣeyọri × )                                                                                          |
+| `auto/coding`  | Awọn iṣẹ ṣiṣe ifaminsi: fẹ Claude, GPT-5, GLM, Kimi, Qwen Coder, DeepSeek coders                                                           |
+| `auto/cheap`   | Ni asuwon ti $/aami, gba ti o ga lairi                                                                                                     |
+| `auto/fast`    | Lairi ti o kere julọ, foju kọ iye owo                                                                                                      |
+| `auto/offline` | Awọn ojurere ipin ati ipin-iwọn-iwọn ori ( pack `offline-friendly` ). Kii ṣe agbegbe nikan: awọn ibeere ṣi lọ si awọn olupese ti o sopọ mọ |
+| `auto/smart`   | Didara idi ni akọkọ (Opus, GPT-5 xhigh, R1, GLM 5.1)                                                                                       |
+| `auto/lkgp`    | "Olupese to dara ti a mọ kẹhin" — pin si olupese aṣeyọri ti o kẹhin, lẹhinna ṣubu pada si awọn ofin                                        |
 
-Àpẹẹrẹ:
+Apeere:
 
 ```bash
 curl -X POST http://localhost:20128/v1/chat/completions \
@@ -1234,7 +1240,7 @@ curl -X POST http://localhost:20128/v1/chat/completions \
   }'
 ```
 
-A ṣàlàyé olùdarí aládàáṣiṣẹ́ náà ní kíkún nínú [AUTO-COMBO.md](../routing/AUTO-COMBO.md) — pẹ̀lú bí a ṣe lè ṣàtúnṣe àwọn ìwọ̀n fífún-ààmì, fi àwọn provider sínú àtòjọ-dúdú, àti ṣàyẹ̀wò àwọn ìpinnu ìdarí nínú **Dashboard → Auto Combo**.
+Olulana-laifọwọyi jẹ apejuwe ni kikun ni [AUTO-COMBO.md](../routing/AUTO-COMBO.md) — pẹlu bi o ṣe le tunse awọn iwuwo igbelewọn, awọn olupese dudu, ati ṣayẹwo awọn ipinnu ipa-ọna ni** Dasibodu → Auto Konbo** .
 
 ---
 
@@ -1358,7 +1364,7 @@ Wo [API_REFERENCE.md](../reference/API_REFERENCE.md) fún àkójọ endpoint kí
 
 ## 💻 Ti abẹnu CLI
 
-OmniRoute gbejade CLI inu (`omniroute …`) fun iṣeto, awọn iwadii aisan, ati iṣakoso akoko asiko. Eyi ni** yato si oju-iwe "CLI Tools" ninu dasibodu naa** , eyiti o ṣe atunto CLIs ẹni-kẹta ( koodu Claude, Cursor, Codex, Cline, …) ki wọn le ba OmniRoute sọrọ.
+OmniRoute gbejade CLI inu (`omniroute …`) fun iṣeto, awọn iwadii aisan, ati iṣakoso akoko asiko. Eyi ni** yato si oju-iwe "CLI Tools" ninu dasibodu naa** , eyiti o tunto CLIs ẹni-kẹta ( koodu Claude, Cursor, Codex, Cline, …) ki wọn le ba OmniRoute sọrọ.
 
 ```bash
 omniroute setup                    # Interactive wizard (password, providers, combos)

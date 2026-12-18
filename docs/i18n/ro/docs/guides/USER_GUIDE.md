@@ -665,7 +665,7 @@ Pentru referința completă a variabilei de mediu, consultați [README](../READM
 
 **xAI (`xai/`)** — Grok nativ: `xai/grok-4.3`, `xai/grok-4.20-multi-agent-0309`, `xai/grok-4.20-0309-reasoning`, `xai/grok-4.20-0309-non-reasoning`
 
-**Mistral (`mistral/`)** — găzduit de UE: `mistral/mistral-large-latest`, `mistral/mistral-medium-3-5`, `mistral/mistral-small-latest`, `mistral/codestral-latest` (Mistral retrage Codestral pe 2026-12-31; OmniRoute îl respinge cu 410 de la acea dată)
+**Mistral (`mistral/`)** — găzduit de UE: `mistral/mistral-large-latest`, `mistral/mistral-medium-3-5` (se pensionează 2027-04-30; folosește `mistral/mistral-large-4`), `mistral/mistral-small-latest`, `mistral/codestral-latest` (Mistral retrage Codestral pe 2026-12-31; OmniRoute îl respinge cu 410 de la acea dată)
 
 **Perplexitate (`pplx/`)** — Căutare mărită: `pplx/sonar-deep-research`, `pplx/sonar-reasoning-pro`, `pplx/sonar-pro`, `pplx/sonar`
 
@@ -685,7 +685,7 @@ Pentru referința completă a variabilei de mediu, consultați [README](../READM
 
 **Gemini (Google Cloud `gemini/`)** : Sincronizat live pe cheie API din Google — fără listă statică. Conectați o cheie** Furnizori de tablouri de bord →** apoi folosiți** Modele disponibile** pentru a importa catalogul curent (de ex. `gemini/gemini-3-pro`, `gemini/gemini-3-flash`).
 
-#### Vertex AI cu acreditările implicite ale aplicației
+#### Vertex AI cu acreditări implicite ale aplicației
 
 ADC este dezactivat în mod implicit. Setați mai întâi `OMNIROUTE_VERTEX_ADC=true` pe server: permite unei conexiuni Vertex fără cheie să utilizeze propria identitate Google Cloud a gazdei OmniRoute.
 
@@ -732,6 +732,12 @@ Note:
 
 - Furnizorii OpenRouter și OpenAI/Anthropic-compatible sunt gestionați de la** Modele disponibile** numai. Adăugarea manuală, importarea și sincronizarea automată ajung toate în aceeași listă de modele disponibile, deci nu există o secțiune separată de modele personalizate pentru acei furnizori.
 - The** Modele personalizate** secțiunea este destinată furnizorilor care nu expun importurile gestionate de modele disponibile.
+
+### Anthropic încorporat cu un punct final personalizat Messages
+
+Pentru a trimite un încorporat**Anthropic** Conexiune API-key printr-un gateway, editați conexiunea, alegeți** Avansat: suprascrieți baza URL** , și introduceți punctul final complet al gateway-ului Messages, de exemplu `https://gateway.example/v1/messages?deployment=blue`. OmniRoute folosește acel URL pentru solicitări și pentru verificarea conexiunii. Adaugă `beta=true` numai atunci când interogarea nu are niciun parametru `beta` și lasă restul interogării așa cum este scris, astfel încât un URL semnat continuă să funcționeze. Un URL care nu analizează sau care nu este `http` sau `https`, nu reușește cererea în loc să se întoarcă la `api.anthropic.com`.
+
+Punctul final se aplică numai cheilor API. Un simbol OAuth Claude (`sk-ant-oat…`) pe această conexiune păstrează propriul punct final al lui Anthropic. Tokenurile de configurare aparțin furnizorului de cod Claude, consultați [Codul Claude cu un simbol `claude setup-token`](../providers/CLAUDE_CODE_SETUP_TOKEN.md).
 
 ### Furnizori personalizați compatibili cu OpenAI
 
@@ -802,7 +808,7 @@ Doar cererile trimise către un peer URL listat în mod explicit primesc antetul
 
 ### Rute de furnizori dedicate
 
-Direcționați cererile direct către un anumit furnizor cu validarea modelului:
+Dirijați cererile direct către un anumit furnizor cu validarea modelului:
 
 ```bash
 POST http://localhost:20128/v1/providers/openai/chat/completions
@@ -909,7 +915,7 @@ Configurați prin** Tabloul de bord → Setări → Rutare** . Tabloul de bord e
 - `auto` — bazat pe scoruri pentru toți candidații
 - `lkgp` (Ultimul furnizor bun cunoscut) — fixează ultimul furnizor de succes, apoi revine la reguli
 - `context-optimized` — încearcă mai întâi modelul cu cea mai mare fereastră de context cunoscută
-- `context-relay` — ordine de prioritate plus un rezumat de transfer atunci când conversația este mutată într-un alt cont
+- `context-relay` — ordine de prioritate plus un rezumat de transfer atunci când conversația se mută într-un alt cont
 
 #### Antet de sesiune lipicios extern
 
@@ -1035,7 +1041,7 @@ OmniRoute implementează rezistența la nivel de furnizor cu cinci componente:
    - **OPEN** Furnizorul — este blocat temporar după eșecuri repetate
    - **HALF_OPEN** — Testarea dacă furnizorul și-a revenit
 
-   Limitele de rată `429` stabilite pentru conexiune rămân în vigoare** Răcirea conexiunii** și nu contați pentru întrerupătorul furnizorului.
+   Limitele ratei `429` stabilite pentru conexiune rămân în vigoare** Răcirea conexiunii** și nu contați pentru întrerupătorul furnizorului.
 
    Starea de rulare a întreruptorului furnizorului este afișată** Tabloul de bord → Health** numai.
 
@@ -1071,7 +1077,7 @@ curl -X POST http://localhost:20128/api/db-backups/import \
 
 **Validare import:** Fișierul importat este validat pentru integritate (verificare SQLite pragma), tabelele necesare (`provider_connections`, `provider_nodes`, `combos`, `api_keys`) și dimensiune (maxim 100 MB).
 
-**Taste de sistem API :** ambele descărcări lasă deoparte secretul cheilor API deținute de sistem (chei pe care o caracteristică de server le creează și le utilizează numai în interiorul serverului). Fișierul `.sqlite` și arhiva dețin în schimb un marcator non-secret, așa că, după importarea unui fișier descărcat, acele chei nu mai pot fi folosite (`required_api_key_unavailable`) și caracteristica care le deține trebuie să lege o cheie nouă. Restaurarea unei copii de siguranță a serverului prin id (`POST /api/db-backups`) le păstrează. Cheile API obișnuite sunt exportate ca înainte.
+**Taste de sistem API :** ambele descărcări lasă deoparte secretul cheilor API deținute de sistem (chei pe care o caracteristică de server le creează și le utilizează numai în interiorul serverului). Fișierul `.sqlite` și arhiva dețin în schimb un marcator non-secret, așa că, după importarea unui fișier descărcat, acele chei nu mai pot fi folosite (`required_api_key_unavailable`) și caracteristica care le deține trebuie să lege o cheie nouă. Restaurarea unei copii de rezervă a serverului prin id (`POST /api/db-backups`) le păstrează. Cheile API obișnuite sunt exportate ca înainte.
 
 **Cazuri de utilizare:**
 
@@ -1087,15 +1093,15 @@ Pagina de setări este organizată în** 7 file** pentru navigare usoara:
 
 | Tab            | Cuprins                                                                                                                                                                        |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **General**    | Instrumente de stocare a sistemului, comportament implicit, vizibilitatea tunelului endpoint                                                                                   |
-| **Aspect**     | Comenzi ale temei (light/dark/system), vizibilitate din bara laterală, comutări de panou pentru cardurile de tunel Cloudflare/Tailscale/ngrok                                  |
+| **General**    | Instrumente de stocare a sistemului, comportament implicit, vizibilitate tunel endpoint                                                                                        |
+| **Aspect**     | Controale ale temei (light/dark/system), vizibilitate din bara laterală, comutări de panou pentru cardurile de tunel Cloudflare/Tailscale/ngrok                                |
 | **AI**         | Bugetul de gândire (passthrough / auto-strip / personalizat / adaptiv — vezi [THINKING_BUDGET.md](./THINKING_BUDGET.md) ), prompt de sistem global, prompt statistici cache    |
 | **Securitate** | setări Login/Password, control acces IP, autentificare API pentru `/models`, blocare furnizor, protecție pentru injecție promptă                                               |
 | **Dirijare**   | Strategie de rutare globală (Fill First / Round Robin / P2C / Random / Least Used / Cost Optimized), aliasuri de model cu wildcard, lanțuri de rezervă, setări implicite combo |
 | **Reziliență** | Coada de solicitări, răcirea conexiunii, configurarea întrerupătorului furnizorului și comportamentul de așteptare pentru răcire                                               |
 | **Avansat**    | Configurație globală de proxy (HTTP/SOCKS5), înlocuiri de proxy pentru fiecare furnizor                                                                                        |
 
-General nu mai dublează înregistrările doar pentru citire și notele din cache. Setările de reținere și optimizare a bazei de date sunt menținute prin `/api/settings/database`; ștergerea manuală a memoriei cache folosește `DELETE /api/cache`. Limitele rândurilor de jurnal de solicitare și proxy sunt controlate de `CALL_LOGS_TABLE_MAX_ROWS` și `PROXY_LOGS_TABLE_MAX_ROWS`.
+General nu mai dublează înregistrările numai pentru citire și notele din cache. Setările de reținere și optimizare a bazei de date sunt menținute prin `/api/settings/database`; ștergerea manuală a memoriei cache folosește `DELETE /api/cache`. Limitele rândurilor de jurnal de solicitare și de proxy sunt controlate de `CALL_LOGS_TABLE_MAX_ROWS` și `PROXY_LOGS_TABLE_MAX_ROWS`.
 
 ---
 
@@ -1184,7 +1190,7 @@ Configurați echilibrarea per-combo în** Tabloul de bord → Combo → Create/E
 | **Cel mai puțin folosit**    | Rute către modelul cu cele mai puține solicitări recente (folosește valori combinate) |
 | **Optimizat pentru costuri** | Rute către cel mai ieftin model disponibil (folosește tabelul de prețuri)             |
 
-Pot fi setate setările implicite globale de combo** Dashboard → Settings → Routing → Combo Defaults** . Timeout-urile țintă combinate moștenesc în mod prestabilit timpul de expirare a solicitării curente. Utilizare** Timeout țintă (secunde)** pentru setările implicite de combo sau pentru o combo individuală numai atunci când o limită mai scurtă pe țintă ar trebui să declanșeze o rezervă mai rapidă.
+Pot fi setate setările implicite globale pentru combo** Dashboard → Settings → Routing → Combo Defaults** . Timeout-urile țintă combinate moștenesc în mod prestabilit timpul de expirare a solicitării curente. Utilizare** Timeout țintă (secunde)** pentru setările implicite de combo sau pentru o combo individuală numai atunci când o limită mai scurtă pe țintă ar trebui să declanșeze o rezervă mai rapidă.
 
 Optimizările combinate cu latență zero sunt opt-in. Pleacă** Optimizări cu latență zero** dezactivat pentru a împiedica aceste funcții de latență să concureze ținte de rezervă, să omite ținte pe baza istoricului TTFT sau să comprima solicitările de rezervă; activarea acestuia permite acoperirea configurată, ochiurile TTFT predictive și compresia proactivă de rezervă pentru a tranzacționa fidelitatea routing/request pentru o latență mai mică.
 
@@ -1209,19 +1215,19 @@ Acces prin** Tabloul de bord → Health** . Prezentare generală a stării siste
 
 ---
 
-## 🤖 Rutare automată (fără configurare)
+## 🤖 Auto-Routing (Zero-config)
 
-OmniRoute include un **router automat bazat pe scoruri**, care alege cel mai bun model pentru fiecare solicitare dintre toți furnizorii conectați — fără combinații de întreținut. Trimiteți pur și simplu solicitarea folosind unul dintre prefixele `auto/*`, iar OmniRoute va asambla dinamic o combinație virtuală, evaluând candidații în funcție de latență, cost, rata de succes, compatibilitatea cu dimensiunea contextului, adecvarea modelului pentru sarcină, eșecurile recente, cotă și starea mecanismului de întrerupere a circuitului.
+OmniRoute este livrat cu a** auto-ruter bazat pe scor** care alege cel mai bun model pentru fiecare solicitare pentru fiecare furnizor conectat — fără combo de întreținut. Doar trimiteți cererea cu unul dintre prefixele `auto/*` și OmniRoute va asambla o combo virtuală din mers, notând candidații în funcție de latență, cost, rata de succes, adaptare la context, adaptarea modelului pentru sarcină, eșecuri recente, cotă și starea întrerupătorului.
 
-| Prefix         | Optimizează pentru                                                                                             |
-| -------------- | -------------------------------------------------------------------------------------------------------------- |
-| `auto`         | Opțiune implicită echilibrată (latență × cost × rata de succes)                                                |
-| `auto/coding`  | Sarcini de programare: preferă Claude, GPT-5, GLM, Kimi, Qwen Coder, programatoarele DeepSeek                  |
-| `auto/cheap`   | Cel mai mic cost per token, acceptă o latență mai mare                                                         |
-| `auto/fast`    | Cea mai mică latență, ignoră costul                                                                            |
-| `auto/offline` | Numai furnizori locali (Ollama, vLLM, llama.cpp) — util pentru configurații izolate de rețea                   |
-| `auto/smart`   | Calitatea raționamentului pe primul loc (Opus, GPT-5 xhigh, R1, raționament GLM 5.1)                           |
-| `auto/lkgp`    | „Ultimul furnizor cunoscut ca funcțional” — fixează ultimul furnizor utilizat cu succes, apoi revine la reguli |
+| Prefix         | Optimizează pentru                                                                                                                              |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `auto`         | Implicit echilibrat (latență × cost × rata de succes)                                                                                           |
+| `auto/coding`  | Sarcini de codare: preferă Claude, GPT-5, GLM, Kimi, Qwen Coder, DeepSeek                                                                       |
+| `auto/cheap`   | Cel mai mic $/token, acceptă o latență mai mare                                                                                                 |
+| `auto/fast`    | Cea mai mică latență, ignoră costul                                                                                                             |
+| `auto/offline` | Favorizează cota și limita de tarif (pachet `offline-friendly` ). Nu numai local: solicitările ajung în continuare la furnizorii dvs. conectați |
+| `auto/smart`   | Calitatea raționamentului mai întâi (Opus, GPT-5 xhigh, R1, GLM 5.1 reasoning)                                                                  |
+| `auto/lkgp`    | „Ultimul furnizor bun cunoscut” — fixează ultimul furnizor de succes, apoi revine la reguli                                                     |
 
 Exemplu:
 
@@ -1231,12 +1237,12 @@ curl -X POST http://localhost:20128/v1/chat/completions \
   -H "Content-Type: application/json" \
   -d '{
     "model": "auto/coding",
-    "messages": [{ "role": "user", "content": "Refactorizați această funcție Python" }],
+    "messages": [{ "role": "user", "content": "Refactor this Python function" }],
     "stream": true
   }'
 ```
 
-Routerul automat este descris în detaliu în [AUTO-COMBO.md](../routing/AUTO-COMBO.md) — inclusiv modul de ajustare a ponderilor de evaluare, de adăugare a furnizorilor pe lista neagră și de inspectare a deciziilor de rutare în **Panou de control → Combinație automată**.
+Routerul automat este descris pe deplin în [AUTO-COMBO.md](../routing/AUTO-COMBO.md) — inclusiv cum să reglați ponderile de punctare, furnizorii de lista neagră și să inspectați deciziile de rutare în** Tabloul de bord → Auto Combo** .
 
 ---
 
