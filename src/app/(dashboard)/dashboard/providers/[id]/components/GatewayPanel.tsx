@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import { useLocale } from "next-intl";
 import { gateway, record, supplierList } from "@omniroute/open-sse/config/nativeGateways.ts";
 
-type Connection = { id: string; name?: string | null; providerSpecificData?: unknown };
+type Connection = { id?: string; name?: string | null; providerSpecificData?: unknown };
 type Option = { id: string; name: string; price?: string };
 type Props = { providerId: string; connections: Connection[]; refresh: () => Promise<unknown> };
 export default function GatewayPanel({ providerId, connections, refresh }: Props) {
