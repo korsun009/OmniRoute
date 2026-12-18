@@ -496,6 +496,8 @@ export interface EnforceApiKeyPolicyOptions {
   directModelDispatch?: boolean;
   /** Existing fal jobs do not dispatch inference. Authorization still applies after spend limits. */
   existingFalJob?: boolean;
+  /** Verified owner-bound ticket. Recheck access to the original operation on every read. */
+  existingGatewayOperation?: string;
   /**
    * Hold a key-quota rpm slot for the admitted call and return it as `keyQuotaReservation`.
    * Only a caller that releases the slot on every exit and records the call's usage may set
@@ -1338,6 +1340,28 @@ async function enforceResolvedApiKeyPolicy(
   };
   const statusRejection = validateKeyStatus(context);
   if (statusRejection) return { apiKey, apiKeyInfo, rejection: statusRejection };
+  if (
+    options?.existingGatewayOperation &&
+    request.method === "GET" &&
+    !selfLoopScope.key &&
+    /^\/v1\/gateway-jobs\/[a-zA-Z0-9_-]+(?:\/content)?$/.test(
+      resolveCanonicalEndpointPath(new URL(request.url).pathname)
+    )
+  ) {
+    const category = resolveEndpointCategory("/v1/" + options.existingGatewayOperation);
+    if (
+      !category ||
+      (apiKeyInfo.allowedEndpoints?.length && !apiKeyInfo.allowedEndpoints.includes(category))
+    ) {
+      return {
+        apiKey,
+        apiKeyInfo,
+        rejection: errorResponse(HTTP_STATUS.FORBIDDEN, "Job category is not allowed"),
+      };
+    }
+    // Reading a result cannot start inference. Keep key status, schedule, model and quota checks.
+    return { apiKey, apiKeyInfo, rejection: await validateFalReceiptPolicy(context) };
+  }
   if (isFalReceiptRead(request, options)) {
     // Receipt lookup cannot dispatch; the run route reapplies full policy for new inference.
     return { apiKey, apiKeyInfo, rejection: await validateFalReceiptPolicy(context) };

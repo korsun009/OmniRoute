@@ -38,7 +38,10 @@ async function getAccount(
 ) {
   const rejection = await enforceClientApiRouteAuth(request);
   if (rejection) return rejection;
-  const policy = await enforceApiKeyPolicy(request, model);
+  const policy = await enforceApiKeyPolicy(request, model, {
+    directModelDispatch: true,
+    existingGatewayOperation: connection ? operationName : undefined,
+  });
   if (policy.rejection) return policy.rejection;
   const scope = await resolveKeyConnectionScope(policy.apiKeyInfo);
   if (scope.rejection) return scope.rejection;

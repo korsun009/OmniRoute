@@ -67,6 +67,12 @@ export const ENDPOINT_CATEGORIES: readonly EndpointCategory[] = [
     prefixes: ["/v1/videos", "/v1/video-bridge/drilldown"],
   },
   {
+    id: "3d",
+    label: "3D",
+    description: "3D generation and result access",
+    prefixes: ["/v1/3d"],
+  },
+  {
     id: "music",
     label: "Music",
     description: "Music generation",
