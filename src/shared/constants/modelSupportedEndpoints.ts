@@ -8,6 +8,8 @@ export const MODEL_SUPPORTED_ENDPOINT_VALUES = [
   "audio-speech",
   "audio-transcriptions",
   "music",
+  "3d",
+  "moderations",
   "images-generations",
   "ocr",
   // System One typed-decision models (TypeSafe Jev, …) — POST /v1/systemone.
@@ -40,7 +42,17 @@ export function normalizeModelSupportedEndpoints(endpoints: readonly string[]): 
 }
 
 export function classifyModelSupportedEndpoints(endpoints: readonly string[]): {
-  type?: "embedding" | "rerank" | "image" | "video" | "audio" | "music" | "ocr" | "decisions";
+  type?:
+    | "embedding"
+    | "rerank"
+    | "image"
+    | "video"
+    | "audio"
+    | "music"
+    | "3d"
+    | "moderation"
+    | "ocr"
+    | "decisions";
   subtype?: "speech" | "transcription";
 } {
   // "chat" and "responses" are text-conversation endpoints; they carry no
@@ -59,6 +71,8 @@ export function classifyModelSupportedEndpoints(endpoints: readonly string[]): {
       ["videos", "video"],
       ["video", "video"],
       ["music", "music"],
+      ["3d", "3d"],
+      ["moderations", "moderation"],
       ["ocr", "ocr"],
     ] as const
   ).find(([endpoint]) => endpoints.includes(endpoint));

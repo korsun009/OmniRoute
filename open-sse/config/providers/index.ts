@@ -422,6 +422,10 @@ import { paretoProvider } from "./registry/pareto/index.ts";
 import { demonrouteProvider } from "./registry/demonroute/index.ts";
 import { inf_codeProvider } from "./registry/inf-code/index.ts";
 import { megabrainProvider } from "./registry/megabrain/index.ts";
+import { routeraiProvider } from "./registry/routerai/index.ts";
+import { polzaProvider } from "./registry/polza/index.ts";
+import { proxyapiProvider } from "./registry/proxyapi/index.ts";
+import { aitunnelProvider } from "./registry/aitunnel/index.ts";
 import { nodecodeProvider } from "./registry/nodecode/index.ts";
 import { paraloncloudProvider } from "./registry/paraloncloud/index.ts";
 import { empiriolabsProvider } from "./registry/empiriolabs/index.ts";
@@ -875,6 +879,10 @@ export const REGISTRY: Record<string, RegistryEntry> = {
   modapi: modapiProvider,
   scaledown: scaledownProvider,
   iteracompute: iteracomputeProvider,
+  routerai: routeraiProvider,
+  polza: polzaProvider,
+  proxyapi: proxyapiProvider,
+  aitunnel: aitunnelProvider,
   nodecode: nodecodeProvider,
   bf16: bf16Provider,
   // Last, so its bare upstream ids (anthropic/…, z-ai/…) never shadow another

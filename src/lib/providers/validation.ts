@@ -3,6 +3,7 @@ import { probeCodeBuddyApiKey } from "@omniroute/open-sse/services/usage/codebud
 import { getEmbeddingProvider } from "@omniroute/open-sse/config/embeddingRegistry.ts";
 import { getRegistryEntry } from "@omniroute/open-sse/config/providerRegistry.ts";
 import { buildJamaiBaseProjectHeaders } from "@omniroute/open-sse/config/providers/registry/jamaibase/index.ts";
+import { gateway } from "@omniroute/open-sse/config/nativeGateways.ts";
 import { MARTLLM_API_BASE_URL } from "@omniroute/open-sse/config/providers/registry/martllm/index.ts";
 import { resolveAnthropicMessagesUrl } from "@omniroute/open-sse/config/anthropicMessagesUrl.ts";
 import {
@@ -294,6 +295,24 @@ async function dispatchProviderValidation({
 
   if (!provider || (requiresApiKey && !apiKey)) {
     return { valid: false, error: "Provider and API key required", unsupported: false };
+  }
+
+  const nativeGateway = gateway(provider);
+  if (nativeGateway) {
+    // Public model catalogs do not prove that the caller has a valid key.
+    const url =
+      provider === "routerai" || provider === "polza"
+        ? nativeGateway.balance
+        : nativeGateway.base + "/models";
+    const response = await validationRead(url, {
+      method: "GET",
+      headers: { Authorization: "Bearer " + apiKey },
+    });
+    return {
+      valid: response.ok,
+      error: response.ok ? null : "Key check returned HTTP " + response.status,
+      unsupported: false,
+    };
   }
 
   const codeBuddyKey = getCodeBuddyApiKey(apiKey);

@@ -1,3 +1,4 @@
+import { supplierList } from "@omniroute/open-sse/config/nativeGateways.ts";
 import { z } from "zod";
 import { BYTEPLUS_ENDPOINT_MODES } from "@omniroute/open-sse/config/byteplus.ts";
 import { AZURE_DEPLOYMENT_NAME_PATTERN } from "@/domain/azureDeployments";
@@ -464,6 +465,36 @@ export function validateProviderSpecificData(
   const peakHourProtection = data.peakHourProtection;
   if (peakHourProtection !== undefined && peakHourProtection !== null) {
     validatePeakHourProtectionBlock(peakHourProtection, ctx);
+  }
+
+  if (data.gatewaySuppliers !== undefined) {
+    const rules = data.gatewaySuppliers;
+    try {
+      if (
+        !rules ||
+        typeof rules !== "object" ||
+        Array.isArray(rules) ||
+        Object.keys(rules).length > 4096
+      )
+        throw Error();
+      for (const [name, list] of Object.entries(rules)) {
+        if (
+          !name ||
+          name.length > 250 ||
+          name.trim() !== name ||
+          /[@?&#]/.test(name) ||
+          ["constructor", "prototype", "__proto__"].includes(name)
+        )
+          throw Error();
+        supplierList(list);
+      }
+    } catch {
+      ctx.addIssue({
+        code: "custom",
+        message: "Invalid model supplier preferences",
+        path: ["gatewaySuppliers"],
+      });
+    }
   }
 
   const autoFetchModels = data.autoFetchModels;

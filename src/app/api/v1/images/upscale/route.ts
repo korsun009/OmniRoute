@@ -152,6 +152,7 @@ async function readUpscaleBody(request: Request): Promise<Record<string, unknown
   }
 }
 
+import { tryGateway } from "@/app/api/v1/_shared/nativeGateway";
 async function postHandler(request: Request) {
   let rawBody: Record<string, unknown> | null;
   try {
@@ -169,6 +170,8 @@ async function postHandler(request: Request) {
     );
   }
 
+  const nativeResponse = await tryGateway(request, "images/upscale", rawBody);
+  if (nativeResponse) return nativeResponse;
   const validation = validateBody(v1ImageUpscaleSchema, rawBody);
   if (isValidationFailure(validation)) {
     return errorResponse(HTTP_STATUS.BAD_REQUEST, validation.error.message);

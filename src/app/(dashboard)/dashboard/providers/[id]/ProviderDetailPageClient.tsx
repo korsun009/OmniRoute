@@ -78,6 +78,7 @@ import VolcengineConnectModal from "./components/VolcengineConnectModal";
 import ProviderAccountRoutingCard from "../../settings/components/ProviderAccountRoutingCard";
 import ZedImportCard from "./components/ZedImportCard";
 import CursorAgentNudge from "./components/CursorAgentNudge";
+import GatewayPanel from "./components/GatewayPanel";
 import ProviderPageHeader from "./components/ProviderPageHeader";
 import CompatibleNodeCard from "./components/CompatibleNodeCard";
 import SystemOneNodeModal from "../components/SystemOneNodeModal";
@@ -660,6 +661,7 @@ function ProviderDetail({ providerId }: { providerId: string }) {
       />
 
       <ProviderTosNotice providerId={providerId} />
+      <GatewayPanel providerId={providerId} connections={connections} refresh={fetchConnections} />
 
       {providerId === "zed" && (
         <div id="keychain-import-card">

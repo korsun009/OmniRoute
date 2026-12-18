@@ -317,6 +317,10 @@ const GENERIC_PROVIDER_IDS = new Set([
 ]);
 
 const THEMED_SVGS: Record<string, { light: string; dark: string }> = {
+  routerai: { light: "/providers/routerai.png", dark: "/providers/routerai.png" },
+  polza: { light: "/providers/polza.png", dark: "/providers/polza.png" },
+  proxyapi: { light: "/providers/proxyapi.png", dark: "/providers/proxyapi.png" },
+  aitunnel: { light: "/providers/aitunnel.png", dark: "/providers/aitunnel.png" },
   chatgpt: {
     light: "/providers/chatgpt-logo-black.svg",
     dark: "/providers/chatgpt-logo-white.svg",

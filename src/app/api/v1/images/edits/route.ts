@@ -815,7 +815,10 @@ async function executeImageEditCombo(comboName: string, ctx: ImageEditContext): 
   });
 }
 
+import { tryGateway } from "@/app/api/v1/_shared/nativeGateway";
 async function postHandler(request: Request, _context?: unknown) {
+  const nativeResponse = await tryGateway(request, "images/edits");
+  if (nativeResponse) return nativeResponse;
   const startTime = Date.now();
   let input: EditInput | null;
   try {

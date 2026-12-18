@@ -162,6 +162,7 @@ import {
   normalizeSapModelsResponse,
   normalizeAzureModelsResponse,
 } from "./discovery/normalizers";
+import { gateway, gatewayModels } from "@omniroute/open-sse/config/nativeGateways.ts";
 import { isNamedOpenAIStyleProvider } from "./discovery/providerSets";
 import { INFOMANIAK_HTTPS_REQUIRED_MESSAGE, isHttpsBaseUrl } from "@/shared/constants/infomaniak";
 import { buildStaleEncryptionKeyResponse } from "./staleEncryptionGuard";
@@ -1087,9 +1088,22 @@ export async function GET(
 
           if (response.ok) {
             const data = await response.json();
-            models = isNamedOpenAIStyleProvider(provider)
-              ? normalizeOpenAiLikeModelsResponse(data, provider)
-              : data.data || data.models || [];
+            // Supplement the authenticated model list with public modality tags only.
+            const index =
+              provider === "aitunnel"
+                ? await safeOutboundFetch("https://api.aitunnel.ru/public/aitunnel/models", {
+                    ...SAFE_OUTBOUND_FETCH_PRESETS.modelsProbe,
+                    proxyConfig: proxy,
+                    method: "GET",
+                  })
+                    .then((r) => (r.ok ? r.json() : undefined))
+                    .catch(() => undefined)
+                : undefined;
+            models = gateway(provider)
+              ? gatewayModels(provider, data, index)
+              : isNamedOpenAIStyleProvider(provider)
+                ? normalizeOpenAiLikeModelsResponse(data, provider)
+                : data.data || data.models || [];
             if (provider === "ollama-local")
               models = await enrichOllamaModels(models, baseUrl, proxy, token);
             break; // Success!

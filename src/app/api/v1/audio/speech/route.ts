@@ -43,6 +43,7 @@ export async function OPTIONS() {
  * POST /v1/audio/speech — text-to-speech
  * OpenAI TTS API compatible. Returns audio stream.
  */
+import { tryGateway } from "@/app/api/v1/_shared/nativeGateway";
 async function postHandler(request, context) {
   let rawBody;
   try {
@@ -51,6 +52,8 @@ async function postHandler(request, context) {
     return errorResponse(HTTP_STATUS.BAD_REQUEST, "Invalid JSON body");
   }
 
+  const nativeResponse = await tryGateway(request, "audio/speech", rawBody);
+  if (nativeResponse) return nativeResponse;
   const validation = validateBody(v1AudioSpeechSchema, rawBody);
   if (isValidationFailure(validation)) {
     return errorResponse(HTTP_STATUS.BAD_REQUEST, validation.error.message);

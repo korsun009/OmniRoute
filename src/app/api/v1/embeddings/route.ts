@@ -44,6 +44,7 @@ export async function handleValidatedEmbeddingRequestBody(
   return createEmbeddingResponse(body, options);
 }
 
+import { tryGateway } from "@/app/api/v1/_shared/nativeGateway";
 async function postHandler(request, _context) {
   const rawBody = await readRouteJsonBody(request, (tooLarge) => {
     if (tooLarge) return errorResponse(HTTP_STATUS.PAYLOAD_TOO_LARGE, "Request body too large");
@@ -52,6 +53,8 @@ async function postHandler(request, _context) {
   });
   if (rawBody instanceof Response) return rawBody;
 
+  const nativeResponse = await tryGateway(request, "embeddings", rawBody);
+  if (nativeResponse) return nativeResponse;
   const validation = validateBody(v1EmbeddingsSchema, rawBody);
   if (isValidationFailure(validation)) {
     return errorResponse(HTTP_STATUS.BAD_REQUEST, validation.error.message);

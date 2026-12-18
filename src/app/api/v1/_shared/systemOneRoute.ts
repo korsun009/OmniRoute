@@ -181,6 +181,7 @@ function bindConnectionUrl(
   }
 }
 
+import { tryGateway } from "./nativeGateway";
 async function postHandler(request: Request): Promise<Response> {
   let rawBody: unknown;
   try {
@@ -189,6 +190,8 @@ async function postHandler(request: Request): Promise<Response> {
     return errorResponse(HTTP_STATUS.BAD_REQUEST, "Invalid JSON body");
   }
 
+  const nativeResponse = await tryGateway(request, "systemone", rawBody);
+  if (nativeResponse) return nativeResponse;
   const validation = validateBody(v1SystemOneSchema, rawBody);
   if (isValidationFailure(validation)) {
     return errorResponse(HTTP_STATUS.BAD_REQUEST, validation.error.message);

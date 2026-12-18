@@ -368,6 +368,7 @@ async function transcribeWithAlias(
  * POST /v1/audio/transcriptions — transcribe audio files
  * OpenAI Whisper API compatible (multipart/form-data)
  */
+import { tryGateway } from "@/app/api/v1/_shared/nativeGateway";
 export async function POST(request) {
   let formData;
   try {
@@ -378,6 +379,8 @@ export async function POST(request) {
 
   const startTime = Date.now();
 
+  const nativeResponse = await tryGateway(request, "audio/transcriptions", formData);
+  if (nativeResponse) return nativeResponse;
   const model = formData.get("model");
   if (!model) {
     return errorResponse(HTTP_STATUS.BAD_REQUEST, "Missing model");

@@ -63,7 +63,10 @@ export async function GET(request?: Request) {
 /**
  * POST /v1/videos/generations — generate videos
  */
+import { tryGateway } from "@/app/api/v1/_shared/nativeGateway";
 async function postHandler(request, context) {
+  const nativeResponse = await tryGateway(request, "videos/generations");
+  if (nativeResponse) return nativeResponse;
   const parsed = await readMediaGenerationBody(request, log, "VIDEO");
   if (parsed.state === "invalid") {
     return parsed.response;

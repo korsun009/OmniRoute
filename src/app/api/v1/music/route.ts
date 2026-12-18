@@ -15,6 +15,7 @@ export async function OPTIONS() {
   return elevenLabsOptionsResponse();
 }
 
+import { tryGateway } from "@/app/api/v1/_shared/nativeGateway";
 export async function POST(request: Request) {
   let candidate: unknown;
   try {
@@ -22,6 +23,8 @@ export async function POST(request: Request) {
   } catch {
     return proxyElevenLabsGeneration(request, "/music", elevenLabsMusicSchema, "music_v1");
   }
+  const nativeResponse = await tryGateway(request, "music", candidate);
+  if (nativeResponse) return nativeResponse;
   const parsed = elevenLabsMusicSchema.safeParse(candidate);
   const requestedModel = parsed.success ? parsed.data.model_id : null;
   if (typeof requestedModel === "string" && !requestedModel.includes("/")) {

@@ -1,3 +1,4 @@
+import { gateway, record, routeSuppliers } from "../config/nativeGateways.ts";
 import type { ModelAvailabilityDispatch } from "../utils/modelAvailabilityTypes.ts";
 import {
   observeProviderHttpSend,
@@ -365,6 +366,7 @@ export type ExecutorExecuteResult =
        */
       upstreamDiagnostic?: Record<string, unknown>;
     };
+
 export class BaseExecutor {
   provider: string;
   config: ProviderConfig;
@@ -1638,6 +1640,13 @@ export class BaseExecutor {
           repairUnpairedSurrogates(transformedBody);
         }
 
+        if (gateway(this.provider)) {
+          transformedBody = routeSuppliers(
+            this.provider,
+            record(transformedBody),
+            requestCredentials?.providerSpecificData?.gatewaySuppliers
+          ) as typeof transformedBody;
+        }
         const shouldFingerprint =
           isCliCompatEnabled(fingerprintProvider) ||
           (this.provider === "claude" && (isClaudeCodeClient || hasClaudeOAuthToken));

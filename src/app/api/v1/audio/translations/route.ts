@@ -218,6 +218,7 @@ async function translateWithModel(
  * /v1/audio/transcriptions, output is always English regardless of the
  * source audio language.
  */
+import { tryGateway } from "@/app/api/v1/_shared/nativeGateway";
 export async function POST(request) {
   let formData;
   try {
@@ -228,6 +229,8 @@ export async function POST(request) {
 
   const startTime = Date.now();
 
+  const nativeResponse = await tryGateway(request, "audio/translations", formData);
+  if (nativeResponse) return nativeResponse;
   const model = formData.get("model");
   if (!model) {
     return errorResponse(HTTP_STATUS.BAD_REQUEST, "Missing model");

@@ -64,6 +64,7 @@ import { cleanupProviderModelsAfterConnectionDelete } from "@/lib/db/models";
 // /api/providers request regardless of provider, turning an unrelated-
 // provider bug into a route-wide 500. Loading it lazily, only when actually
 // needed, avoids paying that cost (and that risk) on the common path.
+import { gateway } from "@omniroute/open-sse/config/nativeGateways.ts";
 import { triggerAutoModelSync } from "@/lib/providerModels/autoModelSyncTrigger";
 import { testSingleConnection } from "./[id]/test/route";
 import { rejectRetiredCommonChatGptWebProvider } from "@/lib/providers/chatgptWebRetirementResponse";
@@ -441,6 +442,9 @@ export async function POST(request: Request) {
 
     providerSpecificData = normalizeProviderSpecificData(provider, providerSpecificData) || null;
 
+    if (gateway(provider)) {
+      providerSpecificData = { autoFetchModels: true, autoSync: true, ...providerSpecificData };
+    }
     const newConnection = await createProviderConnection({
       provider,
       ...(maxConcurrent !== undefined && { maxConcurrent }),

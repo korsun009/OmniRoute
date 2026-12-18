@@ -81,10 +81,13 @@ export interface DecisionsRouteDeps {
   transport?: DecisionTransport;
 }
 
+import { tryGateway } from "./nativeGateway";
 async function postHandler(request: Request, deps: DecisionsRouteDeps): Promise<Response> {
   const read = await readRequestBody(request);
   if (read instanceof Response) return read;
 
+  const nativeResponse = await tryGateway(request, "decisions", read.body);
+  if (nativeResponse) return nativeResponse;
   const validation = validateBody(openAiDecisionsRequestSchema, read.body);
   if (isValidationFailure(validation)) {
     return errorResponse(HTTP_STATUS.BAD_REQUEST, validation.error.message);

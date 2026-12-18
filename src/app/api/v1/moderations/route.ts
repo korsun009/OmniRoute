@@ -38,6 +38,7 @@ export async function OPTIONS() {
  * POST /v1/moderations — content moderation
  * OpenAI Moderations API compatible.
  */
+import { tryGateway } from "@/app/api/v1/_shared/nativeGateway";
 async function postHandler(request, context) {
   const startTime = Date.now();
   let rawBody;
@@ -47,6 +48,8 @@ async function postHandler(request, context) {
     return errorResponse(HTTP_STATUS.BAD_REQUEST, "Invalid JSON body");
   }
 
+  const nativeResponse = await tryGateway(request, "moderations", rawBody);
+  if (nativeResponse) return nativeResponse;
   const validation = validateBody(v1ModerationSchema, rawBody);
   if (isValidationFailure(validation)) {
     return errorResponse(HTTP_STATUS.BAD_REQUEST, validation.error.message);

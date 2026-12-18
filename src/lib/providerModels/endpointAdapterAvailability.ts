@@ -5,6 +5,7 @@
  * Static registrations are positive evidence. Unknown dynamic/gateway providers
  * remain "unknown", not falsely labeled supported or rejected.
  */
+import { gateway, operation, type GatewayId } from "@omniroute/open-sse/config/nativeGateways.ts";
 import { getRegistryEntry } from "@omniroute/open-sse/config/providerRegistry";
 import { getEmbeddingProvider } from "@omniroute/open-sse/config/embeddingRegistry";
 import { getRerankProvider } from "@omniroute/open-sse/config/rerankRegistry";
@@ -41,6 +42,25 @@ export function getRegisteredEndpointAdapterStatuses(
   const hasChatRegistry = Boolean(getRegistryEntry(provider));
   const status = (present: boolean, knownAbsent = false): EndpointAdapterStatus =>
     present ? "available" : knownAbsent ? "unavailable" : "unknown";
+  if (gateway(provider)) {
+    const supported = (path: string) =>
+      status(Boolean(operation(provider as GatewayId, path)), true);
+    return {
+      chat: "available",
+      responses: "available",
+      embeddings: supported("embeddings"),
+      rerank: supported("rerank"),
+      images: supported("images/generations"),
+      "images-generations": supported("images/generations"),
+      videos: supported("videos/generations"),
+      music: supported("music"),
+      "3d": supported("3d/generations"),
+      "audio-speech": supported("audio/speech"),
+      "audio-transcriptions": supported("audio/transcriptions"),
+      moderations: supported("moderations"),
+      decisions: supported(provider === "polza" ? "systemone" : "decisions"),
+    };
+  }
   const audioMissing = hasChatRegistry;
   return {
     chat: status(hasChatRegistry),

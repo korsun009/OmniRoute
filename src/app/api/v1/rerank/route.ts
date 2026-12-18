@@ -70,6 +70,7 @@ export async function OPTIONS() {
  * `RERANK_REMOTE_PROVIDER_NODES` opt-in and must pass the provider outbound URL policy
  * (see `_shared/rerankProviderNodes.ts`).
  */
+import { tryGateway } from "@/app/api/v1/_shared/nativeGateway";
 async function postHandler(request, _context) {
   let rawBody;
   try {
@@ -78,6 +79,8 @@ async function postHandler(request, _context) {
     return errorResponse(HTTP_STATUS.BAD_REQUEST, "Invalid JSON body");
   }
 
+  const nativeResponse = await tryGateway(request, "rerank", rawBody);
+  if (nativeResponse) return nativeResponse;
   const validation = validateBody(v1RerankSchema, rawBody);
   if (isValidationFailure(validation)) {
     return errorResponse(HTTP_STATUS.BAD_REQUEST, validation.error.message);
