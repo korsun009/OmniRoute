@@ -461,6 +461,13 @@ export default function ApiManagerPageClient() {
     setTypeFilter(null);
   };
 
+  // Keep the table stable while the one-time secret is on screen. Translation
+  // extensions may have replaced text nodes that React would otherwise update.
+  const closeCreatedKey = () => {
+    setCreatedKey(null);
+    void fetchData();
+  };
+
   const handleCreateKey = useCreateKeySubmission(templateCreation, {
     isSubmitting,
     setIsSubmitting,
@@ -469,7 +476,6 @@ export default function ApiManagerPageClient() {
       resetCreateKeyModalState();
       setShowAddModal(false);
       setCreatedKey(key);
-      await fetchData();
     },
   });
 
@@ -520,7 +526,6 @@ export default function ApiManagerPageClient() {
       const data = await res.json();
       if (res.ok) {
         setCreatedKey(data.key);
-        await fetchData();
       } else {
         setPageError(extractApiErrorMessage(data, t("failedRegenerateKey")));
       }
@@ -603,7 +608,7 @@ export default function ApiManagerPageClient() {
   }
 
   return (
-    <div className="flex flex-col gap-8">
+    <div translate="no" className="notranslate flex flex-col gap-8">
       {/* Error Banner */}
       {pageError && (
         <Alert
@@ -1146,7 +1151,7 @@ export default function ApiManagerPageClient() {
           resetCreateKeyModalState();
         }}
       >
-        <div ref={createKeyFormRef} className="flex flex-col gap-4">
+        <div ref={createKeyFormRef} translate="no" className="notranslate flex flex-col gap-4">
           <div ref={createKeyNameFieldRef}>
             <Input
               label={t("keyName")}
@@ -1340,22 +1345,23 @@ export default function ApiManagerPageClient() {
               onClick={handleCreateKey}
               fullWidth
               disabled={
+                isSubmitting ||
                 !newKeyNameValidation.valid ||
                 loadingTemplatePolicy ||
                 hasCreatePolicyErrors ||
                 hasBlockingCreateRefIssues
               }
-              loading={isSubmitting}
+              aria-busy={isSubmitting}
             >
-              {t("createKey")}
+              <span>{t("createKey")}</span>
             </Button>
           </div>
         </div>
       </Modal>
 
       {/* Created Key Modal */}
-      <Modal isOpen={!!createdKey} title={t("keyCreated")} onClose={() => setCreatedKey(null)}>
-        <div className="flex flex-col gap-4">
+      <Modal isOpen={!!createdKey} title={t("keyCreated")} onClose={closeCreatedKey}>
+        <div translate="no" className="notranslate flex flex-col gap-4">
           <Alert
             variant="success"
             icon={<Icon name="check_circle" />}
@@ -1364,7 +1370,14 @@ export default function ApiManagerPageClient() {
             dismissLabel={tc("close")}
           />
           <div className="flex gap-2">
-            <Input value={createdKey || ""} readOnly className="flex-1" />
+            <Input
+              value={createdKey || ""}
+              readOnly
+              autoComplete="off"
+              spellCheck={false}
+              translate="no"
+              className="flex-1"
+            />
             <Button
               variant="secondary"
               icon={copied === "created_key" ? "check" : "content_copy"}
@@ -1373,7 +1386,7 @@ export default function ApiManagerPageClient() {
               {copied === "created_key" ? tc("copied") : tc("copy")}
             </Button>
           </div>
-          <Button onClick={() => setCreatedKey(null)} fullWidth>
+          <Button onClick={closeCreatedKey} fullWidth>
             {t("done")}
           </Button>
         </div>
